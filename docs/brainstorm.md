@@ -1,0 +1,96 @@
+# Diaspora Diaries: brainstorm log
+
+Working notes for a browser game about Sephardi migration and life stories, made for Sephardi Spaces (University of Miami). A follow-up to Mellah Memories.
+
+## Context
+Dr. Shai Cohen (Sephardic research center, University of Miami) asked for a Mellah Memories-style browser game.
+Sources: sepharad.miami.edu /archive, /american-sephardi-home, /atlas, maybe /american-sephardi-vr
+(read on 2026-12-05; see "Findings from the sites" below).
+Theme: the migration of important Sephardic figures, told through their life stories, many with a US connection; covers both known and lesser-known centers (Amsterdam, London, ...).
+Constraints: about 10 min for an engaged player, several difficulty levels, general public, published on Sephardi Spaces, intro slides like Mellah Memories, new game modes.
+Process: settle the storyline first, then the name, then build.
+
+## Story frame candidates (undecided; all four are still in the running)
+1. Traveling heirloom: one object passes through real lives, e.g. Iberia → Amsterdam → London → Caribbean → New York → Miami.
+2. Archive detective: the player is a researcher who rebuilds lost life stories from letters, photos and passenger lists, using the Atlas as the investigation map.
+3. Anthology of figures: a gallery of figures, each with a separately playable migration story.
+4. Atlas explorer: a map-first game where travel unlocks cities and figures.
+(These could be combined, e.g. a heirloom thread on an Atlas map with detective-style mini-games.)
+
+## Findings from the sites (2026-12-05)
+- **Site:** Sephardi Spaces, "The Impact of Migration on Sephardi Identity". It is in three languages (EN, ES, Ladino) and licensed CC BY-NC-SA 4.0. Visitors can add characters themselves ("Add a character", "Contribute family histories").
+- **Archive:** searchable profiles (`/character/N/`) with birth, death, "most known for", a classification and a migration route (origin, intermediate places, destination). The seven classifications are Western, Eastern, Mizrahi, North African, Iberian, Crypto-Sephardi (converso legacy) and Other Sephardi. The profiles are short and factual; the game builds them out into life stories. Families the site highlights: Seixas, Cohen, Levy, Noah, Benhamou, Nassy, Costa, Benarroch, Malka. Featured profiles: Samuel Pallache ("the Rabbi Pirate"), Moses Elias Levy, David Levy Yulee, Haym Salomon, Gershom Mendes Seixas, Emma Lazarus, Gracia Mendes Nasi, Benjamin of Tudela, Myriam Moscona, Moise S. Gadol, Sabbatai Sevi, Gadi Eisenkot, Maimonides.
+- **Sephardi Atlas:** an embedded Leaflet app (sephardi-spaces.github.io/atlas) with a timeline from 1000 to 2026. Its data file holds:
+  - **344 people** whose life stories are split into dated, located stops: 3,753 stops in total, about 11 per person, each with a title, about 600 characters of text, an image and an image credit;
+  - 531 places and 57 heritage "spaces" (synagogues, memorials and objects, from Bevis Marks and Touro to Temple Moses in North Miami Beach);
+  - 3 curated route stories: "From Lisbon to Amsterdam", "Salonica and Smyrna to New York" and "Leaving Baghdad".
+  The United States is by far the most frequent country (987 stops), followed by Israel, the Netherlands, France, Spain, the UK and Morocco. Ten people have a Miami connection (e.g. the Pardo family, Jack Selanikio, Mercedes Hayon Cohen).
+  Some years are marked as estimated, so dates are checked before they go into the game.
+- **American Sephardi:** the 2026 exhibition "Sephardic Jews and the Making of American Independence", covering 250 years. It has films by Dr. Cohen (the 23 arrivals of 1654, Newport 1790 and Washington's letter), panel audio and PDFs. It features 20 figures: Aaron Lopez, Jacob Rodriguez Rivera, Francis Salvador, Mordecai Sheftall, Haym Salomon, Moses (Elias) Levy Yulee, David Levy Yulee, Judah P. Benjamin, Uriah P. Levy, Isaac N. Cardozo, Benjamin N. Cardozo, Gershom M. Seixas, Moses Seixas, Isaac Harby, Emma Lazarus, Rebecca Machado Phillips, Penina Moïse, Annie Nathan Meyer, Maud Nathan, Sara Ann Hays Mordecai.
+- **VR:** a social XR room (MUD Foundation "verse") with the exhibition panels and AI characters of Emma Lazarus and George Washington. It follows an earlier Al-Andalus/Maimonides experience that was a 2025 Auggie Award finalist.
+- **Correction:** the center files Haym Salomon, Rebecca Gratz and the Sheftalls as "Other Sephardi"; they stay in (see Decided).
+
+## Decided
+- Figures: a mix of 4–5 well-known figures (candidates: Menasseh ben Israel, Aaron Lopez, Gershom Mendes Seixas, Emma Lazarus, Benjamin Cardozo) and 2–3 ordinary people from the UMiami archive (e.g. a Rhodes or Salonica family in the US, 1910–1924). Verify each person's Sephardic background and biography before using them.
+
+- Scope: all branches of the Sephardi world are eligible (Western, Eastern, Mizrahi, North African, Iberian, Crypto-Sephardi, Other). The US thread runs through the Miami epilogue, so not every stop has to touch the US.
+
+- Structure: intro slides → 5 stops of about 2 min → ending. The player either chooses a curated journey (to start, the three Atlas route stories: Lisbon → Amsterdam, Salonica and Smyrna → New York, Leaving Baghdad; each supplies its 5 stops) or picks "surprise me", which draws 5 figures at random from the pool. New Atlas routes can become new journeys later.
+
+- Mini-game types: route plotting on a map, life-story ordering, document puzzle, choices and dilemmas (all four).
+
+- Each figure has one fixed mini-game type that suits their story; the rotating pool mixes the types.
+
+- Difficulty: 3 levels with the same content. Easy = hints and generous tolerance; Medium = standard; Scholar = timer, distractors and bonus questions.
+
+- Language: English only for now, with all text in a single strings file (ready for i18n); Ladino and Hebrew terms appear with translations. Spanish and Ladino, as on the site, will be discussed later.
+
+- Haym Salomon, Rebecca Gratz and the Sheftalls stay in the pool, following the center's "Other Sephardi" classification.
+  Reasons: Salomon was of Sephardic heritage, and Gratz attended a Sephardic synagogue (Mikveh Israel, Philadelphia, Spanish and Portuguese rite).
+  Salomon is definitely in: with possible Sephardic descent and membership of Mikveh Israel, his case is even stronger than Gratz's.
+  Note for the stories: Salomon's Sephardic descent is debated (born in Leszno, Poland, and often described as Ashkenazi; some accounts give his family Portuguese roots). He was also a member of Mikveh Israel. The game's text should state this carefully, e.g. "of Sephardic descent, according to family tradition". The Sheftalls likewise belonged to a Sephardic-rite congregation (Mickve Israel, Savannah).
+
+- Miami epilogue: after the 5 stops, every playthrough ends with a short Miami scene showing one local life from the Atlas (10 candidates, e.g. the Pardo family, Jack Selanikio, Mercedes Hayon Cohen) and the UMiami center as "where these stories are kept today".
+
+- Ending: a personal migration map of the 5 lives played, a score, a shareable image, and "explore further" links to the Archive, Atlas and American Sephardi Home pages.
+
+- VR: left out of v1; revisit later.
+
+- Voice: no invented words for real figures. They speak only through documented words (letters, poems, quotes), labeled as such, plus a narrator. This keeps the game factual and distinct from the VR's AI characters.
+
+- Visual style: archival travel journal (paper, ink map, stamps, scrapbook-style archive photos).
+
+- Working name: **Diaspora Diaries**. It alliterates like Mellah Memories and fits the travel-journal style; the downside is that it is less explicitly Sephardic.
+  Name shortlist (2026-12-05):
+  - *Diaspora Diaries*: the working name; see the resolved name dilemma under Open.
+  - *Sephardi Crossings*: crossings of seas, borders and generations; neutral across all four frames and close to the Sephardi Spaces brand.
+  - *Sephardi Sojourns*: alliterative like Mellah Memories, so the two games read as a pair; "sojourn" means a temporary stay, like each stop.
+  - *Sephardi Passages*: sea passages, text passages (real documents, which fits the voice rule) and rites of passage. No existing project found with this name.
+  - *Traces of Sepharad*: following traces through the archive; fits the archive-detective frame best. Note: "Sepharad" means Iberia, which fits Mizrahi journeys such as Leaving Baghdad less well.
+  - *Sephardiaspora*: Jeroen's own blend of Sephardi + diaspora, joined by the shared "di". Says the theme in one word and is easy to say; no existing use found. Long and easy to misspell, so it needs a subtitle, e.g. "Sephardiaspora: Lives on the Move".
+  - *Sephardiaries*: Sephardi + diaries, the working name in one word. Clever, but can look like a typo at first glance.
+  - *Next Year In…*: a play on "Next year in Jerusalem", the closing line of the Passover meal. The title stays open and each journey completes it on the final screen with the city where the lives ended up ("…in Amsterdam", "…in New York", "…in Miami"), so the name becomes part of the game. It fits every branch, Leaving Baghdad included. To consider: whether borrowing the ritual phrase feels right for the center. Proven pattern: the novel "Next Year in Havana".
+  Considered but not shortlisted:
+  - *Homeward Unbound* (home never fixed; "unbound" = freedom), *The Long Way to Miami* (every journey ends in Miami), *1492 and Counting* (Iberia-centred), *Unpacked* (too general).
+  - *Sephardyssey* (Sephardi + odyssey), *Diasporama* (diaspora + panorama; doesn't say "Sephardi"), *Sephardi Lifelines* (too close to the book "Sephardi Lives" by Cohen and Stein).
+  - *Keys of Sepharad*: the keys exiles kept to their Iberian homes. Risk: scholars treat the keys story as partly a myth, partly promoted by Spain.
+  - *Kaminos*: Ladino for "roads", from the blessing "kaminos de leche i miel".
+  - *Port to Port*, *Return Address*, *Migration Memories*, *Roads of Milk & Honey*, *Passport to Sepharad*.
+  - Avoid "Journeys" as the main word: the American Sephardi Federation already has an exhibition called "Sephardic Journeys".
+
+- Content: mainly the Atlas data (stops, text, images), shortened and corrected for the game. Jeroen may add other Sephardi figures who deserve a story; those are written from published sources with citations. Dr. Cohen or his team approves every story and supplies the archive families, images and rights.
+
+## Assumptions
+- Sephardi Spaces can embed or link a static web game.
+- UMiami will grant use of archive images and stories.
+- There are enough figures with US connections for a pool of 7–8: the Atlas confirms this (dozens of candidates, each with 8–20 stops).
+
+## Open / risks
+- Story frame: heirloom, detective, anthology, atlas, or a hybrid.
+- Final name (working name: Diaspora Diaries).
+  - Name dilemma resolved (2026-12-05): "Diaries" is not a problem. "Diary" isn't meant literally: the player follows someone's life story as if reading their diary. "Diaspora" fits because Jews lived in diaspora for most of history, and the Sephardi diaspora is also the exile from Spain and Portugal. Design consequence: diary-style pages are filled with documented quotes and a narrator, never invented first-person entries. A subtitle can make the Sephardic focus explicit, e.g. "Diaspora Diaries: Sephardi Lives on the Move".
+- Codebase: a new GitHub repo JeroenPenninck/DiasporaDiaries, a static site published with GitHub Pages from the root of the main branch. A placeholder page is in place. Still open: the stack, and reusing the intro slides from Mellah Memories (JeroenPenninck/MellahMemories).
+- VR stays out of v1.
+
+## Next step
+Choose the story frame (possibly a hybrid), then draft the three curated journeys (5 stops each, from the Atlas routes) and the "surprise me" pool, each figure with a route, a mini-game type and a 2-minute life-story outline, for Dr. Cohen's review.
