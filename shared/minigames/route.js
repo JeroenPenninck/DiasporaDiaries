@@ -1,6 +1,7 @@
 // Route plotting: click the places of a life in the right order on the map.
 import { S, t } from '../strings.js';
 import { createMap } from '../map.js';
+import { PLACES } from '../data/places.js';
 import { esc, shuffle, startTimer } from '../ui.js';
 
 const DISTRACTORS = { easy: 1, medium: 2, scholar: 4 };
@@ -13,10 +14,9 @@ export function playRoute(container, figure, difficulty) {
     const shown = shuffle([...route, ...extra]);
     container.innerHTML = `
       <h3>${esc(S.routeTitle)} ${difficulty === 'scholar' ? '<span class="timer"></span>' : ''}</h3>
-      <p>${esc(t(S.routeIntro, { figure: figure.short }))}</p>
+      <p>${esc(t(S.routeIntro, { figure: figure.short, start: PLACES[route[0]].name }))}</p>
       ${difficulty === 'easy' ? `<p class="hint">${esc(S.routeHint)}</p>` : ''}
       <div class="map-slot"></div>
-      <p class="map-legend"><span class="lg-start">${esc(S.legendStart)}</span><span class="lg-done">${esc(S.legendDone)}</span><span class="lg-open">${esc(S.legendOpen)}</span></p>
       <p class="feedback" aria-live="polite"></p>`;
     const map = createMap({ places: shown, title: S.routeTitle });
     container.querySelector('.map-slot').append(map.el);

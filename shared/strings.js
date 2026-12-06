@@ -111,16 +111,9 @@ export const S = {
   bonusRight: 'Correct! +50',
   bonusWrong: 'Not quite. The answer: {answer}.',
   points: '{n} points',
-  startTag: 'Start',
-  legendStart: 'Start',
-  legendDone: 'Plotted',
-  legendOpen: 'Not yet plotted',
-  legendVisited: 'Visited',
-  legendSealed: 'Sealed: click to travel',
-  legendBackdrop: 'For orientation',
   mapCredit: 'Coastlines: Natural Earth',
   routeTitle: 'Plot the journey',
-  routeIntro: 'Click the places in the order {figure} lived in them. The first one, marked Start, is already placed.',
+  routeIntro: 'Click the places in the order {figure} lived in them. The first one, {start}, is already placed.',
   routeHint: 'Hint: the next stop is pulsing.',
   routeWrong: 'Not there. Try another place.',
   routeDone: 'Journey complete.',
@@ -163,8 +156,8 @@ export const S = {
 
   // atlas
   atlasTitle: 'The map',
-  atlasIntro: 'Sealed cities hold a story. Travel to one to unlock it.',
-  atlasNext: 'Travel to the next sealed city.',
+  atlasIntro: 'The pulsing cities hold a story. Click one to travel there and unlock it.',
+  atlasNext: 'Click the next pulsing city to travel on.',
   atlasMiami: 'All stories unlocked. One more city is waiting: Miami.',
 };
 

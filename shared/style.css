@@ -146,8 +146,6 @@ input, select {
 .map .city .dot { fill: var(--ink); stroke: #fbf6ea; }
 .map .city .ring { fill: none; stroke: var(--accent); opacity: 0; pointer-events: none;
                    transform-box: fill-box; transform-origin: center; }
-.map .city .tag { display: none; font-weight: bold; fill: #fff8ec; stroke: var(--ok); stroke-width: 5px; paint-order: stroke;
-                  text-transform: uppercase; letter-spacing: .05em; }
 
 /* orientation-only cities: small, hollow, muted, never clickable */
 .map .city.backdrop { pointer-events: none; }
@@ -161,8 +159,7 @@ input, select {
 /* route game: the start and the places already plotted */
 .map .city.start .dot, .map .city.done .dot { fill: var(--ok); }
 .map .city.start .ring { opacity: 1; stroke: var(--ok); }
-.map .city.start .tag { display: inline; }
-.map .city.start text:not(.tag), .map .city.done text { font-weight: bold; fill: var(--ok); }
+.map .city.start text, .map .city.done text { font-weight: bold; fill: var(--ok); }
 .map .city.wrong .dot { fill: var(--bad); }
 
 /* choosable places pulse: sealed atlas cities, the Easy-mode hint */
@@ -179,14 +176,6 @@ input, select {
   .map .city.sealed .dot, .map .city.hint .dot { animation: none; }
 }
 
-.map-legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .85rem; color: var(--ink-soft); margin: .5rem 0 0; }
-.map-legend span::before { content: ""; display: inline-block; width: .75rem; height: .75rem; border-radius: 50%;
-                           margin-right: .35rem; vertical-align: -.1rem; border: 2px solid #fbf6ea; box-shadow: 0 0 0 1px #8f8068; }
-.map-legend .lg-start::before { background: var(--ok); box-shadow: 0 0 0 2px var(--ok); }
-.map-legend .lg-done::before { background: var(--ok); }
-.map-legend .lg-open::before { background: var(--ink); }
-.map-legend .lg-sealed::before { background: var(--accent); }
-.map-legend .lg-backdrop::before { background: #fbf6ea; }
 .map .credit { fill: #6f6550; pointer-events: none; }
 
 /* ordering */

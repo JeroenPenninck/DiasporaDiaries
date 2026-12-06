@@ -37,7 +37,6 @@ function mapPage(stops, visited, unlockMiami) {
       <h2>${esc(S.atlasTitle)}</h2>
       <p>${esc(unlockMiami ? S.atlasMiami : visited.size ? S.atlasNext : S.atlasIntro)}</p>
       <div class="map-slot"></div>
-      <p class="map-legend"><span class="lg-sealed">${esc(S.legendSealed)}</span><span class="lg-done">${esc(S.legendVisited)}</span><span class="lg-backdrop">${esc(S.legendBackdrop)}</span></p>
       <ul class="legend">${stops.map((id) => {
         const f = figureById(id);
         return `<li>${visited.has(id) ? '✓' : '✉'} ${esc(visited.has(id) ? f.name : '?')} (${esc(`sealed in ${placeName(f.pin)}`)})</li>`;

@@ -51,6 +51,31 @@ export function createMap({ places = [], backdrop = [], focus, labels = true, ti
   }
 
   const xy = Object.fromEntries(all.map((c) => [c, project(PLACES[c].lat, PLACES[c].lon)]));
+  // Every dot has the same size. Where two places sit closer than that allows (Venice and
+  // Ferrara), their dots are nudged apart a little, as printed maps do.
+  const minGap = r * 2.6;
+  for (let pass = 0; pass < 12; pass++) {
+    let moved = false;
+    for (let i = 0; i < places.length; i++) {
+      for (let j = i + 1; j < places.length; j++) {
+        const a = xy[places[i]];
+        const b = xy[places[j]];
+        const dx = b[0] - a[0];
+        const dy = b[1] - a[1];
+        const d = Math.hypot(dx, dy) || 0.01;
+        if (d < minGap) {
+          const push = (minGap - d) / 2;
+          const ux = dx / d;
+          const uy = dy / d;
+          xy[places[i]] = [a[0] - ux * push, a[1] - uy * push];
+          xy[places[j]] = [b[0] + ux * push, b[1] + uy * push];
+          moved = true;
+        }
+      }
+    }
+    if (!moved) break;
+  }
+  const at = (c) => xy[c] || project(PLACES[c].lat, PLACES[c].lon);
   // Click areas grow around the dots but never overlap a neighbour's.
   const hitRadius = (c) => {
     const [x, y] = xy[c];
@@ -65,23 +90,15 @@ export function createMap({ places = [], backdrop = [], focus, labels = true, ti
     return { anchor, tx, ty };
   };
 
-  // Dots shrink where two places sit very close together (Venice and Ferrara), so both stay visible.
-  const dotRadius = (c) => {
-    const [x, y] = xy[c];
-    const nearest = Math.min(...places.filter((o) => o !== c).map((o) => Math.hypot(xy[o][0] - x, xy[o][1] - y)), Infinity);
-    return Math.max(r * 0.55, Math.min(r, nearest * 0.4));
-  };
   const cityMarkup = places.map((c) => {
     const [x, y] = xy[c];
-    const rc = dotRadius(c);
+    const rc = r;
     const { anchor, tx, ty } = label(c, x, y, rc);
-    const tagX = anchor === 'end' ? x + rc * 2.2 : x - rc * 2.2;
     return `<g class="city" data-id="${c}" tabindex="-1" role="button" aria-label="${esc(PLACES[c].name)}">
       <circle class="hit" cx="${x}" cy="${y}" r="${hitRadius(c)}"/>
       <circle class="ring" cx="${x}" cy="${y}" r="${rc * 1.9}" style="stroke-width:${rc * 0.45}"/>
       <circle class="dot" cx="${x}" cy="${y}" r="${rc}" style="stroke-width:${rc * 0.38}"/>
       ${labels ? `<text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="${fs}">${esc(PLACES[c].name)}</text>` : ''}
-      <text class="tag" x="${tagX}" y="${y + fs * 0.35}" text-anchor="${anchor === 'end' ? 'start' : 'end'}" font-size="${fs * 0.8}">${esc(S.startTag)}</text>
     </g>`;
   });
   const backdropMarkup = backdrop.filter((b) => !places.includes(b)).map((c) => {
@@ -138,7 +155,7 @@ export function createMap({ places = [], backdrop = [], focus, labels = true, ti
       });
     },
     drawRoute(ids, color) {
-      const pts = ids.map((c) => project(PLACES[c].lat, PLACES[c].lon));
+      const pts = ids.map(at);
       if (pts.length < 2) return;
       const d = pts.map((p, i) => {
         if (i === 0) return `M${p[0]},${p[1]}`;
