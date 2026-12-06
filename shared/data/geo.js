@@ -61,7 +61,9 @@ export const COUNTRIES = [
   ['AU', 'Australia', 'other'],
   ['ZA', 'South Africa', 'other'],
   ['XX', 'Another country', 'other'],
-].map(([code, name, region]) => ({ code, name, region }));
+].map(([code, name, region]) => ({ code, name, region }))
+  // Alphabetical, with "Another country" kept last.
+  .sort((a, b) => (a.code === 'XX') - (b.code === 'XX') || a.name.localeCompare(b.name, 'en'));
 
 // US Census regions, used when no figure is linked to the player's own state.
 export const US_STATES = [

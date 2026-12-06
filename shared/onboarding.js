@@ -39,7 +39,9 @@ export function mountOnboarding(box) {
       </form>`;
     const form = box.querySelector('form');
     form.country.addEventListener('change', () => {
-      box.querySelector('.state-field').hidden = form.country.value !== 'US';
+      const isUS = form.country.value === 'US';
+      box.querySelector('.state-field').hidden = !isUS;
+      if (!isUS) form.state.value = '';
     });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
