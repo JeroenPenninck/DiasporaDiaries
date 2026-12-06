@@ -39,7 +39,7 @@ function chooseTwo() {
         ${draftStamp()}
         <h2>${esc(S.galleryTitle)}</h2>
         <p>${esc(t(S.galleryIntro, { n: chosen.size }))}</p>
-        <div class="grid">
+        <div class="grid three">
           ${FIGURES.map((f) => `
             <div class="card ${chosen.has(f.id) ? 'selected' : ''}">
               ${match?.figure.id === f.id ? `<span class="badge">${esc(S.yourMatch)}</span>` : ''}

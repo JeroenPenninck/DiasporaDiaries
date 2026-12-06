@@ -55,6 +55,11 @@ test('country and region matches outside the US', () => {
   assert.equal(au[0].level, 'anywhere');
 });
 
+test('Rivka is matched to Rebecca Gratz', () => {
+  const [card] = findMatches({ name: 'Rivka', country: '', state: '' }, FIGURES, fixed);
+  assert.equal(card.figureId, 'gratz');
+});
+
 test('there is always at least one card', () => {
   const cards = findMatches({ name: 'Zzyzx', country: '', state: '' }, FIGURES, fixed);
   assert.ok(cards.length >= 1);
