@@ -16,6 +16,7 @@ export function playRoute(container, figure, difficulty) {
       <p>${esc(t(S.routeIntro, { figure: figure.short }))}</p>
       ${difficulty === 'easy' ? `<p class="hint">${esc(S.routeHint)}</p>` : ''}
       <div class="map-slot"></div>
+      <p class="map-legend"><span class="lg-start">${esc(S.legendStart)}</span><span class="lg-done">${esc(S.legendDone)}</span><span class="lg-open">${esc(S.legendOpen)}</span></p>
       <p class="feedback" aria-live="polite"></p>`;
     const map = createMap({ places: shown, title: S.routeTitle });
     container.querySelector('.map-slot').append(map.el);
@@ -24,7 +25,7 @@ export function playRoute(container, figure, difficulty) {
     let step = 1;
     let mistakes = 0;
     let finished = false;
-    map.setClass(route[0], 'done');
+    map.setClass(route[0], 'start');
     map.clickable(shown.filter((id) => id !== route[0]));
     const hint = () => { if (difficulty === 'easy' && step < route.length) map.setClass(route[step], 'hint'); };
     hint();
@@ -38,7 +39,7 @@ export function playRoute(container, figure, difficulty) {
       feedback.className = 'feedback good';
       feedback.textContent = `${timedOut ? S.timeUp : S.routeDone} ${t(S.points, { n: score })}`;
       map.drawRoute(route);
-      route.forEach((id) => map.setClass(id, 'done'));
+      route.slice(1).forEach((id) => map.setClass(id, 'done'));
       resolve({ score, max: 100 });
     };
     const stop = difficulty === 'scholar'

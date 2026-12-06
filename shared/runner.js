@@ -117,8 +117,8 @@ export async function showEpilogue(root) {
       <p>${esc(S.epilogueKept)}</p>
       <div class="actions"><button class="btn" data-act="next">${esc(S.continue)}</button></div>
     </section>`;
-  const map = createMap({ places: ['miami', 'havana', 'newyork'], focus: ['miami', 'havana', 'newyork', 'kingston'] });
-  map.setClass('miami', 'sealed');
+  const map = createMap({ places: ['miami'], backdrop: ['havana', 'newyork', 'kingston'], focus: ['miami', 'havana', 'newyork', 'kingston'] });
+  map.setClass('miami', 'visited');
   root.querySelector('.map-slot').append(map.el);
   await waitForClick(root.querySelector('[data-act="next"]'));
 }

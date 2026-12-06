@@ -28,7 +28,8 @@ function mapPage(stops, visited, unlockMiami) {
   return new Promise((resolve) => {
     clear(root);
     const pins = stops.map((id) => figureById(id).pin);
-    const places = [...new Set([...BACKDROP, ...pins])];
+    const backdrop = BACKDROP.filter((b) => !pins.includes(b) && !(unlockMiami && b === 'miami'));
+    const places = unlockMiami ? [...new Set([...pins, 'miami'])] : pins;
     const page = document.createElement('section');
     page.className = 'page';
     page.innerHTML = `
@@ -36,12 +37,13 @@ function mapPage(stops, visited, unlockMiami) {
       <h2>${esc(S.atlasTitle)}</h2>
       <p>${esc(unlockMiami ? S.atlasMiami : visited.size ? S.atlasNext : S.atlasIntro)}</p>
       <div class="map-slot"></div>
+      <p class="map-legend"><span class="lg-sealed">${esc(S.legendSealed)}</span><span class="lg-done">${esc(S.legendVisited)}</span><span class="lg-backdrop">${esc(S.legendBackdrop)}</span></p>
       <ul class="legend">${stops.map((id) => {
         const f = figureById(id);
         return `<li>${visited.has(id) ? '✓' : '✉'} ${esc(visited.has(id) ? f.name : '?')} (${esc(`sealed in ${placeName(f.pin)}`)})</li>`;
       }).join('')}</ul>`;
     root.append(page);
-    const map = createMap({ places, title: S.atlasTitle });
+    const map = createMap({ places, backdrop, focus: [...places, ...backdrop], title: S.atlasTitle });
     page.querySelector('.map-slot').append(map.el);
     stops.forEach((id) => {
       const f = figureById(id);

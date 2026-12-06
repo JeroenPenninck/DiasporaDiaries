@@ -23,6 +23,7 @@ All story texts are drafts and still need review by the Sephardi Spaces team.
 - `demos/<name>/`: one folder per demo
 - `shared/`: styles, interface strings (`strings.js`), map, mini-games, the shared demo flow (`runner.js`) and matching
 - `shared/data/`: figures, places and country lists
+- `tools/`: the script that builds the coastline file
 - `docs/`: brainstorm log and design notes
 
 ## Running locally
@@ -37,4 +38,12 @@ Then visit http://localhost:8000.
 ## Tests
 ```bash
 npm test
+```
+
+## Map data
+Coastlines come from Natural Earth (1:50m land, public domain) via the `world-atlas` package. They are pre-built into `shared/data/land.js`, so the site needs no build step. To rebuild them:
+
+```bash
+npm install
+npm run build:land
 ```
