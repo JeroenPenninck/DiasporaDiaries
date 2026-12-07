@@ -8,14 +8,15 @@ import { mountChrome } from './runner.js';
 import { clear, draftStamp, esc, shuffle } from './ui.js';
 
 const ROUNDS = 5;
-// Animation pace: each leg takes 3–6 s depending on how much of the map it crosses,
-// with a 2 s stop at every place.
-const LEG_MIN_MS = 3000;
-const LEG_MAX_MS = 6000;
-const STOP_PAUSE_MS = 2000;
+// Animation pace: each leg takes 2–4 s depending on how much of the map it crosses,
+// with a short stop at every place. The traveller always moves smoothly: the moving
+// path is the game itself, so it is shown even when the device asks for reduced motion.
+const LEG_MIN_MS = 2000;
+const LEG_MAX_MS = 4000;
+const STOP_PAUSE_MS = 1200;
 const CHOICES = { easy: 3, medium: 4, scholar: 4 };
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const yearOf = (label) => Number(String(label).replace(/\D/g, '')) || 0;
 
 const root = document.getElementById('app');
 mountChrome('guess');
@@ -53,7 +54,13 @@ function animateJourney(map, figure, stamp, log) {
     const place = route[i];
     map.setClass(place, 'pending', false);
     map.setClass(place, 'visited');
+    map.setClass(place, 'arrived', false);
+    void map.el.getBoundingClientRect();
+    map.setClass(place, 'arrived');
     stamp.textContent = routeYears[i];
+    stamp.classList.remove('tick');
+    void stamp.offsetWidth;
+    stamp.classList.add('tick');
     const name = difficulty === 'scholar' ? '' : ` · ${PLACES[place].name}`;
     log.insertAdjacentHTML('beforeend', `<li><strong>${esc(routeYears[i])}</strong>${esc(name)}</li>`);
     reached = i + 1;
@@ -73,35 +80,27 @@ function animateJourney(map, figure, stamp, log) {
     // Longer legs (relative to the map's frame) take longer, up to LEG_MAX_MS.
     const share = Math.min(1, length / (map.radius * 70));
     const duration = LEG_MIN_MS + (LEG_MAX_MS - LEG_MIN_MS) * share;
-    if (reducedMotion) {
-      // Same pace, without movement: the leg appears whole once its time is up.
-      leg.style.visibility = 'hidden';
-      const t0 = performance.now();
-      const tick = () => {
-        if (cancelled) { resolve(); return; }
-        if (fast || performance.now() - t0 >= duration) { leg.style.visibility = ''; resolve(); return; }
-        setTimeout(tick, 100);
-      };
-      tick();
-      return;
-    }
     leg.style.strokeDasharray = `${length}`;
     leg.style.strokeDashoffset = `${length}`;
     map.routesLayer.append(traveller);
+    // The year stamp counts up while the traveller moves, e.g. 1745 → 1776.
+    const y0 = yearOf(routeYears[i - 1]);
+    const y1 = yearOf(routeYears[i]);
     const t0 = performance.now();
     const step = (now) => {
       if (cancelled) { resolve(); return; }
       const k = fast ? 1 : Math.min(1, (now - t0) / duration);
-      const eased = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      const eased = (1 - Math.cos(Math.PI * k)) / 2;
       leg.style.strokeDashoffset = `${length * (1 - eased)}`;
       const pt = leg.getPointAtLength(length * eased);
       traveller.setAttribute('cx', pt.x);
       traveller.setAttribute('cy', pt.y);
-      if (k < 1) requestAnimationFrame(step);
-      else {
+      if (k < 1) {
+        if (y0 && y1) stamp.textContent = String(Math.round(y0 + (y1 - y0) * eased));
+        requestAnimationFrame(step);
+      } else {
         leg.style.strokeDasharray = '';
         leg.style.strokeDashoffset = '';
-        traveller.remove();
         resolve();
       }
     };
@@ -118,6 +117,7 @@ function animateJourney(map, figure, stamp, log) {
       if (cancelled) return;
       arrive(i);
     }
+    traveller.remove();
   };
 
   return {

@@ -267,7 +267,12 @@ a.btn.disabled { opacity: .45; cursor: not-allowed; }
 .year-stamp:empty { display: none; }
 .map .city.pending .dot, .map .city.pending .ring, .map .city-label.pending { opacity: 0; }
 .map .city .dot, .map .city-label { transition: opacity .4s ease; }
-.map .traveller { fill: var(--accent); stroke: #fbf6ea; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.map .traveller { fill: var(--accent); stroke: #fbf6ea; stroke-width: 2px; vector-effect: non-scaling-stroke;
+                 filter: drop-shadow(0 0 3px rgba(140,47,27,.55)); }
+.map .city.arrived .dot { transform-box: fill-box; transform-origin: center; animation: arrive-pop .55s ease-out; }
+@keyframes arrive-pop { 0% { transform: scale(0); } 60% { transform: scale(1.45); } 100% { transform: scale(1); } }
+.year-stamp.tick { animation: stamp-tick .45s ease-out; }
+@keyframes stamp-tick { 0% { transform: rotate(-2deg) scale(1.18); } 100% { transform: rotate(-2deg) scale(1); } }
 .journey-log ol { list-style: none; padding: 0; margin: .4rem 0 0; display: flex; flex-wrap: wrap; gap: .35rem .9rem; }
 .journey-log li { font-size: .95rem; }
 .journey-log li + li::before { content: "→ "; color: var(--ink-soft); }
