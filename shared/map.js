@@ -7,23 +7,123 @@ import { esc } from './ui.js';
 
 let mapCount = 0;
 
-// The view box that frames a set of places, with padding, at the map's aspect ratio or wider.
-function frame(placeIds, pad = 60) {
+// The view box that frames a set of places, at the map's aspect ratio. Without an explicit
+// pad the margin follows the size of the area, so small areas are zoomed in further.
+function frame(placeIds, pad) {
   if (!placeIds?.length) return [0, 0, MAP_SIZE.w, MAP_SIZE.h];
-  const pts = placeIds.map((id) => project(PLACES[id].lat, PLACES[id].lon));
-  let x0 = Math.min(...pts.map((p) => p[0])) - pad;
-  let x1 = Math.max(...pts.map((p) => p[0])) + pad;
-  let y0 = Math.min(...pts.map((p) => p[1])) - pad;
-  let y1 = Math.max(...pts.map((p) => p[1])) + pad;
   const ratio = MAP_SIZE.w / MAP_SIZE.h;
-  let w = x1 - x0;
-  let h = y1 - y0;
+  const pts = placeIds.map((id) => project(PLACES[id].lat, PLACES[id].lon));
+  const bx0 = Math.min(...pts.map((p) => p[0]));
+  const bx1 = Math.max(...pts.map((p) => p[0]));
+  const by0 = Math.min(...pts.map((p) => p[1]));
+  const by1 = Math.max(...pts.map((p) => p[1]));
+  const m = pad ?? Math.min(60, Math.max(18, Math.max(bx1 - bx0, (by1 - by0) * ratio) * 0.15));
+  let x0 = bx0 - m;
+  let y0 = by0 - m;
+  let w = bx1 - bx0 + 2 * m;
+  let h = by1 - by0 + 2 * m;
   if (w / h < ratio) { const nw = h * ratio; x0 -= (nw - w) / 2; w = nw; }
   else { const nh = w / ratio; y0 -= (nh - h) / 2; h = nh; }
+  // Never closer than about 15 degrees across, so the region stays recognisable.
+  const MIN_W = 100;
+  if (w < MIN_W) { x0 -= (MIN_W - w) / 2; y0 -= (MIN_W / ratio - h) / 2; w = MIN_W; h = MIN_W / ratio; }
   if (w > MAP_SIZE.w) return [0, 0, MAP_SIZE.w, MAP_SIZE.h];
   x0 = Math.min(Math.max(x0, 0), MAP_SIZE.w - w);
   y0 = Math.min(Math.max(y0, 0), MAP_SIZE.h - h);
   return [x0, y0, w, h];
+}
+
+// Label placement: every label tries the positions around its dot (its preferred side first)
+// and takes the first one that overlaps no other label and no dot and stays inside the map;
+// if none is free, the one with the least overlap.
+const SIDES = [[1, 0], [-1, 0], [1, -1], [1, 1], [-1, -1], [-1, 1], [0, -1], [0, 1]];
+// Text width from the browser's own font metrics (label font at 100 units, scaled).
+let measureCtx;
+function textWidth(text, size) {
+  measureCtx ||= document.createElement('canvas').getContext('2d');
+  measureCtx.font = '100px Georgia, "Times New Roman", serif';
+  return (measureCtx.measureText(text).width / 100) * size;
+}
+function placeLabels(items, dots, view) {
+  const [vx, vy, vw, vh] = view;
+  const boxes = [];
+  const overlap = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0))
+    * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+  // Crowded places choose first, while there is still room around them.
+  const crowd = (it) => dots.filter((d) => Math.hypot(d.x - it.x, d.y - it.y) < it.fs * 6).length;
+  const order = items.map((it, n) => n).sort((a, b) => crowd(items[b]) - crowd(items[a]));
+  const result = [];
+  for (const n of order) result[n] = placeOne(items[n]);
+  return result;
+
+  function placeOne(it) {
+    // A small margin keeps neighbouring labels from touching.
+    const w = textWidth(it.text, it.fs) + it.fs * 0.3;
+    const h = it.fs * 1.05;
+    const g = it.rr * 1.6;
+    const prefer = [it.dx ?? 1, it.dy ?? 0];
+    const order = [prefer, ...SIDES.filter(([a, b]) => a !== prefer[0] || b !== prefer[1])];
+    let best = null;
+    // First right next to the dot; if nothing is free there, further out with a leader line.
+    for (const reach of [1, 2.4, 3.8, 5.2]) {
+      for (const [dx, dy] of order) {
+        const gap = g * reach;
+        const left = dx > 0 ? it.x + gap : dx < 0 ? it.x - gap - w : it.x - w / 2;
+        const top = dy < 0 ? it.y - gap * 0.55 - h : dy > 0 ? it.y + gap * 0.55 : it.y - h / 2;
+        const box = { x0: left, y0: top, x1: left + w, y1: top + h };
+        let cost = 0;
+        for (const b of boxes) cost += overlap(box, b);
+        for (const d of dots) {
+          if (d.x === it.x && d.y === it.y) continue;
+          cost += overlap(box, { x0: d.x - d.r * 1.3, y0: d.y - d.r * 1.3, x1: d.x + d.r * 1.3, y1: d.y + d.r * 1.3 });
+        }
+        const inside = overlap(box, { x0: vx, y0: vy, x1: vx + vw, y1: vy + vh });
+        cost += (w * h - inside) * 3;
+        // A leader line must not run through another dot or label.
+        if (reach > 1) {
+          const ex = Math.min(Math.max(it.x, box.x0), box.x1);
+          const ey = Math.min(Math.max(it.y, box.y0), box.y1);
+          for (let k = 1; k < 12; k++) {
+            const px = it.x + ((ex - it.x) * k) / 12;
+            const py = it.y + ((ey - it.y) * k) / 12;
+            for (const d of dots) {
+              if (d.x === it.x && d.y === it.y) continue;
+              if (Math.hypot(px - d.x, py - d.y) < d.r * 1.5) cost += w * h * 0.25;
+            }
+            for (const b of boxes) if (px > b.x0 && px < b.x1 && py > b.y0 && py < b.y1) cost += w * h * 0.25;
+          }
+        }
+        // A label must sit nearer its own dot than any other, or it reads as the wrong place.
+        const near = (px, py) => Math.hypot(Math.max(box.x0 - px, 0, px - box.x1), Math.max(box.y0 - py, 0, py - box.y1));
+        const own = near(it.x, it.y);
+        let unclear = 0;
+        // With a leader line it is clear which dot the label belongs to.
+        if (reach === 1) for (const d of dots) {
+          if (d.x === it.x && d.y === it.y) continue;
+          if (near(d.x, d.y) < own + it.fs * 0.2) unclear += 1;
+        }
+        // Overlaps weigh most; then an unclear label; then distance from the dot.
+        const score = cost * 1000 + unclear * 10 + reach;
+        if (!best || score < best.score) {
+          best = {
+            score, cost, unclear, box,
+            anchor: dx > 0 ? 'start' : dx < 0 ? 'end' : 'middle',
+            tx: dx > 0 ? left : dx < 0 ? left + w : it.x,
+            ty: top + h * 0.8,
+            leader: reach > 1 ? {
+              x1: it.x, y1: it.y,
+              x2: Math.min(Math.max(it.x, box.x0), box.x1),
+              y2: Math.min(Math.max(it.y, box.y0), box.y1),
+            } : null,
+          };
+        }
+        if (cost === 0 && !unclear) break;
+      }
+      if (best.cost === 0 && !best.unclear) break;
+    }
+    boxes.push(best.box);
+    return best;
+  }
 }
 
 /**
@@ -89,35 +189,32 @@ export function createMap({ places = [], backdrop = [], focus, labels = true, ti
     const others = places.filter((o) => o !== c).map((o) => Math.hypot(xy[o][0] - x, xy[o][1] - y));
     return Math.max(r, Math.min(r * 2, Math.min(...others, Infinity) / 2));
   };
-  const label = (c, x, y, rr) => {
-    const p = PLACES[c];
-    const anchor = p.dx < 0 ? 'end' : 'start';
-    const tx = x + (p.dx < 0 ? -1.5 : 1.5) * rr;
-    const ty = y + (p.dy > 0 ? fs * 1.1 : p.dy < 0 ? -fs * 0.45 : fs * 0.35);
-    return { anchor, tx, ty };
-  };
-
   const cityMarkup = places.map((c) => {
     const [x, y] = xy[c];
     const rc = r;
-    const { anchor, tx, ty } = label(c, x, y, rc);
     return `<g class="city" data-id="${c}" tabindex="-1" role="button" aria-label="${esc(PLACES[c].name)}">
       <circle class="hit" cx="${x}" cy="${y}" r="${hitRadius(c)}"/>
       <circle class="ring" cx="${x}" cy="${y}" r="${rc * 1.9}" style="stroke-width:${rc * 0.45}"/>
       <circle class="dot" cx="${x}" cy="${y}" r="${rc}" style="stroke-width:${rc * 0.38}"/>
     </g>`;
   });
-  const backdropLabels = labels ? backdrop.filter((b) => !places.includes(b)).map((c) => {
-    const [x, y] = xy[c];
-    const { anchor, tx, ty } = label(c, x, y, r * 0.55);
-    return `<text class="city-label backdrop" x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="${fs * 0.85}" style="stroke-width:${fs * 0.14}">${esc(PLACES[c].name)}</text>`;
-  }) : [];
+  // Game places get the first pick of label positions, orientation-only places after them.
+  const extra = backdrop.filter((b) => !places.includes(b));
+  const dots = [...places.map((c) => ({ x: xy[c][0], y: xy[c][1], r })),
+    ...extra.map((c) => ({ x: xy[c][0], y: xy[c][1], r: r * 0.55 }))];
+  const items = [
+    ...places.map((c) => ({ c, x: xy[c][0], y: xy[c][1], rr: r, fs, cls: 'city-label', stroke: 0.16 })),
+    ...extra.map((c) => ({ c, x: xy[c][0], y: xy[c][1], rr: r * 0.55, fs: fs * 0.85, cls: 'city-label backdrop', stroke: 0.14 })),
+  ].map((it) => ({ ...it, text: PLACES[it.c].name, dx: PLACES[it.c].dx, dy: PLACES[it.c].dy }));
+  const spots = labels ? placeLabels(items, dots, [vx, vy, vw, vh]) : [];
   // Labels sit in their own layer under all dots, so a label never hides a neighbour's dot.
-  const labelMarkup = labels ? places.map((c) => {
-    const [x, y] = xy[c];
-    const { anchor, tx, ty } = label(c, x, y, r);
-    return `<text class="city-label" data-label="${c}" x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="${fs}" style="stroke-width:${fs * 0.16}">${esc(PLACES[c].name)}</text>`;
-  }) : [];
+  const labelMarkup = spots.map(({ anchor, tx, ty, leader }, n) => {
+    const it = items[n];
+    const line = leader
+      ? `<line class="${it.cls} leader" data-label="${it.c}" x1="${leader.x1}" y1="${leader.y1}" x2="${leader.x2}" y2="${leader.y2}" style="stroke-width:${it.fs * 0.09}"/>`
+      : '';
+    return `${line}<text class="${it.cls}" data-label="${it.c}" x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="${it.fs}" style="stroke-width:${it.fs * it.stroke}">${esc(it.text)}</text>`;
+  });
   const backdropMarkup = backdrop.filter((b) => !places.includes(b)).map((c) => {
     const [x, y] = xy[c];
     const rb = r * 0.55;
@@ -140,7 +237,7 @@ export function createMap({ places = [], backdrop = [], focus, labels = true, ti
     <path class="land-shadow" d="${LAND_PATH}" transform="translate(${shadow} ${shadow})"/>
     <path class="land" d="${LAND_PATH}"/>
     <g class="routes"></g>
-    <g class="labels">${backdropLabels.join('')}${labelMarkup.join('')}</g>
+    <g class="labels">${labelMarkup.join('')}</g>
     ${backdropMarkup.join('')}
     ${cityMarkup.join('')}
     <text class="credit" x="${vx + vw - fs * 0.4}" y="${vy + vh - fs * 0.4}" text-anchor="end" font-size="${fs * 0.55}">${esc(S.mapCredit)}</text>
@@ -153,7 +250,7 @@ export function createMap({ places = [], backdrop = [], focus, labels = true, ti
     el: svg,
     setClass(c, cls, on = true) {
       node(c)?.classList.toggle(cls, on);
-      svg.querySelector(`.city-label[data-label="${c}"]`)?.classList.toggle(cls, on);
+      svg.querySelectorAll(`.city-label[data-label="${c}"]`).forEach((l) => l.classList.toggle(cls, on));
     },
     clickable(ids) {
       ids.forEach((c) => {

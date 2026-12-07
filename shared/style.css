@@ -150,6 +150,7 @@ input, select {
 /* orientation-only cities: small, hollow, muted, never clickable */
 .map .city.backdrop { pointer-events: none; }
 .map .city.backdrop .dot { fill: #fbf6ea; stroke: #8f8068; }
+.map .city-label.leader { fill: none; stroke: var(--ink); stroke-linecap: round; paint-order: normal; }
 .map .city-label.backdrop { fill: #7d6e57; font-style: italic; }
 
 .map .city.clickable { cursor: pointer; }
