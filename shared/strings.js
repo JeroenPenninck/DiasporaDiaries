@@ -163,6 +163,15 @@ export const S = {
   guessResultTitle: 'Your score',
   guessPlayAgain: 'Play again',
   guessLog: 'Stops so far',
+  guessTravelNote:
+    'While the traveller moves, the counter shows an estimated travel time for the era (sailing ship or steamship, road or railway). Between moves, the years pass while the person lives in a place.',
+  guessStaying: 'years pass…',
+  guessStayingIn: 'living in {place}',
+  guessDay: 'day {n} · {mode}',
+  guessOneDay: '1 day',
+  guessDays: '{n} days',
+  guessWeeks: 'about {n} weeks',
+  travelModes: { sail: 'by sail', steam: 'by steamship', road: 'over land', rail: 'by rail' },
 };
 
 export function t(template, vars = {}) {

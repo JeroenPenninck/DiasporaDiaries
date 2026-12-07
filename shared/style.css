@@ -265,7 +265,10 @@ a.btn.disabled { opacity: .45; cursor: not-allowed; }
   background: rgba(251,246,234,.92); border: 2px solid var(--accent-soft); border-radius: 4px;
   padding: .1rem .6rem; transform: rotate(-2deg); pointer-events: none;
 }
-.year-stamp:empty { display: none; }
+.year-stamp .yr { display: block; }
+.year-stamp .sub { display: block; font-size: .8rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; min-height: 1em; }
+.year-stamp .sub:empty { display: none; }
+.journey-log .meta { font-size: .85rem; }
 .map .city.pending .dot, .map .city.pending .ring, .map .city-label.pending { opacity: 0; }
 .map .city .dot, .map .city-label { transition: opacity .4s ease; }
 .map .traveller { fill: var(--accent); stroke: #fbf6ea; stroke-width: 2px; vector-effect: non-scaling-stroke;

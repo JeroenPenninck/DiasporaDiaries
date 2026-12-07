@@ -19,7 +19,7 @@ Characters: Gracia Mendes Nasi, Aaron Lopez, Emma Lazarus, Gershom Mendes Seixas
 
 All story texts are drafts and still need review by the Sephardi Spaces team.
 
-The **Whose Journey?** tab (`guess.html`) is a separate quiz: a migration path unfolds on the map stop by stop, with the year of each move, and the player guesses whose life it is (5 journeys per game; 3 choices on Easy, 4 otherwise; on Scholar the map shows no place names and an early right answer earns up to 50 extra points).
+The **Whose Journey?** tab (`guess.html`) is a separate quiz: a migration path unfolds on the map stop by stop, with the year of each move, and the player guesses whose life it is (5 journeys per game; 3 choices on Easy, 4 otherwise; on Scholar the map shows no place names and an early right answer earns up to 50 extra points). While a person lives in a place, the year counter runs on; while the traveller moves, a day counter shows an estimated travel time for that leg, based on the distance, whether it went by sea or over land (`routeTravel` per character), and the era: sailing ship or steamship, horse and coach or railway (`shared/travel.js`). These are estimates, not records of the actual trips.
 
 ## Layout
 - `index.html` + `shared/setup.js`: the setup page

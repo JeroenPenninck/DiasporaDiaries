@@ -80,6 +80,8 @@ test('every figure has data for all four game modes and a valid bonus', () => {
   for (const f of FIGURES) {
     assert.ok(new Set(f.route).size >= 3, `${f.id}: route needs 3 places`);
     assert.equal(f.routeYears.length, f.route.length, `${f.id}: one date per route stop`);
+    assert.equal(f.routeTravel.length, f.route.length, `${f.id}: one way of travel per leg`);
+    assert.ok(f.routeTravel[0] === null && f.routeTravel.slice(1).every((w) => w === 'sea' || w === 'land'), f.id);
     for (const p of [...f.route, ...f.games.route.distractors]) assert.ok(PLACES[p], `${f.id}: unknown place ${p}`);
     const years = f.games.ordering.events.map((e) => e.year);
     assert.ok(years.length >= 5, f.id);
