@@ -131,6 +131,7 @@ export function mountChrome(active) {
     <nav class="tabs">
       <a href="index.html" ${active === 'play' ? 'aria-current="page"' : ''}>${esc(S.tabPlay)}</a>
       <a href="atlas.html" ${active === 'atlas' ? 'aria-current="page"' : ''}>${esc(S.tabAtlas)}</a>
+      <a href="guess.html" ${active === 'guess' ? 'aria-current="page"' : ''}>${esc(S.tabGuess)}</a>
     </nav>
     <span>${esc(S.difficulty[getDifficulty()])}</span>`;
 }

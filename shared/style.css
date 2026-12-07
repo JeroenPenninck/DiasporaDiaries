@@ -205,7 +205,7 @@ ol.order button { font: inherit; padding: .1rem .5rem; cursor: pointer; backgrou
 .choice.picked { outline: 2px solid var(--accent-soft); }
 .choice.right { border-color: var(--ok); background: #eef5ea; }
 .choice.wrong { border-color: var(--bad); background: #f8e9e4; }
-.choice:disabled { cursor: default; }
+.choice:disabled { cursor: default; color: var(--ink); opacity: 1; }
 
 .timer { float: right; font-variant-numeric: tabular-nums; color: var(--accent); font-weight: bold; }
 .hint { color: var(--ok); font-size: .95rem; }
@@ -255,3 +255,22 @@ a.btn.disabled { opacity: .45; cursor: not-allowed; }
 .check-row input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); margin: 0; flex: none; }
 .check-title { font-size: 1.25rem; }
 .check-card:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* whose journey? */
+.journey { position: relative; }
+.year-stamp {
+  position: absolute; top: .6rem; left: .6rem; min-width: 5.5rem; text-align: center;
+  font-size: 1.9rem; font-variant-numeric: tabular-nums; color: var(--accent);
+  background: rgba(251,246,234,.92); border: 2px solid var(--accent-soft); border-radius: 4px;
+  padding: .1rem .6rem; transform: rotate(-2deg); pointer-events: none;
+}
+.year-stamp:empty { display: none; }
+.map .city.pending .dot, .map .city.pending .ring, .map .city-label.pending { opacity: 0; }
+.map .city .dot, .map .city-label { transition: opacity .4s ease; }
+.map .traveller { fill: var(--accent); stroke: #fbf6ea; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.journey-log ol { list-style: none; padding: 0; margin: .4rem 0 0; display: flex; flex-wrap: wrap; gap: .35rem .9rem; }
+.journey-log li { font-size: .95rem; }
+.journey-log li + li::before { content: "→ "; color: var(--ink-soft); }
+.guess-choices { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 34rem) { .guess-choices { grid-template-columns: 1fr; } }
+.guess-results { list-style: none; padding: 0; }

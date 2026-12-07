@@ -19,10 +19,13 @@ Characters: Gracia Mendes Nasi, Aaron Lopez, Emma Lazarus, Gershom Mendes Seixas
 
 All story texts are drafts and still need review by the Sephardi Spaces team.
 
+The **Whose Journey?** tab (`guess.html`) is a separate quiz: a migration path unfolds on the map stop by stop, with the year of each move, and the player guesses whose life it is (5 journeys per game; 3 choices on Easy, 4 otherwise; on Scholar the map shows no place names and an early right answer earns up to 50 extra points).
+
 ## Layout
 - `index.html` + `shared/setup.js`: the setup page
 - `play.html` + `shared/play.js`: one playthrough
 - `atlas.html` + `shared/atlas.js`: the Atlas Explorer tab
+- `guess.html` + `shared/guess.js`: the Whose Journey? tab
 - `shared/`: styles, interface strings (`strings.js`), map, mini-games, the shared play flow (`runner.js`) and matching
 - `shared/data/`: characters (with data for all four game modes), places, country lists and coastlines
 - `tools/`: the script that builds the coastline file

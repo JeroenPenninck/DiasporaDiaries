@@ -6,6 +6,7 @@
 //   links     places by link type: born | lived | passed | died | descendants | linked
 //             verified:false marks a link that still has to be checked
 //   route     place ids in the order of the life, used for maps and the route game
+//   routeYears when the person reached each place in `route` ("c." = approximate)
 //   narrator  narrator text; the figures speak only through documented words
 //   games     data for all four game modes: route, ordering, document, dilemma
 
@@ -28,6 +29,7 @@ export const FIGURES = [
       { type: 'linked', place: 'tiberias' },
     ],
     route: ['lisbon', 'antwerp', 'venice', 'ferrara', 'constantinople'],
+    routeYears: ['c. 1510', '1537', 'c. 1545', 'c. 1549', '1553'],
     narrator: [
       'Born in Lisbon around 1510 into a family of conversos, Jews forced to become Christians, she was known as Beatriz de Luna. She married the merchant Francisco Mendes, and after his death in 1535 she took charge of one of the great trading houses of Europe.',
       'She moved her family and fortune from Lisbon to Antwerp, then to Venice and Ferrara, where she could live openly as a Jew under the name Gracia Nasi. In 1553 she settled in Constantinople, capital of the Ottoman Empire, and used her network to help other conversos escape the Inquisition.',
@@ -91,6 +93,7 @@ export const FIGURES = [
       { type: 'died', place: 'newport', note: 'near Providence, Rhode Island' },
     ],
     route: ['lisbon', 'newport', 'leicester'],
+    routeYears: ['1731', '1752', 'c. 1776'],
     narrator: [
       'Born in Lisbon in 1731 as Duarte Lopez, into a converso family, he sailed to Newport, Rhode Island, in 1752. There he could live openly as a Jew, and he took the name Aaron.',
       'He became one of the leading merchants of colonial New England, trading in candles, ships and goods across the Atlantic, and supported Newport\'s synagogue, dedicated in 1763, which is today\'s Touro Synagogue. His trade also included voyages in the Atlantic slave trade, a part of his story this game does not hide.',
@@ -154,6 +157,7 @@ export const FIGURES = [
       { type: 'died', place: 'newyork' },
     ],
     route: ['newyork', 'newport', 'london', 'paris', 'newyork'],
+    routeYears: ['1849', '1867', '1883', '1885', '1887'],
     narrator: [
       'Emma Lazarus was born in New York in 1849 into a family of Shearith Israel, the Spanish and Portuguese congregation founded by Sephardi Jews in the 1650s. She became a poet and translator, and wrote about Jewish history, including a poem on the old synagogue of Newport (1867), where her family spent its summers.',
       'In the 1880s she worked to help Jewish refugees arriving from Eastern Europe. In 1883 she wrote a sonnet to raise money for the pedestal of the Statue of Liberty. She travelled to England and France, and died in New York in 1887.',
@@ -217,6 +221,7 @@ export const FIGURES = [
       { type: 'died', place: 'newyork' },
     ],
     route: ['newyork', 'stratford', 'philadelphia', 'newyork'],
+    routeYears: ['1745', '1776', '1780', '1784'],
     narrator: [
       'Gershom Mendes Seixas was born in New York in 1745, the son of a Portuguese converso father and an Ashkenazi mother. At 23 he became hazzan (minister) of Shearith Israel, the city\'s Spanish and Portuguese congregation.',
       'During the Revolution he sided with independence. After the war he became a public figure of the new republic, and served as a trustee of Columbia College.',
@@ -280,6 +285,7 @@ export const FIGURES = [
       { type: 'died', place: 'portchester' },
     ],
     route: ['newyork', 'albany', 'washington', 'portchester'],
+    routeYears: ['1870', '1914', '1932', '1938'],
     narrator: [
       'Benjamin Nathan Cardozo was born in New York in 1870 into a Sephardi family of Portuguese descent, members of Shearith Israel since colonial times.',
       'He became one of the most influential judges in American history: first on New York\'s highest court, which sits in Albany, then on the United States Supreme Court in Washington, where he was the second Jewish justice.',
@@ -343,6 +349,7 @@ export const FIGURES = [
       { type: 'died', place: 'philadelphia' },
     ],
     route: ['leszno', 'newyork', 'philadelphia'],
+    routeYears: ['1740', 'c. 1775', '1778'],
     narrator: [
       'Haym Salomon was born in 1740 in Leszno, Poland. According to family tradition he was of Sephardic descent; historians still discuss his origins. He reached New York around 1775 and joined the Patriot cause.',
       'He belonged to Mikveh Israel, the Spanish and Portuguese congregation of Philadelphia. As a broker he sold bills of exchange that helped finance the Revolution. He died in 1785, leaving his family with little money.',
@@ -406,6 +413,7 @@ export const FIGURES = [
       { type: 'died', place: 'middelburg' },
     ],
     route: ['madeira', 'amsterdam', 'london', 'middelburg'],
+    routeYears: ['c. 1604', 'c. 1610', '1655', '1657'],
     narrator: [
       'Born around 1604 into a converso family, probably on Madeira, as Manoel Dias Soeiro. Around 1610 his family settled in Amsterdam, where they could return openly to Judaism.',
       'He became a rabbi, a scholar read by Jews and Christians alike, and a printer. Jews had been banned from England since 1290; Menasseh believed they should be allowed to return.',
@@ -467,6 +475,7 @@ export const FIGURES = [
       { type: 'died', place: 'thehague' },
     ],
     route: ['fez', 'amsterdam', 'london', 'thehague'],
+    routeYears: ['c. 1550', 'c. 1608', '1614', '1616'],
     narrator: [
       'Samuel Pallache was born in Fez around 1550, into a family of rabbis descended from Jews expelled from Spain. He served the sultans of Morocco as a merchant and diplomat.',
       'Around 1608 he came to the Dutch Republic as an envoy of the Moroccan sultan, and he was among the first Jews to live in Amsterdam. Sephardi Spaces calls him "the Rabbi Pirate": he also sailed as a privateer against Spanish ships.',
@@ -529,6 +538,7 @@ export const FIGURES = [
       { type: 'lived', place: 'micanopy' },
     ],
     route: ['mogador', 'gibraltar', 'stthomas', 'havana', 'micanopy'],
+    routeYears: ['1782', 'c. 1790', 'c. 1800', 'c. 1816', '1822'],
     narrator: [
       'Moses Elias Levy was born in 1782 in Mogador (today Essaouira), Morocco, where his father served the sultan\'s court. He grew up in Gibraltar and made his fortune as a merchant in the Caribbean, first on the Danish island of St Thomas and later in Havana.',
       'In the 1820s he bought tens of thousands of acres in Florida, newly part of the United States, and set out to build a home there for Jewish settlers. In London he published a plan for the gradual abolition of slavery. His son, David Levy Yulee, became the first Jewish member of the US Senate.',

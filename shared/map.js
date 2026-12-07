@@ -76,6 +76,13 @@ export function createMap({ places = [], backdrop = [], focus, labels = true, ti
     if (!moved) break;
   }
   const at = (c) => xy[c] || project(PLACES[c].lat, PLACES[c].lon);
+  const curveTo = (from, to) => {
+    const [px, py] = at(from);
+    const [x, y] = at(to);
+    const mx = (px + x) / 2;
+    const my = (py + y) / 2 - Math.hypot(x - px, y - py) * 0.18;
+    return `Q${mx},${my} ${x},${y}`;
+  };
   // Click areas grow around the dots but never overlap a neighbour's.
   const hitRadius = (c) => {
     const [x, y] = xy[c];
@@ -167,18 +174,22 @@ export function createMap({ places = [], backdrop = [], focus, labels = true, ti
       });
     },
     drawRoute(ids, color) {
-      const pts = ids.map(at);
-      if (pts.length < 2) return;
-      const d = pts.map((p, i) => {
-        if (i === 0) return `M${p[0]},${p[1]}`;
-        const [px, py] = pts[i - 1];
-        const mx = (px + p[0]) / 2;
-        const my = (py + p[1]) / 2 - Math.hypot(p[0] - px, p[1] - py) * 0.18;
-        return `Q${mx},${my} ${p[0]},${p[1]}`;
-      }).join(' ');
+      if (ids.length < 2) return;
+      const d = ids.map((c, i) => (i === 0 ? `M${at(c)[0]},${at(c)[1]}` : curveTo(ids[i - 1], c))).join(' ');
       routes.insertAdjacentHTML('beforeend',
         `<path class="route" d="${d}" style="stroke-width:${r * 0.5};${color ? `stroke:${color}` : ''}"/>`);
     },
+    /** One curved leg between two places, as a path element (not yet attached). */
+    leg(from, to) {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', `M${at(from)[0]},${at(from)[1]} ${curveTo(from, to)}`);
+      path.setAttribute('class', 'route');
+      path.style.strokeWidth = r * 0.5;
+      return path;
+    },
+    routesLayer: routes,
+    point: at,
+    radius: r,
     clearRoutes() { routes.innerHTML = ''; },
   };
 }

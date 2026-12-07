@@ -10,6 +10,7 @@ export const S = {
     'Demo build. All stories are drafts written from published sources and still need review by the Sephardi Spaces team.',
   tabPlay: 'Play a life',
   tabAtlas: 'Atlas Explorer',
+  tabGuess: 'Whose Journey?',
   backToSetup: '← Setup',
 
   // matching hint (step 1)
@@ -144,6 +145,24 @@ export const S = {
   backToPlace: 'Back to {place}',
   resetAtlas: 'Reset Atlas progress',
   placeDone: 'All games here are done.',
+
+  // whose journey?
+  guessTitle: 'Whose Journey?',
+  guessIntro:
+    'A migration path unfolds on the map, stop by stop, with the year of each move. Whose life is it? Answer as soon as you know.',
+  guessIntroScholar: 'Scholar: only dots and years, no place names. The earlier you answer correctly, the more points you earn.',
+  guessStart: 'Start',
+  guessRound: 'Journey {n} of {total}',
+  guessQuestion: 'Whose journey is this?',
+  guessReplay: 'Replay the journey',
+  guessRight: 'Right: this was the journey of {name}.',
+  guessWrong: 'Not quite: this was the journey of {name}.',
+  guessEarly: 'Answered early: +{n}',
+  guessNext: 'Next journey',
+  guessFinish: 'See your score',
+  guessResultTitle: 'Your score',
+  guessPlayAgain: 'Play again',
+  guessLog: 'Stops so far',
 };
 
 export function t(template, vars = {}) {
