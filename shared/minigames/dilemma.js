@@ -2,9 +2,9 @@
 import { S, t } from '../strings.js';
 import { esc, startTimer } from '../ui.js';
 
-export function playDilemma(container, figure, difficulty) {
+export function playDilemma(container, figure, difficulty, data) {
   return new Promise((resolve) => {
-    const g = figure.game;
+    const g = data;
     const buttons = () => g.options.map((o, i) => `<button class="choice" data-i="${i}">${esc(o.text)}</button>`).join('');
     container.innerHTML = `
       <h3>${esc(S.dilemmaTitle)} ${difficulty === 'scholar' ? '<span class="timer"></span>' : ''}</h3>

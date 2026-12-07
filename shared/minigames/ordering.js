@@ -2,9 +2,9 @@
 import { S, t } from '../strings.js';
 import { esc, shuffle, startTimer } from '../ui.js';
 
-export function playOrdering(container, figure, difficulty) {
+export function playOrdering(container, figure, difficulty, data) {
   return new Promise((resolve) => {
-    const correct = figure.game.events;
+    const correct = data.events;
     let items = shuffle(correct);
     // Make sure the puzzle never starts solved.
     while (items.every((e, i) => e === correct[i])) items = shuffle(correct);

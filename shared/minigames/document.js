@@ -4,9 +4,9 @@ import { esc, shuffle, startTimer } from '../ui.js';
 
 const OPTION_COUNT = { easy: 1, medium: 2, scholar: 4 };
 
-export function playDocument(container, figure, difficulty) {
+export function playDocument(container, figure, difficulty, data) {
   return new Promise((resolve) => {
-    const g = figure.game;
+    const g = data;
     const parts = g.text.split(/\{(\d+)\}/);
     const body = parts.map((part, i) => {
       if (i % 2 === 0) return esc(part);

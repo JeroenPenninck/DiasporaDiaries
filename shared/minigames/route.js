@@ -6,11 +6,11 @@ import { esc, shuffle, startTimer } from '../ui.js';
 
 const DISTRACTORS = { easy: 1, medium: 2, scholar: 4 };
 
-export function playRoute(container, figure, difficulty) {
+export function playRoute(container, figure, difficulty, data) {
   return new Promise((resolve) => {
     // Repeated places (a return home) are only plotted once.
     const route = figure.route.filter((id, i) => figure.route.indexOf(id) === i);
-    const extra = shuffle(figure.game.distractors.filter((d) => !route.includes(d))).slice(0, DISTRACTORS[difficulty]);
+    const extra = shuffle(data.distractors.filter((d) => !route.includes(d))).slice(0, DISTRACTORS[difficulty]);
     const shown = shuffle([...route, ...extra]);
     container.innerHTML = `
       <h3>${esc(S.routeTitle)} ${difficulty === 'scholar' ? '<span class="timer"></span>' : ''}</h3>

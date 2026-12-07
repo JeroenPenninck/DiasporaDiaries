@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FIGURES } from '../shared/data/figures.js';
+import { PLACES } from '../shared/data/places.js';
 import { findMatches, normalizeName, sameName } from '../shared/matching.js';
 
 const fixed = { rotation: 0, random: () => 0 };
@@ -55,9 +56,12 @@ test('country and region matches outside the US', () => {
   assert.equal(au[0].level, 'anywhere');
 });
 
-test('Rivka is matched to Rebecca Gratz', () => {
-  const [card] = findMatches({ name: 'Rivka', country: '', state: '' }, FIGURES, fixed);
-  assert.equal(card.figureId, 'gratz');
+test('Moses from Florida gets Moses Elias Levy by name and by state', () => {
+  const cards = findMatches({ name: 'Moshe', country: 'US', state: 'US-FL' }, FIGURES, fixed);
+  assert.equal(cards[0].figureId, 'levy');
+  const place = findMatches({ name: '', country: 'US', state: 'US-FL' }, FIGURES, fixed);
+  assert.equal(place[0].figureId, 'levy');
+  assert.equal(place[0].level, 'state');
 });
 
 test('there is always at least one card', () => {
@@ -71,13 +75,19 @@ test('rotation varies the figure among equal place matches', () => {
   assert.notEqual(a[0].figureId, b[0].figureId);
 });
 
-test('every figure has data for its mini-game and a valid bonus', () => {
+test('every figure has data for all four game modes and a valid bonus', () => {
+  assert.equal(FIGURES.length, 9);
   for (const f of FIGURES) {
-    assert.ok(['route', 'ordering', 'document', 'dilemma'].includes(f.game.type), f.id);
+    assert.ok(new Set(f.route).size >= 3, `${f.id}: route needs 3 places`);
+    for (const p of [...f.route, ...f.games.route.distractors]) assert.ok(PLACES[p], `${f.id}: unknown place ${p}`);
+    const years = f.games.ordering.events.map((e) => e.year);
+    assert.ok(years.length >= 5, f.id);
+    assert.deepEqual(years, [...years].sort((x, y) => x - y), f.id);
+    const doc = f.games.document;
+    assert.equal(doc.text.match(/\{\d+\}/g).length, doc.blanks.length, f.id);
+    const d = f.games.dilemma;
+    assert.ok(d.actual < d.options.length && d.outcome && d.hint, f.id);
+    assert.ok(f.frames.heirloom.object && f.frames.heirloom.line && f.frames.detective.line, f.id);
     assert.ok(f.bonus.answer < f.bonus.options.length, f.id);
-    if (f.game.type === 'ordering') {
-      const years = f.game.events.map((e) => e.year);
-      assert.deepEqual(years, [...years].sort((x, y) => x - y), f.id);
-    }
   }
 });
