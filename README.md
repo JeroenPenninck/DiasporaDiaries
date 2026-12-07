@@ -13,7 +13,7 @@ For the first demo every option stays open, so the setup page (`index.html`) let
 
 Every character has all four game modes. A playthrough is one life: the narrator's page, then each ticked game mode in turn (on Scholar, one bonus question at the end), followed by an ending map with the total score. Story framing (how the lives are introduced and connected) is still to be decided.
 
-The **Atlas Explorer** tab (`atlas.html`) works on its own: it maps every place linked to a character, in four regional views. Opening a place lists the people linked to it, each with their four game modes, played in any order; a place turns green when all its games are done. Progress stays in the browser.
+The **Atlas Explorer** tab (`atlas.html`) works on its own: it maps every place linked to a character, in four regional views. Opening a place lists the people linked to it and how: born, lived, passed through or died there, with the documented year and a short note. Clicking a person opens their page with the four game modes, played in any order; a place turns green when all its games are done. Progress stays in the browser.
 
 Characters: Gracia Mendes Nasi, Aaron Lopez, Emma Lazarus, Gershom Mendes Seixas, Benjamin N. Cardozo, Haym Salomon, Menasseh ben Israel, Samuel Pallache, Moses Elias Levy.
 

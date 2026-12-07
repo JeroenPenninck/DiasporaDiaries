@@ -12,14 +12,46 @@ const root = document.getElementById('app');
 mountChrome('atlas');
 document.title = `${S.atlasTitle} · ${S.gameTitle}`;
 
-// place id → [{ figure, link }]
+// place id → [{ figure, links }]: every way each person is linked to that place.
 const BY_PLACE = {};
 FIGURES.forEach((figure) => {
   figure.links.forEach((link) => {
     const list = (BY_PLACE[link.place] ||= []);
-    if (!list.some((x) => x.figure.id === figure.id)) list.push({ figure, link });
+    let entry = list.find((x) => x.figure.id === figure.id);
+    if (!entry) { entry = { figure, links: [] }; list.push(entry); }
+    entry.links.push(link);
   });
 });
+
+const ORDER = ['born', 'lived', 'passed', 'linked', 'descendants', 'died'];
+
+// The documented year for a link, or '' if there is none: birth and death from the life
+// dates, other links from the year the person reached the place on their route.
+function linkYear(figure, link) {
+  if (link.year !== undefined) return link.year;
+  const [birth, death] = figure.dates.split('–').map((d) => d.trim());
+  if (link.type === 'born') return birth;
+  if (link.type === 'died') return death;
+  if (link.type === 'lived' || link.type === 'passed') {
+    // In their birthplace a later route year would be a return, not the start: leave it out.
+    if (figure.route[0] === link.place) return '';
+    const i = figure.route.indexOf(link.place, 1);
+    return i > 0 ? figure.routeYears[i] : '';
+  }
+  return '';
+}
+
+// e.g. "Born here, 1849" · "Lived here from 1752: became a leading merchant"
+function relationLines(figure, links) {
+  return [...links].sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type)).map((link) => {
+    const year = linkYear(figure, link);
+    const head = year ? t(S.relYear[link.type] || S.rel[link.type], { year }) : S.rel[link.type];
+    const note = link.note ? `: ${link.note}` : '';
+    const check = link.verified === false ? ` ${S.unverified}` : '';
+    return `${head}${note}${check}`;
+  });
+}
+
 const REGIONS = {
   northwest: { label: S.regionNorthwest, test: (p) => p.lon > -30 && p.lat >= 46, pad: 30 },
   europe: { label: S.regionMediterranean, test: (p) => p.lon > -30 && p.lat < 46, pad: 45 },
@@ -75,26 +107,59 @@ function showPlace(placeId) {
     <h2>${esc(place.name)}</h2>
     <p>${esc(placeDone(placeId) ? S.placeDone : t(S.atlasPlaceIntro, { place: place.name }))}</p>
     <div class="grid two">
-      ${BY_PLACE[placeId].map(({ figure, link }) => `
-        <div class="card">
+      ${BY_PLACE[placeId].map(({ figure, links }) => {
+        const played = GAME_MODES.filter((m) => done[`${figure.id}:${m}`]).length;
+        return `
+        <button class="card person-card" data-figure="${figure.id}">
           <h3>${esc(figure.name)}</h3>
-          <p class="meta">${esc(figure.dates)} · ${esc(S.verbs[link.type] || S.verbs.linked)} ${esc(place.name)}</p>
-          <div class="mode-list">
-            ${GAME_MODES.map((m) => {
-              const ok = done[`${figure.id}:${m}`];
-              return `<button class="btn small ${ok ? 'ghost' : ''}" data-figure="${figure.id}" data-mode="${m}">${ok ? '✓ ' : ''}${esc(S.games[m].title)}</button>`;
-            }).join('')}
-          </div>
-        </div>`).join('')}
+          <p class="meta">${esc(figure.dates)}</p>
+          <ul class="relations">${relationLines(figure, links).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+          <span class="person-progress">${esc(t(S.atlasPersonProgress, { n: played, total: GAME_MODES.length }))} →</span>
+        </button>`;
+      }).join('')}
+    </div>`;
+  root.append(page);
+  page.addEventListener('click', (e) => {
+    if (e.target.closest('[data-act="map"]')) { showMap(); return; }
+    const card = e.target.closest('.person-card');
+    if (card) showPerson(placeId, card.dataset.figure);
+  });
+}
+
+function showPerson(placeId, figureId) {
+  clear(root);
+  const place = PLACES[placeId];
+  const { figure, links } = BY_PLACE[placeId].find((x) => x.figure.id === figureId);
+  const done = getAtlas();
+  const page = document.createElement('section');
+  page.className = 'page';
+  page.innerHTML = `
+    ${draftStamp()}
+    <p><button class="btn ghost small" data-act="place">${esc(t(S.backToPlace, { place: place.name }))}</button></p>
+    <h2>${esc(figure.name)}</h2>
+    <p class="meta">${esc(figure.dates)} · ${esc(figure.classification)}</p>
+    <div class="why"><span class="label">${esc(t(S.atlasInPlace, { place: place.name }))}</span>
+      <ul class="relations">${relationLines(figure, links).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+    </div>
+    <h3>${esc(S.atlasChooseGame)}</h3>
+    <div class="grid two">
+      ${GAME_MODES.map((m) => {
+        const ok = done[`${figure.id}:${m}`];
+        return `
+        <button class="card mode-card ${ok ? 'selected' : ''}" data-mode="${m}">
+          <h3>${ok ? '✓ ' : ''}${esc(S.games[m].title)}</h3>
+          <p>${esc(S.games[m].pitch)}</p>
+        </button>`;
+      }).join('')}
     </div>`;
   root.append(page);
   page.addEventListener('click', async (e) => {
-    if (e.target.dataset.act === 'map') { showMap(); return; }
-    const b = e.target.closest('button[data-mode]');
+    if (e.target.closest('[data-act="place"]')) { showPlace(placeId); return; }
+    const b = e.target.closest('[data-mode]');
     if (!b) return;
-    await playStop(root, b.dataset.figure, { mode: b.dataset.mode });
-    markAtlas(b.dataset.figure, b.dataset.mode);
-    showPlace(placeId);
+    await playStop(root, figureId, { mode: b.dataset.mode });
+    markAtlas(figureId, b.dataset.mode);
+    showPerson(placeId, figureId);
   });
 }
 

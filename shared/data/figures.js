@@ -3,7 +3,9 @@
 //
 // Fields:
 //   names     given names the figure used (for name matching)
-//   links     places by link type: born | lived | passed | died | descendants | linked
+//   links     places by link type: born | lived | passed | died | descendants | linked,
+//             with an optional note on what the person did there (shown in the Atlas Explorer);
+//             `year` overrides the year shown for the link ('' = no documented year)
 //             verified:false marks a link that still has to be checked
 //   route     place ids in the order of the life, used for maps and the route game
 //   routeYears when the person reached each place in `route` ("c." = approximate)
@@ -21,12 +23,12 @@ export const FIGURES = [
     dates: 'c. 1510 – 1569',
     classification: 'Western / Crypto-Sephardi',
     links: [
-      { type: 'born', place: 'lisbon' },
-      { type: 'lived', place: 'antwerp' },
+      { type: 'born', place: 'lisbon', note: 'as Beatriz de Luna, into a converso family' },
+      { type: 'lived', place: 'antwerp', note: 'moved the family and its fortune here after her husband\'s death' },
       { type: 'lived', place: 'venice' },
-      { type: 'lived', place: 'ferrara' },
-      { type: 'lived', place: 'constantinople' },
-      { type: 'linked', place: 'tiberias' },
+      { type: 'lived', place: 'ferrara', note: 'lived openly as a Jew, under the name Gracia Nasi' },
+      { type: 'lived', place: 'constantinople', note: 'settled in the Ottoman capital and helped other conversos escape the Inquisition' },
+      { type: 'linked', place: 'tiberias', note: 'obtained rights from the Ottoman sultan to rebuild the town', verified: false },
     ],
     route: ['lisbon', 'antwerp', 'venice', 'ferrara', 'constantinople'],
     routeYears: ['c. 1510', '1537', 'c. 1545', 'c. 1549', '1553'],
@@ -87,10 +89,9 @@ export const FIGURES = [
     dates: '1731 – 1782',
     classification: 'Western / Crypto-Sephardi',
     links: [
-      { type: 'born', place: 'lisbon' },
-      { type: 'lived', place: 'newport' },
-      { type: 'lived', place: 'leicester' },
-      { type: 'died', place: 'newport', note: 'near Providence, Rhode Island' },
+      { type: 'born', place: 'lisbon', note: 'as Duarte Lopez, into a converso family' },
+      { type: 'lived', place: 'newport', note: 'lived openly as a Jew and became a leading merchant; drowned near Providence in 1782 on the way back to Newport' },
+      { type: 'lived', place: 'leicester', note: 'moved his family inland here during the Revolution' },
     ],
     route: ['lisbon', 'newport', 'leicester'],
     routeYears: ['1731', '1752', 'c. 1776'],
@@ -151,9 +152,9 @@ export const FIGURES = [
     classification: 'Western Sephardi',
     links: [
       { type: 'born', place: 'newyork' },
-      { type: 'lived', place: 'newport', note: 'summers' },
-      { type: 'passed', place: 'london' },
-      { type: 'passed', place: 'paris' },
+      { type: 'lived', place: 'newport', year: '', note: 'the family spent its summers here; she wrote a poem on its synagogue (1867)' },
+      { type: 'passed', place: 'london', note: 'travelled to England' },
+      { type: 'passed', place: 'paris', note: 'travelled to France' },
       { type: 'died', place: 'newyork' },
     ],
     route: ['newyork', 'newport', 'london', 'paris', 'newyork'],
@@ -216,8 +217,9 @@ export const FIGURES = [
     classification: 'Western Sephardi',
     links: [
       { type: 'born', place: 'newyork' },
-      { type: 'lived', place: 'stratford' },
-      { type: 'lived', place: 'philadelphia' },
+      { type: 'lived', place: 'newyork', note: 'hazzan of Shearith Israel from 1768; returned in 1784' },
+      { type: 'lived', place: 'stratford', note: 'left British-occupied New York with the congregation\'s Torah scrolls' },
+      { type: 'lived', place: 'philadelphia', note: 'led Mikveh Israel until 1784' },
       { type: 'died', place: 'newyork' },
     ],
     route: ['newyork', 'stratford', 'philadelphia', 'newyork'],
@@ -280,8 +282,8 @@ export const FIGURES = [
     classification: 'Western Sephardi',
     links: [
       { type: 'born', place: 'newyork' },
-      { type: 'lived', place: 'albany' },
-      { type: 'lived', place: 'washington' },
+      { type: 'lived', place: 'albany', note: 'judge on New York\'s highest court, which sits here' },
+      { type: 'lived', place: 'washington', note: 'justice of the US Supreme Court' },
       { type: 'died', place: 'portchester' },
     ],
     route: ['newyork', 'albany', 'washington', 'portchester'],
@@ -344,8 +346,8 @@ export const FIGURES = [
     classification: 'Other Sephardi',
     links: [
       { type: 'born', place: 'leszno' },
-      { type: 'lived', place: 'newyork' },
-      { type: 'lived', place: 'philadelphia' },
+      { type: 'lived', place: 'newyork', note: 'joined the Patriot cause; arrested by the British in 1776 and 1778' },
+      { type: 'lived', place: 'philadelphia', note: 'broker who helped finance the Revolution; member of Mikveh Israel' },
       { type: 'died', place: 'philadelphia' },
     ],
     route: ['leszno', 'newyork', 'philadelphia'],
@@ -407,9 +409,9 @@ export const FIGURES = [
     dates: '1604 – 1657',
     classification: 'Western / Crypto-Sephardi',
     links: [
-      { type: 'born', place: 'madeira', verified: false },
-      { type: 'lived', place: 'amsterdam' },
-      { type: 'lived', place: 'london' },
+      { type: 'born', place: 'madeira', note: 'probably born here, as Manoel Dias Soeiro', verified: false },
+      { type: 'lived', place: 'amsterdam', note: 'rabbi and scholar; founded the city\'s first Hebrew printing press in 1626' },
+      { type: 'lived', place: 'london', note: 'came to ask Oliver Cromwell to let Jews live in England again' },
       { type: 'died', place: 'middelburg' },
     ],
     route: ['madeira', 'amsterdam', 'london', 'middelburg'],
@@ -470,8 +472,8 @@ export const FIGURES = [
     classification: 'North African',
     links: [
       { type: 'born', place: 'fez' },
-      { type: 'lived', place: 'amsterdam' },
-      { type: 'passed', place: 'london' },
+      { type: 'lived', place: 'amsterdam', note: 'envoy of the Moroccan sultan; among the first Jews to live in Amsterdam' },
+      { type: 'passed', place: 'london', note: 'arrested at Spain\'s demand, then released' },
       { type: 'died', place: 'thehague' },
     ],
     route: ['fez', 'amsterdam', 'london', 'thehague'],
@@ -531,11 +533,11 @@ export const FIGURES = [
     dates: '1782 – 1854',
     classification: 'North African',
     links: [
-      { type: 'born', place: 'mogador' },
-      { type: 'lived', place: 'gibraltar' },
-      { type: 'lived', place: 'stthomas' },
-      { type: 'lived', place: 'havana' },
-      { type: 'lived', place: 'micanopy' },
+      { type: 'born', place: 'mogador', note: 'his father served the sultan\'s court' },
+      { type: 'lived', place: 'gibraltar', note: 'grew up here' },
+      { type: 'lived', place: 'stthomas', note: 'merchant on the Danish island' },
+      { type: 'lived', place: 'havana', note: 'merchant' },
+      { type: 'lived', place: 'micanopy', note: 'founded a plantation he called "Pilgrimage" for Jewish settlers' },
     ],
     route: ['mogador', 'gibraltar', 'stthomas', 'havana', 'micanopy'],
     routeYears: ['1782', 'c. 1790', 'c. 1800', 'c. 1816', '1822'],

@@ -247,7 +247,6 @@ a.btn.disabled { opacity: .45; cursor: not-allowed; }
 
 /* atlas explorer */
 .region-tabs { display: flex; gap: .25rem; flex-wrap: wrap; margin-bottom: .5rem; }
-.mode-list { display: flex; flex-wrap: wrap; gap: .25rem; }
 
 /* game-mode checkboxes */
 .check-card { cursor: pointer; }
@@ -280,3 +279,14 @@ a.btn.disabled { opacity: .45; cursor: not-allowed; }
 .guess-choices { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 34rem) { .guess-choices { grid-template-columns: 1fr; } }
 .guess-results { list-style: none; padding: 0; }
+
+/* atlas: people at a place, and one person's games */
+button.card { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.card:hover { background: #fffaf0; outline: 2px solid var(--accent-soft); }
+button.card:focus-visible { outline: 3px solid var(--ink); }
+.person-card p { flex: none; }
+.person-card .relations { flex: 1; }
+.relations { margin: .25rem 0 .75rem; padding-left: 1.1rem; }
+.relations li { margin: .15rem 0; }
+.person-progress { color: var(--accent); font-size: .9rem; margin-top: auto; }
+.mode-card p { margin-bottom: 0; }

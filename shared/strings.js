@@ -142,9 +142,26 @@ export const S = {
   atlasProgress: '{done} of {total} games played',
   atlasPlaceIntro: 'Lives linked to {place}:',
   backToMap: '← Back to the map',
-  backToPlace: 'Back to {place}',
+  backToPlace: '← Back to {place}',
   resetAtlas: 'Reset Atlas progress',
   placeDone: 'All games here are done.',
+  atlasPersonProgress: '{n} of {total} games played',
+  atlasInPlace: 'In {place}',
+  atlasChooseGame: 'Choose a game',
+  rel: {
+    born: 'Born here',
+    lived: 'Lived here',
+    passed: 'Passed through',
+    died: 'Died here',
+    linked: 'Connected to this place',
+    descendants: 'Descendants settled here',
+  },
+  relYear: {
+    born: 'Born here, {year}',
+    lived: 'Lived here from {year}',
+    passed: 'Passed through in {year}',
+    died: 'Died here, {year}',
+  },
 
   // whose journey?
   guessTitle: 'Whose Journey?',
