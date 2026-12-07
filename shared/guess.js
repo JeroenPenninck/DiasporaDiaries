@@ -8,6 +8,11 @@ import { mountChrome } from './runner.js';
 import { clear, draftStamp, esc, shuffle } from './ui.js';
 
 const ROUNDS = 5;
+// Animation pace: each leg takes 3–6 s depending on how much of the map it crosses,
+// with a 2 s stop at every place.
+const LEG_MIN_MS = 3000;
+const LEG_MAX_MS = 6000;
+const STOP_PAUSE_MS = 2000;
 const CHOICES = { easy: 3, medium: 4, scholar: 4 };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion ? Math.min(ms, 150) : ms));
@@ -62,7 +67,9 @@ function animateJourney(map, figure, stamp, log) {
     leg.style.strokeDasharray = `${length}`;
     leg.style.strokeDashoffset = `${length}`;
     map.routesLayer.append(traveller);
-    const duration = Math.min(2600, Math.max(1100, length * 9 / map.radius));
+    // Longer legs (relative to the map's frame) take longer, up to LEG_MAX_MS.
+    const share = Math.min(1, length / (map.radius * 70));
+    const duration = LEG_MIN_MS + (LEG_MAX_MS - LEG_MIN_MS) * share;
     const t0 = performance.now();
     const step = (now) => {
       if (cancelled) { resolve(); return; }
@@ -88,7 +95,7 @@ function animateJourney(map, figure, stamp, log) {
     arrive(0);
     for (let i = 1; i < route.length; i++) {
       if (cancelled) return;
-      if (!fast) await wait(800);
+      if (!fast) await wait(STOP_PAUSE_MS);
       await drawLeg(i);
       if (cancelled) return;
       arrive(i);
