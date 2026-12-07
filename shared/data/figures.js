@@ -3,7 +3,8 @@
 //
 // Fields:
 //   names     given names the figure used (for name matching)
-//   links     places by link type: born | lived | passed | died | descendants | linked,
+//   links     places by link type: born | lived | stayed | passed | died | descendants | linked
+//             (stayed = a stay of some time without moving there),
 //             with an optional note on what the person did there (shown in the Atlas Explorer);
 //             `year` overrides the year shown for the link ('' = no documented year)
 //             verified:false marks a link that still has to be checked
@@ -411,7 +412,7 @@ export const FIGURES = [
     links: [
       { type: 'born', place: 'madeira', note: 'probably born here, as Manoel Dias Soeiro', verified: false },
       { type: 'lived', place: 'amsterdam', note: 'rabbi and scholar; founded the city\'s first Hebrew printing press in 1626' },
-      { type: 'lived', place: 'london', note: 'came to ask Oliver Cromwell to let Jews live in England again' },
+      { type: 'stayed', place: 'london', year: '1655–1657', note: 'came to ask Oliver Cromwell to let Jews live in England again; died at Middelburg on the way home' },
       { type: 'died', place: 'middelburg' },
     ],
     route: ['madeira', 'amsterdam', 'london', 'middelburg'],

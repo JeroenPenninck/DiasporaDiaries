@@ -23,7 +23,7 @@ FIGURES.forEach((figure) => {
   });
 });
 
-const ORDER = ['born', 'lived', 'passed', 'linked', 'descendants', 'died'];
+const ORDER = ['born', 'lived', 'stayed', 'passed', 'linked', 'descendants', 'died'];
 
 // The documented year for a link, or '' if there is none: birth and death from the life
 // dates, other links from the year the person reached the place on their route.
@@ -32,7 +32,7 @@ function linkYear(figure, link) {
   const [birth, death] = figure.dates.split('–').map((d) => d.trim());
   if (link.type === 'born') return birth;
   if (link.type === 'died') return death;
-  if (link.type === 'lived' || link.type === 'passed') {
+  if (link.type === 'lived' || link.type === 'stayed' || link.type === 'passed') {
     // In their birthplace a later route year would be a return, not the start: leave it out.
     if (figure.route[0] === link.place) return '';
     const i = figure.route.indexOf(link.place, 1);

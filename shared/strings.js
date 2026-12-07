@@ -52,6 +52,7 @@ export const S = {
   verbs: {
     born: 'was born in',
     lived: 'lived in',
+    stayed: 'stayed in',
     passed: 'passed through',
     died: 'died in',
     descendants: 'has descendants who settled in',
@@ -151,6 +152,7 @@ export const S = {
   rel: {
     born: 'Born here',
     lived: 'Lived here',
+    stayed: 'Stayed here',
     passed: 'Passed through',
     died: 'Died here',
     linked: 'Connected to this place',
@@ -159,6 +161,7 @@ export const S = {
   relYear: {
     born: 'Born here, {year}',
     lived: 'Lived here from {year}',
+    stayed: 'Stayed here, {year}',
     passed: 'Passed through in {year}',
     died: 'Died here, {year}',
   },
