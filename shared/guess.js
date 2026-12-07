@@ -15,7 +15,7 @@ const LEG_MAX_MS = 6000;
 const STOP_PAUSE_MS = 2000;
 const CHOICES = { easy: 3, medium: 4, scholar: 4 };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const wait = (ms) => new Promise((r) => setTimeout(r, reducedMotion ? Math.min(ms, 150) : ms));
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const root = document.getElementById('app');
 mountChrome('guess');
@@ -59,17 +59,35 @@ function animateJourney(map, figure, stamp, log) {
     reached = i + 1;
   };
 
+  // A pause that ends early when the player answers or the journey is replayed.
+  const pause = async (ms) => {
+    const t0 = performance.now();
+    while (!fast && !cancelled && performance.now() - t0 < ms) await wait(100);
+  };
+
   const drawLeg = (i) => new Promise((resolve) => {
     const leg = map.leg(route[i - 1], route[i]);
     map.routesLayer.append(leg);
     const length = leg.getTotalLength();
-    if (fast || reducedMotion) { resolve(); return; }
-    leg.style.strokeDasharray = `${length}`;
-    leg.style.strokeDashoffset = `${length}`;
-    map.routesLayer.append(traveller);
+    if (fast) { resolve(); return; }
     // Longer legs (relative to the map's frame) take longer, up to LEG_MAX_MS.
     const share = Math.min(1, length / (map.radius * 70));
     const duration = LEG_MIN_MS + (LEG_MAX_MS - LEG_MIN_MS) * share;
+    if (reducedMotion) {
+      // Same pace, without movement: the leg appears whole once its time is up.
+      leg.style.visibility = 'hidden';
+      const t0 = performance.now();
+      const tick = () => {
+        if (cancelled) { resolve(); return; }
+        if (fast || performance.now() - t0 >= duration) { leg.style.visibility = ''; resolve(); return; }
+        setTimeout(tick, 100);
+      };
+      tick();
+      return;
+    }
+    leg.style.strokeDasharray = `${length}`;
+    leg.style.strokeDashoffset = `${length}`;
+    map.routesLayer.append(traveller);
     const t0 = performance.now();
     const step = (now) => {
       if (cancelled) { resolve(); return; }
@@ -95,7 +113,7 @@ function animateJourney(map, figure, stamp, log) {
     arrive(0);
     for (let i = 1; i < route.length; i++) {
       if (cancelled) return;
-      if (!fast) await wait(STOP_PAUSE_MS);
+      await pause(STOP_PAUSE_MS);
       await drawLeg(i);
       if (cancelled) return;
       arrive(i);
