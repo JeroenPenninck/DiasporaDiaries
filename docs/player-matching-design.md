@@ -6,7 +6,7 @@ Implemented in `shared/matching.js` (logic), `shared/onboarding.js` (the box on 
 
 ## Principles
 - **Show the reason.** Every suggestion carries a "Why this person?" line on its character card.
-- **Offer a choice.** Up to three suggestions: one by name, one by place, one surprise pick. The player picks.
+- **Offer a choice.** Up to two suggestions: one by name and one by place. Only when one of them finds nothing does a surprise pick take its place. The player picks.
 - **Never "no match".** When nothing fits, the fallback is still a story, and the reason says which level matched.
 - **Meet, don't become.** The copy says "follow" or "meet", never "you are". Nothing implies that the player is Sephardi or Jewish.
 - **Privacy.** Name, country and state stay in the browser (localStorage). "Forget me" erases them. Children may play.
@@ -19,12 +19,12 @@ Each figure lists its places by link type: `born`, `lived`, `passed`, `died`, `d
 2. **Place.** The best level any figure reaches:
    - US players: state → Census region (Northeast, South, Midwest, West) → any US link.
    - Others: country → world region (e.g. North Africa, the Balkans and Turkey) → the figure who crossed the most borders.
-3. **Surprise.** A random figure not already shown.
+3. **Surprise.** A random figure not already shown, added only when name and place did not both give a match.
 
 When several figures tie at the best level, a rotation counter in the browser picks a different one on each visit, so popular places do not always get the same figure.
 
 ## How the setup page uses the match
-Matching is an optional box above the character cards in step 1. The suggestions put a badge ("Shares your name", "Linked to your place", "Surprise pick") and the "Why this person?" line on up to three cards; the player still chooses the character. When the name match is also the best place match, its card says so, and the place card then speaks of "no one else in our pool".
+Matching is an optional box above the character cards in step 1. The suggestions put a badge ("Shares your name", "Linked to your place", "Surprise pick") and the "Why this person?" line on up to two cards; the player still chooses the character. When the name match is also the best place match, its card says so, and the place card then speaks of "no one else in our pool".
 
 ## Still to do
 - Verify the US state links before treating them as fact (candidates: NY, RI, PA, GA, SC, VA, LA, WA, OR, AL, IN, CA, FL).

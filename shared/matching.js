@@ -119,7 +119,8 @@ function pick(list, rotation) {
 }
 
 /**
- * Returns 2–3 cards: { kind: 'name'|'place'|'surprise', figureId, reason, level }.
+ * Returns 1–2 cards: { kind: 'name'|'place'|'surprise', figureId, reason, level }.
+ * A surprise card is added only when name and place did not both give a match.
  * There is always at least one card: a fallback is a story, never "no match".
  */
 export function findMatches(player, figures, { rotation = 0, random = Math.random } = {}) {
@@ -203,9 +204,9 @@ export function findMatches(player, figures, { rotation = 0, random = Math.rando
     }
   }
 
-  // 3. surprise
+  // 3. surprise: only when there are fewer than two real matches (name and place)
   const rest = pool.filter((f) => !used.has(f.id));
-  if (rest.length) {
+  if (cards.length < 2 && rest.length) {
     const f = rest[Math.floor(random() * rest.length)];
     cards.push({ kind: 'surprise', figureId: f.id, level: 'surprise', reason: S.reasonSurprise });
   }

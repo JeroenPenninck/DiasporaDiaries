@@ -26,7 +26,7 @@ test('Emma from New York gets Emma Lazarus by name and a New York figure by plac
   assert.equal(cards[1].kind, 'place');
   assert.equal(cards[1].level, 'state');
   assert.ok(cards[1].reason.includes('New York'));
-  assert.equal(cards[2].kind, 'surprise');
+  assert.equal(cards.length, 2, 'no surprise pick when name and place both match');
   assert.equal(new Set(cards.map((c) => c.figureId)).size, cards.length);
 });
 
@@ -62,6 +62,13 @@ test('Moses from Florida gets Moses Elias Levy by name and by state', () => {
   const place = findMatches({ name: '', country: 'US', state: 'US-FL' }, FIGURES, fixed);
   assert.equal(place[0].figureId, 'levy');
   assert.equal(place[0].level, 'state');
+});
+
+test('a surprise pick fills in when only one real match is found', () => {
+  const onlyName = findMatches({ name: 'Emma', country: '', state: '' }, FIGURES, fixed);
+  assert.deepEqual(onlyName.map((c) => c.kind), ['name', 'surprise']);
+  const onlyPlace = findMatches({ name: 'Zzyzx', country: 'MA', state: '' }, FIGURES, fixed);
+  assert.deepEqual(onlyPlace.map((c) => c.kind), ['place', 'surprise']);
 });
 
 test('there is always at least one card', () => {
