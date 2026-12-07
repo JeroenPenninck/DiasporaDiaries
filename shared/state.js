@@ -28,7 +28,7 @@ export const DIFFICULTIES = ['easy', 'medium', 'scholar'];
 export function getPlayer() { return read(KEYS.player); }
 export function setPlayer(player) { write(KEYS.player, player); }
 
-// The choices on the setup page: { character, game } (skill is stored apart).
+// The choices on the setup page: { character, games: [...] } (skill is stored apart).
 export function getSetup() { return read(KEYS.setup) || {}; }
 export function setSetup(setup) { write(KEYS.setup, setup); }
 

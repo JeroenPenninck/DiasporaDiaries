@@ -9,9 +9,9 @@ For the first demo every option stays open, so the setup page (`index.html`) let
 
 1. **Character:** one of 9 real figures. An optional box suggests characters from the player's first name, country and US state (see `docs/player-matching-design.md`).
 2. **Skill level:** Easy (hints), Medium, or Scholar (timer, extra distractors, a bonus question).
-3. **Game mode:** route plotting, life-story ordering, document puzzle, or choices and dilemmas.
+3. **Game modes:** tick one to four of route plotting, life-story ordering, document puzzle, and choices and dilemmas. They are always played in that order.
 
-Every character has all four game modes. A playthrough is one life in one game mode, followed by an ending map with the score. Story framing (how the lives are introduced and connected) is still to be decided.
+Every character has all four game modes. A playthrough is one life: the narrator's page, then each ticked game mode in turn (on Scholar, one bonus question at the end), followed by an ending map with the total score. Story framing (how the lives are introduced and connected) is still to be decided.
 
 The **Atlas Explorer** tab (`atlas.html`) works on its own: it maps every place linked to a character, in four regional views. Opening a place lists the people linked to it, each with their four game modes, played in any order; a place turns green when all its games are done. Progress stays in the browser.
 

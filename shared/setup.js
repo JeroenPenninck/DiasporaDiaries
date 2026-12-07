@@ -1,4 +1,4 @@
-// Setup page: 1. character, 2. skill level, 3. game mode, then Start.
+// Setup page: 1. character, 2. skill level, 3. one to four game modes, then Start.
 import { S } from './strings.js';
 import { FIGURES, GAME_MODES, figureById } from './data/figures.js';
 import { DIFFICULTIES, getDifficulty, getSetup, setDifficulty, setSetup } from './state.js';
@@ -7,6 +7,12 @@ import { mountChrome } from './runner.js';
 import { esc } from './ui.js';
 
 let suggestions = [];
+
+// The ticked game modes, in the fixed playing order. Older saved setups held one `game`.
+function chosenGames(setup) {
+  const list = setup.games || (setup.game ? [setup.game] : []);
+  return GAME_MODES.filter((m) => list.includes(m));
+}
 
 function card({ group, value, selected, title, body, badge }) {
   return `
@@ -42,21 +48,26 @@ function render() {
     <label><input type="radio" name="difficulty" value="${d}" ${d === skill ? 'checked' : ''}>${esc(S.difficulty[d])}</label>`).join('');
   document.getElementById('skill-help').textContent = S.difficultyHelp[skill];
 
-  document.getElementById('games').innerHTML = GAME_MODES.map((id) => card({
-    group: 'game', value: id, selected: setup.game === id,
-    title: S.games[id].title, body: `<p>${esc(S.games[id].pitch)}</p>`,
-  })).join('');
+  const games = chosenGames(setup);
+  document.getElementById('games').innerHTML = GAME_MODES.map((id) => `
+    <label class="card check-card ${games.includes(id) ? 'selected' : ''}">
+      <span class="check-row">
+        <input type="checkbox" name="games" value="${id}" ${games.includes(id) ? 'checked' : ''}>
+        <span class="check-title">${esc(S.games[id].title)}</span>
+      </span>
+      <p>${esc(S.games[id].pitch)}</p>
+    </label>`).join('');
 
-  const ready = setup.character && setup.game;
+  const ready = setup.character && games.length > 0;
   const summary = document.getElementById('summary');
   summary.textContent = ready
-    ? [figureById(setup.character).name, S.difficulty[skill], S.games[setup.game].title].join(' · ')
-    : S.chooseAll;
+    ? [figureById(setup.character).name, S.difficulty[skill], games.map((g) => S.games[g].title).join(', ')].join(' · ')
+    : setup.character ? S.needGame : S.chooseAll;
   const start = document.getElementById('start');
   start.classList.toggle('disabled', !ready);
   start.setAttribute('aria-disabled', String(!ready));
   start.href = ready
-    ? `play.html?character=${setup.character}&game=${setup.game}`
+    ? `play.html?character=${setup.character}&games=${games.join(',')}`
     : '#';
 }
 
@@ -69,6 +80,18 @@ document.addEventListener('click', (e) => {
   }
   const start = e.target.closest('#start');
   if (start && start.getAttribute('aria-disabled') === 'true') e.preventDefault();
+});
+
+document.getElementById('games').addEventListener('change', (e) => {
+  if (e.target.name !== 'games') return;
+  const setup = getSetup();
+  const games = new Set(chosenGames(setup));
+  if (e.target.checked) games.add(e.target.value);
+  else games.delete(e.target.value);
+  const { game, ...rest } = setup;
+  setSetup({ ...rest, games: GAME_MODES.filter((m) => games.has(m)) });
+  render();
+  document.querySelector(`input[name="games"][value="${e.target.value}"]`)?.focus();
 });
 
 document.getElementById('skill').addEventListener('change', (e) => {

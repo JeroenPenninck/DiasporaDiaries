@@ -3,7 +3,7 @@ export const S = {
   gameTitle: 'Diaspora Diaries',
   gameSubtitle: 'Sephardi Lives on the Move',
   setupIntro:
-    'For this demo every combination is open. Choose a life, a skill level and a way of playing it, then press Start.',
+    'For this demo every combination is open. Choose a life, a skill level and one or more ways of playing it, then press Start.',
   draft: 'Draft',
   draftLong: 'Draft content, pending review by Sephardi Spaces (University of Miami)',
   draftNote:
@@ -60,7 +60,8 @@ export const S = {
   // setup steps
   step1: '1 · Choose a character',
   step2: '2 · Choose a skill level',
-  step3: '3 · Choose a game mode',
+  step3: '3 · Choose one or more game modes',
+  needGame: 'Choose at least one game mode.',
   choose: 'Choose',
   chosen: 'Chosen',
   start: 'Start',
@@ -84,6 +85,8 @@ export const S = {
   back: 'Back',
   skipIntro: 'Skip intro',
   continue: 'Continue',
+  nextGame: 'Next game',
+  gameOf: 'Game {n} of {total}',
   narrator: 'Narrator',
   documented: 'Documented words',
   recordNote: 'Record card (summary written for the game)',

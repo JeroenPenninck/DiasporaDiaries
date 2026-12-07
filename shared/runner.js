@@ -17,11 +17,13 @@ const LINKS = [
   ['https://sepharad.miami.edu/american-sephardi-home', S.linkAmerican],
 ];
 
-function diaryPage(figure, mode) {
+const modeTitles = (modes) => modes.map((m) => S.games[m].title).join(', ');
+
+function diaryPage(figure, modes) {
   return `
     <section class="page">
       ${draftStamp()}
-      <p class="progress">${esc(S.games[mode].title)}</p>
+      <p class="progress">${esc(modeTitles(modes))}</p>
       <h2>${esc(figure.name)}</h2>
       <p class="meta">${esc(figure.dates)} · ${esc(figure.classification)}</p>
       <span class="label">${esc(S.narrator)}</span>
@@ -58,42 +60,53 @@ async function bonus(container, figure) {
 }
 
 /**
- * Plays one life in one game mode: diary page, mini-game, and on Scholar a bonus question.
- * Resolves with the points earned.
+ * Plays one life in one or more game modes (in the order given): the diary page once,
+ * then each mini-game on its own page, and on Scholar one bonus question after the last.
+ * Resolves with the total points earned.
  */
-export async function playStop(root, figureId, { mode } = {}) {
+export async function playLife(root, figureId, modes) {
   const figure = figureById(figureId);
   const difficulty = getDifficulty();
   clear(root);
-  root.innerHTML = diaryPage(figure, mode);
+  root.innerHTML = diaryPage(figure, modes);
   await waitForClick(root.querySelector('[data-act="play"]'));
 
-  clear(root);
-  const page = document.createElement('section');
-  page.className = 'page';
-  page.innerHTML = `${draftStamp()}<p class="progress">${esc(figure.name)}</p><div class="game"></div><div class="after"></div>`;
-  root.append(page);
-  const { score } = await GAMES[mode](page.querySelector('.game'), figure, difficulty, figure.games[mode]);
-  const after = page.querySelector('.after');
-  let points = score;
-  if (difficulty === 'scholar') points += await bonus(after, figure);
-  after.insertAdjacentHTML('beforeend', `<div class="actions"><button class="btn" data-act="next">${esc(S.continue)}</button></div>`);
-  const next = after.querySelector('[data-act="next"]');
-  next.focus();
-  await waitForClick(next);
+  let points = 0;
+  for (const [i, mode] of modes.entries()) {
+    clear(root);
+    const page = document.createElement('section');
+    page.className = 'page';
+    const counter = modes.length > 1 ? `${t(S.gameOf, { n: i + 1, total: modes.length })} · ` : '';
+    page.innerHTML = `${draftStamp()}<p class="progress">${esc(counter)}${esc(figure.name)}</p><div class="game"></div><div class="after"></div>`;
+    root.append(page);
+    const { score } = await GAMES[mode](page.querySelector('.game'), figure, difficulty, figure.games[mode]);
+    points += score;
+    const after = page.querySelector('.after');
+    const last = i === modes.length - 1;
+    if (last && difficulty === 'scholar') points += await bonus(after, figure);
+    after.insertAdjacentHTML('beforeend', `<div class="actions"><button class="btn" data-act="next">${esc(last ? S.continue : S.nextGame)}</button></div>`);
+    const next = after.querySelector('[data-act="next"]');
+    next.focus();
+    await waitForClick(next);
+  }
   return points;
 }
 
+/** One life in a single game mode (used by the Atlas Explorer). */
+export function playStop(root, figureId, { mode } = {}) {
+  return playLife(root, figureId, [mode]);
+}
+
 /** Ending for one life: its journey map, the score and links onward. */
-export function showEnding(root, { figureId, points, againHref }) {
+export function showEnding(root, { figureId, modes, points, againHref }) {
   clear(root);
   const f = figureById(figureId);
-  const max = getDifficulty() === 'scholar' ? 150 : 100;
+  const max = modes.length * 100 + (getDifficulty() === 'scholar' ? 50 : 0);
   root.innerHTML = `
     <section class="page">
       ${draftStamp()}
       <h2>${esc(S.endingTitle)}</h2>
-      <p class="subtitle">${esc(f.name)} (${esc(f.dates)})</p>
+      <p class="subtitle">${esc(f.name)} (${esc(f.dates)}) · ${esc(modeTitles(modes))}</p>
       <div class="map-slot"></div>
       <p><span class="label">${esc(S.endingScore)}</span><br><span class="score">${points}</span> / ${max}</p>
       <p><span class="label">${esc(S.exploreFurther)}</span></p>
