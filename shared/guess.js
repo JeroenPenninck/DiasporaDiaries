@@ -3,21 +3,19 @@ import { S, t } from './strings.js';
 import { FIGURES, figureById } from './data/figures.js';
 import { PLACES } from './data/places.js';
 import { createMap } from './map.js';
-import { travelEstimate } from './travel.js';
 import { getDifficulty } from './state.js';
 import { mountChrome } from './runner.js';
 import { clear, draftStamp, esc, shuffle } from './ui.js';
 
 const ROUNDS = 5;
 // Animation pace: each leg takes 2–4 s depending on how much of the map it crosses,
-// with a short stop at every place. The traveller always moves smoothly: the moving
+// with a short stop at every place. The stamp only ever shows documented years. The traveller always moves smoothly: the moving
 // path is the game itself, so it is shown even when the device asks for reduced motion.
 const LEG_MIN_MS = 2000;
 const LEG_MAX_MS = 4000;
 const STOP_PAUSE_MS = 1200;
 const CHOICES = { easy: 3, medium: 4, scholar: 4 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const yearOf = (label) => Number(String(label).replace(/\D/g, '')) || 0;
 
 const root = document.getElementById('app');
 mountChrome('guess');
@@ -31,7 +29,6 @@ function intro() {
       ${draftStamp()}
       <h2>${esc(S.guessTitle)}</h2>
       <p>${esc(S.guessIntro)}</p>
-      <p class="note">${esc(S.guessTravelNote)}</p>
       ${difficulty === 'scholar' ? `<p class="note">${esc(S.guessIntroScholar)}</p>` : ''}
       <div class="actions"><button class="btn" data-act="start">${esc(S.guessStart)}</button></div>
     </section>`;
@@ -46,18 +43,13 @@ function animateJourney(map, figure, stamp, log) {
   const { route, routeYears } = figure;
   const distinct = [...new Set(route)];
   const yearEl = stamp.querySelector('.yr');
-  const subEl = stamp.querySelector('.sub');
   let reached = 0;
   let fast = false;
   let cancelled = false;
   const traveller = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   traveller.setAttribute('class', 'traveller');
   traveller.setAttribute('r', map.radius * 0.9);
-  const approx = (label) => (String(label).startsWith('c.') ? 'c. ' : '');
   const showYear = (label) => { yearEl.textContent = label; };
-
-  const legs = route.map((p, i) => (i === 0 ? null
-    : travelEstimate(route[i - 1], p, yearOf(routeYears[i]), figure.routeTravel[i])));
 
   const arrive = (i) => {
     const place = route[i];
@@ -67,13 +59,11 @@ function animateJourney(map, figure, stamp, log) {
     void map.el.getBoundingClientRect();
     map.setClass(place, 'arrived');
     showYear(routeYears[i]);
-    subEl.textContent = '';
     stamp.classList.remove('tick');
     void stamp.offsetWidth;
     stamp.classList.add('tick');
     const name = difficulty === 'scholar' ? '' : ` · ${PLACES[place].name}`;
-    const trip = legs[i] ? ` <span class="meta">(${esc(tripText(legs[i]))})</span>` : '';
-    log.insertAdjacentHTML('beforeend', `<li><strong>${esc(routeYears[i])}</strong>${esc(name)}${trip}</li>`);
+    log.insertAdjacentHTML('beforeend', `<li><strong>${esc(routeYears[i])}</strong>${esc(name)}</li>`);
     reached = i + 1;
   };
 
@@ -83,31 +73,7 @@ function animateJourney(map, figure, stamp, log) {
     while (!fast && !cancelled && performance.now() - t0 < ms) await wait(100);
   };
 
-  // While the person lives in a place, the years pass: the stamp counts up to the next move.
-  const stay = (i) => new Promise((resolve) => {
-    const y0 = yearOf(routeYears[i]);
-    const y1 = yearOf(routeYears[i + 1]);
-    const years = Math.max(0, y1 - y0);
-    const duration = STOP_PAUSE_MS + Math.min(1200, years * 25);
-    subEl.textContent = years > 0
-      ? (difficulty === 'scholar' ? S.guessStaying : t(S.guessStayingIn, { place: PLACES[route[i]].name }))
-      : '';
-    const t0 = performance.now();
-    const step = (now) => {
-      if (cancelled || fast) { resolve(); return; }
-      const k = Math.min(1, (now - t0) / duration);
-      if (years > 0) {
-        const eased = (1 - Math.cos(Math.PI * k)) / 2;
-        // Counting between an approximate date and another stays approximate.
-        showYear(`${approx(routeYears[i]) || approx(routeYears[i + 1])}${Math.round(y0 + years * eased)}`);
-      }
-      if (k < 1) requestAnimationFrame(step);
-      else resolve();
-    };
-    requestAnimationFrame(step);
-  });
-
-  // While the traveller moves, only the days of the journey itself pass.
+  // The stamp keeps the last documented year until the next place is reached.
   const drawLeg = (i) => new Promise((resolve) => {
     const leg = map.leg(route[i - 1], route[i]);
     map.routesLayer.append(leg);
@@ -119,8 +85,6 @@ function animateJourney(map, figure, stamp, log) {
     leg.style.strokeDasharray = `${length}`;
     leg.style.strokeDashoffset = `${length}`;
     map.routesLayer.append(traveller);
-    const { days, mode } = legs[i];
-    showYear(routeYears[i]);
     const t0 = performance.now();
     const step = (now) => {
       if (cancelled) { resolve(); return; }
@@ -130,7 +94,6 @@ function animateJourney(map, figure, stamp, log) {
       const pt = leg.getPointAtLength(length * eased);
       traveller.setAttribute('cx', pt.x);
       traveller.setAttribute('cy', pt.y);
-      subEl.textContent = t(S.guessDay, { n: Math.max(1, Math.round(days * eased)), mode: S.travelModes[mode] });
       if (k < 1) requestAnimationFrame(step);
       else {
         leg.style.strokeDasharray = '';
@@ -146,8 +109,7 @@ function animateJourney(map, figure, stamp, log) {
     arrive(0);
     for (let i = 1; i < route.length; i++) {
       if (cancelled) return;
-      await stay(i - 1);
-      await pause(300);
+      await pause(STOP_PAUSE_MS);
       await drawLeg(i);
       if (cancelled) return;
       arrive(i);
@@ -163,11 +125,6 @@ function animateJourney(map, figure, stamp, log) {
   };
 }
 
-function tripText({ days, mode }) {
-  const span = days < 14 ? t(days === 1 ? S.guessOneDay : S.guessDays, { n: days })
-    : t(S.guessWeeks, { n: Math.round(days / 7) });
-  return `${span} ${S.travelModes[mode]}`;
-}
 
 function roundPage(figure, n, options) {
   clear(root);
@@ -179,7 +136,7 @@ function roundPage(figure, n, options) {
     <h2>${esc(S.guessQuestion)}</h2>
     <div class="journey">
       <div class="map-slot"></div>
-      <div class="year-stamp" aria-live="polite"><span class="yr"></span><span class="sub"></span></div>
+      <div class="year-stamp" aria-live="polite"><span class="yr"></span></div>
     </div>
     <div class="journey-log"><span class="label">${esc(S.guessLog)}</span><ol></ol></div>
     <div class="choices guess-choices">
