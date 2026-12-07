@@ -99,7 +99,7 @@ export const S = {
   points: '{n} points',
   mapCredit: 'Coastlines: Natural Earth',
   routeTitle: 'Plot the journey',
-  routeIntro: 'Click the places in the order {figure} spent time in them. The first one, {start}, is already placed.',
+  routeIntro: 'Click the places where {figure} lived, travelled or passed through, in order. The first one, {start}, is already placed.',
   routeHint: 'Hint: the next stop is pulsing.',
   routeWrong: 'Not there. Try another place.',
   routeDone: 'Journey complete.',
