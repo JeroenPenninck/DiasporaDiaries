@@ -2,11 +2,11 @@
 
 The player gives a first name, a country of origin and, for the United States, a state. The game then suggests Sephardi figures whose lives touch theirs, to give a personal way into the stories. The idea comes from the personal-story cards of the In Flanders Fields Museum in Ypres.
 
-Implemented in `shared/matching.js` (logic), `shared/onboarding.js` (hub screen) and `shared/state.js` (storage). Tests: `tests/matching.test.js`.
+Implemented in `shared/matching.js` (logic), `shared/onboarding.js` (the box on the setup page) and `shared/state.js` (storage). Tests: `tests/matching.test.js`.
 
 ## Principles
-- **Show the reason.** Every suggestion carries a "Why this person?" line, and the demos repeat it on the figure's page.
-- **Offer a choice.** Up to three cards: one by name, one by place, one "surprise me". The player picks.
+- **Show the reason.** Every suggestion carries a "Why this person?" line on its character card.
+- **Offer a choice.** Up to three suggestions: one by name, one by place, one surprise pick. The player picks.
 - **Never "no match".** When nothing fits, the fallback is still a story, and the reason says which level matched.
 - **Meet, don't become.** The copy says "follow" or "meet", never "you are". Nothing implies that the player is Sephardi or Jewish.
 - **Privacy.** Name, country and state stay in the browser (localStorage). "Forget me" erases them. Children may play.
@@ -23,10 +23,10 @@ Each figure lists its places by link type: `born`, `lived`, `passed`, `died`, `d
 
 When several figures tie at the best level, a rotation counter in the browser picks a different one on each visit, so popular places do not always get the same figure.
 
-## How the demos use the match
-`withMatch()` in `shared/runner.js` puts the chosen figure into a demo: it replaces the stop with the same mini-game type, or else the second stop. The anthology marks the figure "Your match" and preselects it.
+## How the setup page uses the match
+Matching is an optional box above the character cards in step 1. The suggestions put a badge ("Shares your name", "Linked to your place", "Surprise pick") and the "Why this person?" line on up to three cards; the player still chooses the character. When the name match is also the best place match, its card says so, and the place card then speaks of "no one else in our pool".
 
 ## Still to do
 - Verify the US state links before treating them as fact (candidates: NY, RI, PA, GA, SC, VA, LA, WA, OR, AL, IN, CA, FL).
-- Grow the pool so that more states and countries match directly, especially Florida, the West Coast, Turkey, Greece, Iraq and Latin America.
+- Grow the pool so that more states and countries match directly, especially the West Coast, Turkey, Greece, Iraq and Latin America.
 - Rotate among more than one figure per place once the pool is larger.
