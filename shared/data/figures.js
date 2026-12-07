@@ -8,7 +8,6 @@
 //   route     place ids in the order of the life, used for maps and the route game
 //   narrator  narrator text; the figures speak only through documented words
 //   games     data for all four game modes: route, ordering, document, dilemma
-//   frames    story-mode framing: heirloom (an imagined object) and detective (a case line)
 
 export const GAME_MODES = ['route', 'ordering', 'document', 'dilemma'];
 
@@ -72,13 +71,6 @@ export const FIGURES = [
           'She left Antwerp with her daughter and moved to Venice, while the authorities tried to seize what remained of the business. Again and again she moved the family and its wealth towards places where they could live as Jews.',
       },
     },
-    frames: {
-      heirloom: {
-        object: 'a copy of the Ferrara Bible',
-        line: 'In our story, a copy of the Ferrara Bible, printed in 1553 in the year she reached Constantinople, travels in her baggage.',
-      },
-      detective: { line: 'Case file: a merchant who lived under three names. Which records belong to her?' },
-    },
     bonus: {
       q: 'Which name did she use while living as a Christian in Lisbon?',
       options: ['Beatriz de Luna', 'Isabel Mendes', 'Maria Nunes'],
@@ -140,13 +132,6 @@ export const FIGURES = [
         outcome:
           'Lopez moved his family inland to Leicester, Massachusetts, where they stayed for most of the war. In 1782, on the road back towards Newport, he drowned in a pond near Providence when his carriage went into the water.',
       },
-    },
-    frames: {
-      heirloom: {
-        object: 'a spermaceti-candle mould',
-        line: 'In our story, a brass mould from his Newport candle works goes with the family wherever they move.',
-      },
-      detective: { line: 'Case file: a Lisbon-born merchant with two first names and a town in wartime.' },
     },
     bonus: {
       q: 'Which Newport building did Lopez help to establish?',
@@ -212,13 +197,6 @@ export const FIGURES = [
           'At first she said no. Persuaded to think of the refugees she was helping, she wrote "The New Colossus", which calls the statue the "Mother of Exiles". The poem was largely forgotten until 1903, when it was placed on a plaque inside the pedestal.',
       },
     },
-    frames: {
-      heirloom: {
-        object: 'a notebook of translations',
-        line: 'In our story, a worn notebook of her translations of medieval Hebrew poets from Spain never leaves her desk.',
-      },
-      detective: { line: 'Case file: a damaged poem whose lines changed how a statue is seen.' },
-    },
     bonus: {
       q: 'In which year was the poem placed on a plaque at the Statue of Liberty?',
       options: ['1886', '1903', '1924'],
@@ -281,13 +259,6 @@ export const FIGURES = [
         outcome:
           'Seixas closed the synagogue and left with the Torah scrolls, first for Stratford, Connecticut, and later for Philadelphia, where he led Mikveh Israel until he could return to New York in 1784.',
       },
-    },
-    frames: {
-      heirloom: {
-        object: 'a silver Torah pointer',
-        line: 'In our story, a silver Torah pointer travels with the scrolls he carries out of New York.',
-      },
-      detective: { line: 'Case file: a minister\'s loose papers. The dates have fallen out of order.' },
     },
     bonus: {
       q: 'Seixas was a trustee of which college?',
@@ -352,13 +323,6 @@ export const FIGURES = [
           'Despite his hesitation he accepted. President Hoover nominated him, and the Senate confirmed him unanimously. He served on the Court until his death in 1938.',
       },
     },
-    frames: {
-      heirloom: {
-        object: 'a law book',
-        line: 'In our story, a leather-bound law book, its margins full of notes, goes with him from New York to Washington.',
-      },
-      detective: { line: 'Case file: a judge\'s most quoted sentence, half washed out.' },
-    },
     bonus: {
       q: 'Whose seat on the Supreme Court did Cardozo take?',
       options: ['Oliver Wendell Holmes', 'Louis Brandeis', 'Felix Frankfurter'],
@@ -422,13 +386,6 @@ export const FIGURES = [
           'Salomon escaped to Philadelphia, where his family later joined him. Starting again with almost nothing, he became a broker and the Office of Finance\'s agent.',
       },
     },
-    frames: {
-      heirloom: {
-        object: 'a broker\'s ledger',
-        line: 'In our story, a small leather ledger of loans and bills of exchange is all he carries out of New York.',
-      },
-      detective: { line: 'Case file: a broker whose origins historians still debate.' },
-    },
     bonus: {
       q: 'Which Philadelphia congregation did Salomon join?',
       options: ['Shearith Israel', 'Mikveh Israel', 'Touro'],
@@ -490,13 +447,6 @@ export const FIGURES = [
           'He spent two years in London. The Whitehall Conference of 1655 made no formal decision, but a small Jewish community was soon allowed to live and worship openly in London. Menasseh died on the way home, in Middelburg, in 1657.',
       },
     },
-    frames: {
-      heirloom: {
-        object: 'a page from his printing press',
-        line: 'In our story, a single printed page from his Amsterdam press is folded into his travelling papers.',
-      },
-      detective: { line: 'Case file: a rabbi, printer and diplomat. A title page is torn.' },
-    },
     bonus: {
       q: 'Which English leader did Menasseh petition?',
       options: ['Charles I', 'Oliver Cromwell', 'Elizabeth I'],
@@ -557,13 +507,6 @@ export const FIGURES = [
         outcome:
           'Pallache defended himself as the agent of the Moroccan sultan, who was at war with Spain. He was released and returned to the Dutch Republic, where he died two years later.',
       },
-    },
-    frames: {
-      heirloom: {
-        object: 'a letter of credentials from the sultan',
-        line: 'In our story, a sealed letter naming him the sultan\'s envoy is the most precious thing he owns.',
-      },
-      detective: { line: 'Case file: "the Rabbi Pirate". One record card, four gaps.' },
     },
     bonus: {
       q: 'Where is Pallache buried?',
@@ -628,13 +571,6 @@ export const FIGURES = [
         outcome:
           'He founded a plantation he called "Pilgrimage", near today\'s Micanopy, and recruited settlers in Europe. The settlement never grew as he hoped, and it was destroyed in 1835, during the Second Seminole War.',
       },
-    },
-    frames: {
-      heirloom: {
-        object: 'a hand-drawn land map of Florida',
-        line: 'In our story, a hand-drawn map of his Florida lands, marked with plans for farms and a synagogue, travels with him from Havana.',
-      },
-      detective: { line: 'Case file: a Moroccan-born merchant with a plan for Florida.' },
     },
     bonus: {
       q: 'His son David became the first Jewish member of which body?',

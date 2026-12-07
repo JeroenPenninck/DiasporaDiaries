@@ -87,7 +87,6 @@ test('every figure has data for all four game modes and a valid bonus', () => {
     assert.equal(doc.text.match(/\{\d+\}/g).length, doc.blanks.length, f.id);
     const d = f.games.dilemma;
     assert.ok(d.actual < d.options.length && d.outcome && d.hint, f.id);
-    assert.ok(f.frames.heirloom.object && f.frames.heirloom.line && f.frames.detective.line, f.id);
     assert.ok(f.bonus.answer < f.bonus.options.length, f.id);
   }
 });

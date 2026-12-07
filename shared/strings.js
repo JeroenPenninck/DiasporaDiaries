@@ -3,7 +3,7 @@ export const S = {
   gameTitle: 'Diaspora Diaries',
   gameSubtitle: 'Sephardi Lives on the Move',
   setupIntro:
-    'For this demo every combination is open. Choose a life, a skill level, a way of telling the story and a way of playing it, then press Start.',
+    'For this demo every combination is open. Choose a life, a skill level and a way of playing it, then press Start.',
   draft: 'Draft',
   draftLong: 'Draft content, pending review by Sephardi Spaces (University of Miami)',
   draftNote:
@@ -60,47 +60,16 @@ export const S = {
   // setup steps
   step1: '1 · Choose a character',
   step2: '2 · Choose a skill level',
-  step3: '3 · Choose a story mode',
-  step4: '4 · Choose a game mode',
+  step3: '3 · Choose a game mode',
   choose: 'Choose',
   chosen: 'Chosen',
   start: 'Start',
-  chooseAll: 'Make a choice in each of the four steps.',
+  chooseAll: 'Make a choice in each of the three steps.',
   difficulty: { easy: 'Easy', medium: 'Medium', scholar: 'Scholar' },
   difficultyHelp: {
     easy: 'Hints and generous tolerance.',
     medium: 'The standard game.',
     scholar: 'A timer, extra distractors and a bonus question.',
-  },
-  stories: {
-    heirloom: {
-      title: 'The Traveling Heirloom',
-      pitch: 'An imagined object travels with the person you follow. The object is invented; the life is real.',
-      slides: [
-        {
-          title: 'An imagined heirloom',
-          text: [
-            'Families on the move carried little: a book, a tool, a letter. In this story mode an imagined object travels with the person you follow.',
-            'The object is our invention, a way to hold the story together. The person is real, and everything said about them comes from the historical record.',
-          ],
-        },
-      ],
-      label: 'Imagined heirloom',
-    },
-    detective: {
-      title: 'The Archive Detective',
-      pitch: 'You are a researcher. Repair a damaged record of a real life.',
-      slides: [
-        {
-          title: 'Case file',
-          text: [
-            'You are a researcher at a Sephardi archive. On your desk: poems, letters, passenger lists and congregation records.',
-            'Some pages are damaged and some dates are missing. Your task is to put a life back together. Where words are quoted, the source is given.',
-          ],
-        },
-      ],
-      label: 'Case file',
-    },
   },
   games: {
     route: { title: 'Route plotting', pitch: 'Click the places of the life in order on a map.' },
@@ -146,11 +115,6 @@ export const S = {
   right: 'Right.',
   wrong: 'Not this one.',
   whatHappened: 'What happened',
-  epilogueTitle: 'Epilogue: Miami',
-  epilogueText:
-    'Many journeys end, for now, in Miami. The city is home to Sephardi families from Cuba, Turkey, Morocco, Greece, Latin America and beyond. The Sephardi Atlas tells ten of their lives, among them the Pardo family, Jack Selanikio and Mercedes Hayon Cohen.',
-  epilogueKept:
-    'These stories are kept today at Sephardi Spaces, the University of Miami\'s project on the impact of migration on Sephardi identity.',
   endingTitle: 'Your journey map',
   endingScore: 'Score',
   endingLives: 'Lives you followed',

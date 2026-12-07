@@ -1,4 +1,4 @@
-// Shared flow for a playthrough: diary page (with story frame), mini-game, bonus, epilogue, ending.
+// Shared flow for a playthrough: diary page, mini-game, bonus question, ending.
 import { S, t } from './strings.js';
 import { createMap } from './map.js';
 import { figureById } from './data/figures.js';
@@ -17,22 +17,13 @@ const LINKS = [
   ['https://sepharad.miami.edu/american-sephardi-home', S.linkAmerican],
 ];
 
-function frameBlock(figure, story) {
-  if (!story) return '';
-  const f = figure.frames[story];
-  const label = S.stories[story].label;
-  const object = story === 'heirloom' ? ` <strong>${esc(f.object)}</strong>` : '';
-  return `<div class="why"><span class="label">${esc(label)}</span>${object}<div>${esc(f.line)}</div></div>`;
-}
-
-function diaryPage(figure, { story, mode }) {
+function diaryPage(figure, mode) {
   return `
     <section class="page">
       ${draftStamp()}
-      <p class="progress">${esc(S.games[mode].title)}${story ? ` · ${esc(S.stories[story].title)}` : ''}</p>
+      <p class="progress">${esc(S.games[mode].title)}</p>
       <h2>${esc(figure.name)}</h2>
       <p class="meta">${esc(figure.dates)} · ${esc(figure.classification)}</p>
-      ${frameBlock(figure, story)}
       <span class="label">${esc(S.narrator)}</span>
       ${figure.narrator.map((p) => `<p>${esc(p)}</p>`).join('')}
       <div class="actions"><button class="btn" data-act="play">${esc(S.play)}</button></div>
@@ -68,13 +59,13 @@ async function bonus(container, figure) {
 
 /**
  * Plays one life in one game mode: diary page, mini-game, and on Scholar a bonus question.
- * opts: { mode, story } (story is optional). Resolves with the points earned.
+ * Resolves with the points earned.
  */
-export async function playStop(root, figureId, { mode, story } = {}) {
+export async function playStop(root, figureId, { mode } = {}) {
   const figure = figureById(figureId);
   const difficulty = getDifficulty();
   clear(root);
-  root.innerHTML = diaryPage(figure, { story, mode });
+  root.innerHTML = diaryPage(figure, mode);
   await waitForClick(root.querySelector('[data-act="play"]'));
 
   clear(root);
@@ -93,29 +84,11 @@ export async function playStop(root, figureId, { mode, story } = {}) {
   return points;
 }
 
-export async function showEpilogue(root) {
-  clear(root);
-  root.innerHTML = `
-    <section class="page">
-      ${draftStamp()}
-      <h2>${esc(S.epilogueTitle)}</h2>
-      <div class="map-slot"></div>
-      <p>${esc(S.epilogueText)}</p>
-      <p>${esc(S.epilogueKept)}</p>
-      <div class="actions"><button class="btn" data-act="next">${esc(S.continue)}</button></div>
-    </section>`;
-  const map = createMap({ places: ['miami'], backdrop: ['havana', 'newyork', 'kingston'], focus: ['miami', 'havana', 'newyork', 'kingston'] });
-  map.setClass('miami', 'visited');
-  root.querySelector('.map-slot').append(map.el);
-  await waitForClick(root.querySelector('[data-act="next"]'));
-}
-
 /** Ending for one life: its journey map, the score and links onward. */
 export function showEnding(root, { figureId, points, againHref }) {
   clear(root);
   const f = figureById(figureId);
   const max = getDifficulty() === 'scholar' ? 150 : 100;
-  const places = [...new Set([...f.route, 'miami'])];
   root.innerHTML = `
     <section class="page">
       ${draftStamp()}
@@ -131,7 +104,7 @@ export function showEnding(root, { figureId, points, againHref }) {
         <a class="btn ghost" href="atlas.html">${esc(S.openAtlas)}</a>
       </div>
     </section>`;
-  const map = createMap({ places: f.route.filter((p, i) => f.route.indexOf(p) === i), backdrop: ['miami'], focus: places, title: S.endingTitle });
+  const map = createMap({ places: f.route.filter((p, i) => f.route.indexOf(p) === i), title: S.endingTitle });
   map.drawRoute(f.route);
   root.querySelector('.map-slot').append(map.el);
 }

@@ -31,7 +31,7 @@ export const PLACES = {
   newport: { name: 'Newport', lat: 41.49, lon: -71.31, country: 'US', sub: 'US-RI', dx: 1, dy: 1 },
   leicester: { name: 'Leicester, Mass.', lat: 42.25, lon: -71.91, country: 'US', sub: 'US-MA', dx: 1, dy: -1 },
   stratford: { name: 'Stratford', lat: 41.18, lon: -73.13, country: 'US', sub: 'US-CT', dx: 1, dy: -1 },
-  newyork: { name: 'New York', lat: 40.71, lon: -74.01, country: 'US', sub: 'US-NY', dx: 1, dy: 1 },
+  newyork: { name: 'New York', lat: 40.71, lon: -74.01, country: 'US', sub: 'US-NY', dx: -1, dy: 1 },
   portchester: { name: 'Port Chester', lat: 41.0, lon: -73.67, country: 'US', sub: 'US-NY', dx: -1 },
   philadelphia: { name: 'Philadelphia', lat: 39.95, lon: -75.17, country: 'US', sub: 'US-PA', dx: -1 },
   washington: { name: 'Washington', lat: 38.9, lon: -77.04, country: 'US', sub: 'US-DC', dx: -1 },
