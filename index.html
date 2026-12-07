@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="shared/style.css">
 </head>
 <body>
+  <header class="topbar"></header>
   <main class="wrap">
     <header>
       <h1 id="title"></h1>
@@ -14,52 +15,34 @@
       <p id="intro"></p>
     </header>
 
-    <section class="page" id="onboarding" aria-live="polite"></section>
-
     <section class="page">
-      <h2 id="difficulty-label"></h2>
-      <div class="segmented" role="radiogroup" id="difficulty"></div>
-      <p class="note" id="difficulty-help"></p>
+      <h2 id="step1"></h2>
+      <div id="match"></div>
+      <div class="grid three" id="characters"></div>
     </section>
 
-    <h2 id="demos-title"></h2>
-    <div class="grid two" id="demos"></div>
+    <section class="page">
+      <h2 id="step2"></h2>
+      <div class="segmented" role="radiogroup" id="skill"></div>
+      <p class="note" id="skill-help"></p>
+    </section>
+
+    <section class="page">
+      <h2 id="step3"></h2>
+      <div class="grid two" id="stories"></div>
+    </section>
+
+    <section class="page">
+      <h2 id="step4"></h2>
+      <div class="grid two" id="games"></div>
+    </section>
+
+    <section class="page start-bar">
+      <p id="summary" aria-live="polite"></p>
+      <a class="btn" id="start" href="#"></a>
+    </section>
   </main>
   <footer class="site" id="footer"></footer>
-
-  <script type="module">
-    import { S } from './shared/strings.js';
-    import { DIFFICULTIES, getDifficulty, setDifficulty } from './shared/state.js';
-    import { mountOnboarding } from './shared/onboarding.js';
-    import { esc } from './shared/ui.js';
-
-    document.getElementById('title').textContent = S.gameTitle;
-    document.getElementById('subtitle').textContent = S.gameSubtitle;
-    document.getElementById('intro').textContent = S.hubIntro;
-    document.getElementById('difficulty-label').textContent = S.difficultyLabel;
-    document.getElementById('demos-title').textContent = S.demosTitle;
-    document.getElementById('footer').textContent = S.draftNote;
-
-    mountOnboarding(document.getElementById('onboarding'));
-
-    const diff = document.getElementById('difficulty');
-    const help = document.getElementById('difficulty-help');
-    const renderDifficulty = () => {
-      const current = getDifficulty();
-      diff.innerHTML = DIFFICULTIES.map((d) => `
-        <label><input type="radio" name="difficulty" value="${d}" ${d === current ? 'checked' : ''}>${esc(S.difficulty[d])}</label>`).join('');
-      help.textContent = S.difficultyHelp[current];
-    };
-    diff.addEventListener('change', (e) => { setDifficulty(e.target.value); renderDifficulty(); });
-    renderDifficulty();
-
-    document.getElementById('demos').innerHTML = Object.entries(S.demos).map(([id, d]) => `
-      <div class="card demo-card">
-        <h3>${esc(d.title)}</h3>
-        <p>${esc(d.pitch)}</p>
-        <p class="types">${esc(d.types)}</p>
-        <a class="btn" href="demos/${id}/index.html">${esc(S.playDemo)}</a>
-      </div>`).join('');
-  </script>
+  <script type="module" src="shared/setup.js"></script>
 </body>
 </html>

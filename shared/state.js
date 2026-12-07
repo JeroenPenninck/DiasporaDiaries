@@ -1,7 +1,8 @@
 // Everything the player enters stays in this browser (localStorage) and can be wiped with forgetMe().
 const KEYS = {
   player: 'dd.player',
-  match: 'dd.match',
+  setup: 'dd.setup',
+  atlas: 'dd.atlas',
   difficulty: 'dd.difficulty',
   rotation: 'dd.rotation',
 };
@@ -27,9 +28,18 @@ export const DIFFICULTIES = ['easy', 'medium', 'scholar'];
 export function getPlayer() { return read(KEYS.player); }
 export function setPlayer(player) { write(KEYS.player, player); }
 
-export function getMatch() { return read(KEYS.match); }
-export function setMatch(match) { write(KEYS.match, match); }
-export function clearMatch() { localStorage.removeItem(KEYS.match); }
+// The four choices on the setup page: { character, story, game } (skill is stored apart).
+export function getSetup() { return read(KEYS.setup) || {}; }
+export function setSetup(setup) { write(KEYS.setup, setup); }
+
+// Atlas Explorer progress: { "figureId:mode": true }.
+export function getAtlas() { return read(KEYS.atlas) || {}; }
+export function markAtlas(figureId, mode) {
+  const a = getAtlas();
+  a[`${figureId}:${mode}`] = true;
+  write(KEYS.atlas, a);
+}
+export function resetAtlas() { localStorage.removeItem(KEYS.atlas); }
 
 export function getDifficulty() {
   const d = read(KEYS.difficulty);

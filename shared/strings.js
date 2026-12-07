@@ -2,40 +2,33 @@
 export const S = {
   gameTitle: 'Diaspora Diaries',
   gameSubtitle: 'Sephardi Lives on the Move',
-  hubIntro:
-    'Four ways to tell the same stories. Each demo is a short slice: two lives, a Miami epilogue and an ending. Play them all and compare.',
+  setupIntro:
+    'For this demo every combination is open. Choose a life, a skill level, a way of telling the story and a way of playing it, then press Start.',
   draft: 'Draft',
   draftLong: 'Draft content, pending review by Sephardi Spaces (University of Miami)',
   draftNote:
     'Demo build. All stories are drafts written from published sources and still need review by the Sephardi Spaces team.',
-  backToDemos: '← All demos',
+  tabPlay: 'Play a life',
+  tabAtlas: 'Atlas Explorer',
+  backToSetup: '← Setup',
 
-  // onboarding
-  meetTitle: 'Meet someone whose story crosses yours',
-  meetIntro:
-    'Tell us your first name and where you are from, and we will suggest a life from the Sephardi past that touches yours. This is optional, and it stays in this browser.',
+  // matching hint (step 1)
+  matchToggle: 'Find someone whose story crosses yours (optional)',
+  matchIntro:
+    'Give your first name and where you are from, and we will mark the lives that touch yours. You still choose.',
   nameLabel: 'First name',
   countryLabel: 'Country of origin',
   countryPlaceholder: 'Choose a country',
   stateLabel: 'US state',
   statePlaceholder: 'Choose a state',
-  findMatch: 'Find my match',
-  skip: 'Skip',
+  suggest: 'Suggest',
   privacy:
     'Your name and place are kept only in this browser, never sent anywhere. "Forget me" erases them.',
-  pickTitle: 'Who would you like to follow?',
-  pickIntro: 'Pick one. They will appear in each demo you play.',
-  followThis: 'Follow this life',
-  companionTitle: 'You are following',
-  chosenFor: 'chosen for {name}',
-  companionNote: 'They will appear in each demo below.',
-  changeMatch: 'Choose again',
   forgetMe: 'Forget me',
   forgotten: 'Done. Nothing about you is stored any more.',
-  noPlayer: 'No match chosen. The demos will use their own figures.',
   cardName: 'Shares your name',
   cardPlace: 'Linked to your place',
-  cardSurprise: 'Surprise me',
+  cardSurprise: 'Surprise pick',
   whyThisPerson: 'Why this person?',
 
   // reasons (templates)
@@ -43,13 +36,16 @@ export const S = {
   reasonNameVariant: '{player} and {matched} are forms of the same name. {figure} went by {matched}.',
   reasonState: '{figure} {verb} {place}{inRegion}, your state.',
   reasonUsRegion:
-    'No one in our pool is linked to {state} yet. Closest by region ({usRegion}): {figure} {verb} {place}{inRegion}.',
-  reasonUs: 'No one in our pool is linked to {state} or its region yet, but {figure} {verb} {place}, in the United States.',
+    '{nobody} is linked to {state} yet. Closest by region ({usRegion}): {figure} {verb} {place}{inRegion}.',
+  reasonUs: '{nobody} is linked to {state} or its region yet, but {figure} {verb} {place}, in the United States.',
   reasonCountry: '{figure} {verb} {place}, in {country}.',
   reasonRegion:
-    'No one in our pool is linked to {country} yet. From the same part of the world ({worldRegion}): {figure} {verb} {place}.',
+    '{nobody} is linked to {country} yet. From the same part of the world ({worldRegion}): {figure} {verb} {place}.',
   reasonAnywhere:
-    'No one in our pool is linked to {country} yet. {figure} crossed more borders than anyone else here; start with them.',
+    '{nobody} is linked to {country} yet. {figure} crossed more borders than anyone else here; start with them.',
+  nobody: 'No one in our pool',
+  nobodyElse: 'No one else in our pool',
+  alsoPlace: 'Also linked to your place:',
   reasonSurprise: 'A life chosen at random from the pool.',
   unverified: '(link still to be checked)',
   verbs: {
@@ -61,43 +57,59 @@ export const S = {
     linked: 'is linked to',
   },
 
-  // difficulty
-  difficultyLabel: 'Difficulty',
+  // setup steps
+  step1: '1 · Choose a character',
+  step2: '2 · Choose a skill level',
+  step3: '3 · Choose a story mode',
+  step4: '4 · Choose a game mode',
+  choose: 'Choose',
+  chosen: 'Chosen',
+  start: 'Start',
+  chooseAll: 'Make a choice in each of the four steps.',
   difficulty: { easy: 'Easy', medium: 'Medium', scholar: 'Scholar' },
   difficultyHelp: {
     easy: 'Hints and generous tolerance.',
     medium: 'The standard game.',
-    scholar: 'A timer, extra distractors and bonus questions.',
+    scholar: 'A timer, extra distractors and a bonus question.',
   },
-
-  // demos
-  demosTitle: 'Choose a demo',
-  playDemo: 'Play this demo',
-  demos: {
+  stories: {
     heirloom: {
       title: 'The Traveling Heirloom',
-      pitch: 'Follow one object as it passes from hand to hand across oceans and centuries.',
-      types: 'Route plotting · choices and dilemmas',
+      pitch: 'An imagined object travels with the person you follow. The object is invented; the life is real.',
+      slides: [
+        {
+          title: 'An imagined heirloom',
+          text: [
+            'Families on the move carried little: a book, a tool, a letter. In this story mode an imagined object travels with the person you follow.',
+            'The object is our invention, a way to hold the story together. The person is real, and everything said about them comes from the historical record.',
+          ],
+        },
+      ],
+      label: 'Imagined heirloom',
     },
     detective: {
       title: 'The Archive Detective',
-      pitch: 'You are a researcher. Rebuild lost life stories from poems, records and dates.',
-      types: 'Document puzzle · life-story ordering',
+      pitch: 'You are a researcher. Repair a damaged record of a real life.',
+      slides: [
+        {
+          title: 'Case file',
+          text: [
+            'You are a researcher at a Sephardi archive. On your desk: poems, letters, passenger lists and congregation records.',
+            'Some pages are damaged and some dates are missing. Your task is to put a life back together. Where words are quoted, the source is given.',
+          ],
+        },
+      ],
+      label: 'Case file',
     },
-    anthology: {
-      title: 'The Anthology',
-      pitch: 'A gallery of lives. Open any two and play their stories.',
-      types: 'Each figure has their own mini-game',
-    },
-    atlas: {
-      title: 'The Atlas Explorer',
-      pitch: 'Start from the map. Travel to a city to unlock the lives that passed through it.',
-      types: 'Route plotting · document puzzle',
-    },
+  },
+  games: {
+    route: { title: 'Route plotting', pitch: 'Click the places of the life in order on a map.' },
+    ordering: { title: 'Life-story ordering', pitch: 'Put the events of the life in order.' },
+    document: { title: 'Document puzzle', pitch: 'Fill the gaps in a quoted text or a record card.' },
+    dilemma: { title: 'Choices and dilemmas', pitch: 'Choose what you would do, then guess what they did.' },
   },
 
   // runner
-  stopOf: 'Stop {n} of {total}',
   play: 'Begin',
   next: 'Next',
   back: 'Back',
@@ -146,19 +158,25 @@ export const S = {
   linkArchive: 'Sephardi Spaces Archive',
   linkAtlas: 'Sephardi Atlas',
   linkAmerican: 'American Sephardi Home',
-  playAgain: 'Play again',
-  yourMatch: 'Your match',
+  playAgain: 'Play the same again',
+  playAnother: 'Play another combination',
+  openAtlas: 'Open the Atlas Explorer',
 
-  // anthology
-  galleryTitle: 'The gallery',
-  galleryIntro: 'Choose two lives to open. ({n} chosen)',
-  startReading: 'Open these two lives',
-
-  // atlas
-  atlasTitle: 'The map',
-  atlasIntro: 'The pulsing cities hold a story. Click one to travel there and unlock it.',
-  atlasNext: 'Click the next pulsing city to travel on.',
-  atlasMiami: 'All stories unlocked. One more city is waiting: Miami.',
+  // atlas explorer
+  atlasTitle: 'Atlas Explorer',
+  atlasIntro:
+    'Every pulsing place is linked to one or more lives. Open a place, then play each person\'s four game modes in any order. A place turns green when all its games are done.',
+  atlasSkill: 'Skill level: {skill} (change it on the setup page).',
+  regionNorthwest: 'Northwestern Europe',
+  regionMediterranean: 'The Mediterranean and Morocco',
+  regionNortheast: 'Northeastern United States',
+  regionSouth: 'Florida and the Caribbean',
+  atlasProgress: '{done} of {total} games played',
+  atlasPlaceIntro: 'Lives linked to {place}:',
+  backToMap: '← Back to the map',
+  backToPlace: 'Back to {place}',
+  resetAtlas: 'Reset Atlas progress',
+  placeDone: 'All games here are done.',
 };
 
 export function t(template, vars = {}) {

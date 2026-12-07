@@ -140,7 +140,7 @@ input, select {
 .map .land-shadow { fill: rgba(90,70,40,.13); fill-rule: evenodd; }
 .map .land { fill: #f1e6c9; fill-rule: evenodd; stroke: #6b5636; stroke-width: .8; stroke-linejoin: round;
              vector-effect: non-scaling-stroke; }
-.map .city text { pointer-events: none; fill: var(--ink); paint-order: stroke; stroke: #f6eed8; stroke-width: 3px;
+.map .city-label { pointer-events: none; fill: var(--ink); paint-order: stroke; stroke: #f6eed8;
                   stroke-linejoin: round; }
 .map .city .hit { fill: transparent; }
 .map .city .dot { fill: var(--ink); stroke: #fbf6ea; }
@@ -150,7 +150,7 @@ input, select {
 /* orientation-only cities: small, hollow, muted, never clickable */
 .map .city.backdrop { pointer-events: none; }
 .map .city.backdrop .dot { fill: #fbf6ea; stroke: #8f8068; }
-.map .city.backdrop text { fill: #7d6e57; font-style: italic; }
+.map .city-label.backdrop { fill: #7d6e57; font-style: italic; }
 
 .map .city.clickable { cursor: pointer; }
 .map .city.clickable:hover .dot, .map .city.clickable:focus-visible .dot { fill: var(--accent-soft); }
@@ -159,7 +159,7 @@ input, select {
 /* route game: the start and the places already plotted */
 .map .city.start .dot, .map .city.done .dot { fill: var(--ok); }
 .map .city.start .ring { opacity: 1; stroke: var(--ok); }
-.map .city.start text, .map .city.done text { font-weight: bold; fill: var(--ok); }
+.map .city-label.start, .map .city-label.done { font-weight: bold; fill: var(--ok); }
 .map .city.wrong .dot { fill: var(--bad); }
 
 /* choosable places pulse: sealed atlas cities, the Easy-mode hint */
@@ -229,3 +229,21 @@ footer.site { text-align: center; font-size: .85rem; color: var(--ink-soft); pad
   .page { padding: 1.25rem 1rem; }
   .stamp { position: static; display: inline-block; margin-bottom: .5rem; }
 }
+
+/* tabs in the top bar */
+.topbar .tabs { display: flex; gap: .25rem; }
+.topbar .tabs a { padding: .3rem .8rem; border-radius: var(--radius); color: var(--ink); }
+.topbar .tabs a[aria-current="page"] { background: var(--accent); color: #fff8ec; }
+
+/* setup page */
+#match details { margin-bottom: 1rem; }
+#match summary { cursor: pointer; color: var(--accent); margin-bottom: .5rem; }
+.why-small { font-size: .9rem; background: #efe4c8; border-radius: var(--radius); padding: .4rem .6rem; }
+.start-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+             position: sticky; bottom: .5rem; z-index: 2; }
+.start-bar p { margin: 0; font-size: 1.05rem; }
+a.btn.disabled { opacity: .45; cursor: not-allowed; }
+
+/* atlas explorer */
+.region-tabs { display: flex; gap: .25rem; flex-wrap: wrap; margin-bottom: .5rem; }
+.mode-list { display: flex; flex-wrap: wrap; gap: .25rem; }

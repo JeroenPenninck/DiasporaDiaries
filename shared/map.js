@@ -33,13 +33,13 @@ function frame(placeIds, pad = 60) {
  *   focus:    ids to frame (default: places and backdrop)
  * Returns { el, setClass, clickable, onPick, drawRoute, clearRoutes }.
  */
-export function createMap({ places = [], backdrop = [], focus, labels = true, title = 'Map' } = {}) {
+export function createMap({ places = [], backdrop = [], focus, labels = true, title = 'Map', pad } = {}) {
   const id = `map${++mapCount}`;
   const all = [...places, ...backdrop.filter((b) => !places.includes(b))];
-  const [vx, vy, vw, vh] = frame(focus || all);
+  const [vx, vy, vw, vh] = frame(focus || all, pad);
   const unit = vw / 1000;
-  const r = Math.max(9 * unit, 2.6);
-  const fs = Math.max(19 * unit, 5.5);
+  const r = 9 * unit;
+  const fs = 19 * unit;
   const grat = [];
   for (let lon = -90; lon <= 40; lon += 10) {
     const [x] = project(0, lon);
@@ -98,20 +98,28 @@ export function createMap({ places = [], backdrop = [], focus, labels = true, ti
       <circle class="hit" cx="${x}" cy="${y}" r="${hitRadius(c)}"/>
       <circle class="ring" cx="${x}" cy="${y}" r="${rc * 1.9}" style="stroke-width:${rc * 0.45}"/>
       <circle class="dot" cx="${x}" cy="${y}" r="${rc}" style="stroke-width:${rc * 0.38}"/>
-      ${labels ? `<text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="${fs}">${esc(PLACES[c].name)}</text>` : ''}
     </g>`;
   });
+  const backdropLabels = labels ? backdrop.filter((b) => !places.includes(b)).map((c) => {
+    const [x, y] = xy[c];
+    const { anchor, tx, ty } = label(c, x, y, r * 0.55);
+    return `<text class="city-label backdrop" x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="${fs * 0.85}" style="stroke-width:${fs * 0.14}">${esc(PLACES[c].name)}</text>`;
+  }) : [];
+  // Labels sit in their own layer under all dots, so a label never hides a neighbour's dot.
+  const labelMarkup = labels ? places.map((c) => {
+    const [x, y] = xy[c];
+    const { anchor, tx, ty } = label(c, x, y, r);
+    return `<text class="city-label" data-label="${c}" x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="${fs}" style="stroke-width:${fs * 0.16}">${esc(PLACES[c].name)}</text>`;
+  }) : [];
   const backdropMarkup = backdrop.filter((b) => !places.includes(b)).map((c) => {
     const [x, y] = xy[c];
     const rb = r * 0.55;
-    const { anchor, tx, ty } = label(c, x, y, rb);
     return `<g class="city backdrop" aria-hidden="true">
       <circle class="dot" cx="${x}" cy="${y}" r="${rb}" style="stroke-width:${rb * 0.45}"/>
-      ${labels ? `<text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="${fs * 0.85}">${esc(PLACES[c].name)}</text>` : ''}
     </g>`;
   });
 
-  const shadow = Math.max(1.4 * unit, 0.4);
+  const shadow = 1.4 * unit;
   const wrapper = document.createElement('div');
   wrapper.innerHTML = `<svg class="map" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${esc(title)}">
     <defs>
@@ -125,6 +133,7 @@ export function createMap({ places = [], backdrop = [], focus, labels = true, ti
     <path class="land-shadow" d="${LAND_PATH}" transform="translate(${shadow} ${shadow})"/>
     <path class="land" d="${LAND_PATH}"/>
     <g class="routes"></g>
+    <g class="labels">${backdropLabels.join('')}${labelMarkup.join('')}</g>
     ${backdropMarkup.join('')}
     ${cityMarkup.join('')}
     <text class="credit" x="${vx + vw - fs * 0.4}" y="${vy + vh - fs * 0.4}" text-anchor="end" font-size="${fs * 0.55}">${esc(S.mapCredit)}</text>
@@ -135,7 +144,10 @@ export function createMap({ places = [], backdrop = [], focus, labels = true, ti
 
   return {
     el: svg,
-    setClass(c, cls, on = true) { node(c)?.classList.toggle(cls, on); },
+    setClass(c, cls, on = true) {
+      node(c)?.classList.toggle(cls, on);
+      svg.querySelector(`.city-label[data-label="${c}"]`)?.classList.toggle(cls, on);
+    },
     clickable(ids) {
       ids.forEach((c) => {
         const n = node(c);

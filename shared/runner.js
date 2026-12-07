@@ -1,8 +1,8 @@
-// Shared flow for every demo: diary pages, mini-games, Miami epilogue and the ending.
+// Shared flow for a playthrough: diary page (with story frame), mini-game, bonus, epilogue, ending.
 import { S, t } from './strings.js';
 import { createMap } from './map.js';
 import { figureById } from './data/figures.js';
-import { getDifficulty, getMatch } from './state.js';
+import { getDifficulty } from './state.js';
 import { clear, draftStamp, esc, waitForClick } from './ui.js';
 import { playRoute } from './minigames/route.js';
 import { playOrdering } from './minigames/ordering.js';
@@ -17,40 +17,24 @@ const LINKS = [
   ['https://sepharad.miami.edu/american-sephardi-home', S.linkAmerican],
 ];
 
-export function matchedFigure() {
-  const m = getMatch();
-  const f = m && figureById(m.figureId);
-  return f ? { figure: f, reason: m.reason } : null;
+function frameBlock(figure, story) {
+  if (!story) return '';
+  const f = figure.frames[story];
+  const label = S.stories[story].label;
+  const object = story === 'heirloom' ? ` <strong>${esc(f.object)}</strong>` : '';
+  return `<div class="why"><span class="label">${esc(label)}</span>${object}<div>${esc(f.line)}</div></div>`;
 }
 
-/**
- * Puts the player's matched figure into a demo's list of figure ids:
- * it replaces the stop with the same mini-game type, or else the second stop.
- */
-export function withMatch(ids) {
-  const m = matchedFigure();
-  if (!m || ids.includes(m.figure.id)) return ids;
-  const out = [...ids];
-  const sameType = out.findIndex((id) => figureById(id).game.type === m.figure.game.type);
-  out[sameType >= 0 ? sameType : Math.min(1, out.length - 1)] = m.figure.id;
-  return out;
-}
-
-function diaryPage(figure, { n, total, frame }) {
-  const m = matchedFigure();
-  const why = m && m.figure.id === figure.id
-    ? `<div class="why"><strong>${esc(S.whyThisPerson)}</strong> ${esc(m.reason)}</div>` : '';
+function diaryPage(figure, { story, mode }) {
   return `
     <section class="page">
       ${draftStamp()}
-      ${n ? `<p class="progress">${esc(t(S.stopOf, { n, total }))}</p>` : ''}
-      ${frame ? `<p class="subtitle">${esc(frame)}</p>` : ''}
+      <p class="progress">${esc(S.games[mode].title)}${story ? ` · ${esc(S.stories[story].title)}` : ''}</p>
       <h2>${esc(figure.name)}</h2>
       <p class="meta">${esc(figure.dates)} · ${esc(figure.classification)}</p>
-      ${why}
+      ${frameBlock(figure, story)}
       <span class="label">${esc(S.narrator)}</span>
       ${figure.narrator.map((p) => `<p>${esc(p)}</p>`).join('')}
-      ${figure.record ? `<div class="record"><span class="label">${esc(S.documented)}</span><div>${esc(figure.record.text)}</div></div>` : ''}
       <div class="actions"><button class="btn" data-act="play">${esc(S.play)}</button></div>
     </section>`;
 }
@@ -82,12 +66,15 @@ async function bonus(container, figure) {
   return right ? 50 : 0;
 }
 
-/** Plays one life: diary page, mini-game, optional bonus. Resolves with the points earned. */
-export async function playStop(root, figureId, opts = {}) {
+/**
+ * Plays one life in one game mode: diary page, mini-game, and on Scholar a bonus question.
+ * opts: { mode, story } (story is optional). Resolves with the points earned.
+ */
+export async function playStop(root, figureId, { mode, story } = {}) {
   const figure = figureById(figureId);
   const difficulty = getDifficulty();
   clear(root);
-  root.innerHTML = diaryPage(figure, opts);
+  root.innerHTML = diaryPage(figure, { story, mode });
   await waitForClick(root.querySelector('[data-act="play"]'));
 
   clear(root);
@@ -95,7 +82,7 @@ export async function playStop(root, figureId, opts = {}) {
   page.className = 'page';
   page.innerHTML = `${draftStamp()}<p class="progress">${esc(figure.name)}</p><div class="game"></div><div class="after"></div>`;
   root.append(page);
-  const { score } = await GAMES[figure.game.type](page.querySelector('.game'), figure, difficulty);
+  const { score } = await GAMES[mode](page.querySelector('.game'), figure, difficulty, figure.games[mode]);
   const after = page.querySelector('.after');
   let points = score;
   if (difficulty === 'scholar') points += await bonus(after, figure);
@@ -123,41 +110,41 @@ export async function showEpilogue(root) {
   await waitForClick(root.querySelector('[data-act="next"]'));
 }
 
-const ROUTE_COLORS = ['#8c2f1b', '#2f5d8c', '#2f6b3a', '#7a4f9a', '#b07a1f'];
-
-export function showEnding(root, { figureIds, points, demo, extraNote }) {
+/** Ending for one life: its journey map, the score and links onward. */
+export function showEnding(root, { figureId, points, againHref }) {
   clear(root);
-  const figures = figureIds.map(figureById);
-  const max = figures.length * (getDifficulty() === 'scholar' ? 150 : 100);
-  const places = [...new Set(figures.flatMap((f) => f.route).concat('miami'))];
+  const f = figureById(figureId);
+  const max = getDifficulty() === 'scholar' ? 150 : 100;
+  const places = [...new Set([...f.route, 'miami'])];
   root.innerHTML = `
     <section class="page">
       ${draftStamp()}
       <h2>${esc(S.endingTitle)}</h2>
-      ${extraNote ? `<p class="subtitle">${esc(extraNote)}</p>` : ''}
+      <p class="subtitle">${esc(f.name)} (${esc(f.dates)})</p>
       <div class="map-slot"></div>
       <p><span class="label">${esc(S.endingScore)}</span><br><span class="score">${points}</span> / ${max}</p>
-      <p><span class="label">${esc(S.endingLives)}</span></p>
-      <ul>${figures.map((f, i) => `<li><span style="color:${ROUTE_COLORS[i]}">●</span> ${esc(f.name)} (${esc(f.dates)})</li>`).join('')}</ul>
       <p><span class="label">${esc(S.exploreFurther)}</span></p>
       <ul>${LINKS.map(([href, label]) => `<li><a href="${href}" target="_blank" rel="noopener">${esc(label)}</a></li>`).join('')}</ul>
       <div class="actions">
-        <a class="btn" href="../../index.html">${esc(S.backToDemos)}</a>
-        <a class="btn ghost" href="./index.html">${esc(S.playAgain)}</a>
+        <a class="btn" href="index.html">${esc(S.playAnother)}</a>
+        <a class="btn ghost" href="${esc(againHref)}">${esc(S.playAgain)}</a>
+        <a class="btn ghost" href="atlas.html">${esc(S.openAtlas)}</a>
       </div>
     </section>`;
-  const map = createMap({ places, title: `${S.endingTitle}: ${demo}` });
-  figures.forEach((f, i) => map.drawRoute(f.route, ROUTE_COLORS[i]));
+  const map = createMap({ places: f.route.filter((p, i) => f.route.indexOf(p) === i), backdrop: ['miami'], focus: places, title: S.endingTitle });
+  map.drawRoute(f.route);
   root.querySelector('.map-slot').append(map.el);
 }
 
-/** Header used by every demo page. */
-export function mountChrome(title) {
-  document.title = `${title} · ${S.gameTitle}`;
+/** Top bar with the two tabs, shared by every page. */
+export function mountChrome(active) {
   const bar = document.querySelector('.topbar');
-  if (bar) {
-    bar.innerHTML = `<a href="../../index.html">${esc(S.backToDemos)}</a>
-      <span class="title">${esc(S.gameTitle)} · ${esc(title)}</span>
-      <span>${esc(S.difficulty[getDifficulty()])}</span>`;
-  }
+  if (!bar) return;
+  bar.innerHTML = `
+    <span class="title">${esc(S.gameTitle)}</span>
+    <nav class="tabs">
+      <a href="index.html" ${active === 'play' ? 'aria-current="page"' : ''}>${esc(S.tabPlay)}</a>
+      <a href="atlas.html" ${active === 'atlas' ? 'aria-current="page"' : ''}>${esc(S.tabAtlas)}</a>
+    </nav>
+    <span>${esc(S.difficulty[getDifficulty()])}</span>`;
 }

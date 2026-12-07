@@ -84,7 +84,7 @@ function placeLink(figure, { country, state }) {
   return best;
 }
 
-function placeReason(figure, found, player) {
+function placeReason(figure, found, player, nobody = S.nobody) {
   const { level, link, place } = found;
   const verb = S.verbs[link.type] || S.verbs.linked;
   const playerState = player.state ? stateByCode(player.state) : null;
@@ -94,6 +94,7 @@ function placeReason(figure, found, player) {
     verb,
     place: place.name,
     inRegion: '',
+    nobody,
     state: playerState?.name || 'your state',
     usRegion: playerState?.region || '',
     country: playerCountry?.name || '',
@@ -150,6 +151,18 @@ export function findMatches(player, figures, { rotation = 0, random = Math.rando
 
   // 2. place: the best level any figure reaches, rotating among figures at that level
   if (player.country) {
+    // If the name match is also the best place match, say so on its card,
+    // and let the place card's reason speak of "no one else".
+    let nobody = S.nobody;
+    const nameCard = cards.find((c) => c.kind === 'name');
+    if (nameCard) {
+      const nameFig = pool.find((f) => f.id === nameCard.figureId);
+      const nameLink = placeLink(nameFig, player);
+      if (nameLink) {
+        nameCard.reason += ` ${S.alsoPlace} ${placeReason(nameFig, nameLink, player).replace(/^.*?: /, '')}`;
+        nobody = S.nobodyElse;
+      }
+    }
     const found = pool
       .filter((f) => !used.has(f.id))
       .map((f) => ({ f, link: placeLink(f, player) }))
@@ -163,7 +176,7 @@ export function findMatches(player, figures, { rotation = 0, random = Math.rando
         kind: 'place',
         figureId: chosen.f.id,
         level: chosen.link.level,
-        reason: placeReason(chosen.f, chosen.link, player),
+        reason: placeReason(chosen.f, chosen.link, player, nobody),
       };
     } else {
       // Nobody linked to the country or its region: offer the widest-travelled life.
@@ -177,6 +190,7 @@ export function findMatches(player, figures, { rotation = 0, random = Math.rando
           figureId: widest.id,
           level: 'anywhere',
           reason: t(S.reasonAnywhere, {
+            nobody,
             figure: widest.name,
             country: countryByCode(player.country)?.name || 'your country',
           }),
