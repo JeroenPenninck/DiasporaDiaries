@@ -86,11 +86,37 @@ Process: settle the storyline first, then the name, then build.
 - There are enough figures with US connections for a pool of 7–8: the Atlas confirms this (dozens of candidates, each with 8–20 stops).
 
 ## Open / risks
-- Story frame: heirloom, detective, anthology, atlas, or a hybrid.
+- Story frame: heirloom, detective, anthology, atlas, or a hybrid. A central theme is proposed under "Storyline proposal" below.
 - Final name (working name: Diaspora Diaries).
   - Name dilemma resolved (2026-12-05): "Diaries" is not a problem. "Diary" isn't meant literally: the player follows someone's life story as if reading their diary. "Diaspora" fits because Jews lived in diaspora for most of history, and the Sephardi diaspora is also the exile from Spain and Portugal. Design consequence: diary-style pages are filled with documented quotes and a narrator, never invented first-person entries. A subtitle can make the Sephardic focus explicit, e.g. "Diaspora Diaries: Sephardi Lives on the Move".
 - Codebase: a new GitHub repo JeroenPenninck/DiasporaDiaries, a static site published with GitHub Pages from the root of the main branch. A placeholder page is in place. Still open: the stack, and reusing the intro slides from Mellah Memories (JeroenPenninck/MellahMemories).
 - VR stays out of v1.
+
+## Storyline proposal: "What they carried, what they built" (2026-12-08)
+A proposal for the central theme, based on the full Sephardi Atlas data (344 lives, 3,753 stops, `atlas-data.json` as published on 2026-12-08), not only on the demo's nine figures.
+
+**What recurs.** Most lives are on the move: the median life spans 3 countries, and 71% span 3 or more. The curators' stop titles follow the same arc in most lives:
+
+| Stage named in the stop titles | Share of the 344 lives | Example title |
+| --- | --- | --- |
+| Origins, roots, birthplace | 57% | "Ancestral Roots – Rhodes" |
+| Community: congregation, synagogue, communal life | 50% | "Return & Philanthropic Citymaking – Seattle" |
+| Leadership and public service | 44% | "Religious Civic Leadership" |
+| Legacy, memory | 46% | "Sephardic Memory and Cultural Renewal" |
+
+The last stop is usually about what the person left behind: of the last-stop titles, 85 contain "final", 82 "legacy", 55 "death" and 31 "memory", and 19 a "return".
+
+**What recurs less than expected.** Refuge, flight or escape appears in 26% of the lives, expulsion or exile in 15%, the Inquisition or secret Judaism in 11%, and the Holocaust or war in 11%. Trade networks appear in 37%. Persecution is part of many stories, but it is not the thread that runs through all of them.
+
+**The proposal.** Every life starts somewhere and carries something along (a language, a name, a rite, a family network, a memory of Sepharad), and leaves something behind in the next place (a congregation, a book, an institution, a family). The diaspora then reads as a chain of rebuilt homes rather than one exile.
+- It fits all seven branches and five centuries, which an expulsion frame does not.
+- It matches the site's own title, "The Impact of Migration on Sephardi Identity".
+- It fits the name: a diary is how a life carries itself forward, and Sephardi Spaces in Miami is where these stories are kept today.
+- Possible mechanics: at each stop the player sees what the person brought and what they built there; the ending is a map of everything left behind across the lives played. All of this can rest on what the profiles document, so nothing has to be invented.
+
+**Examples from the Atlas.** Vivianne Silver: a childhood in Cairo, "The Last Night in Egypt", arrival in Montreal, "Sephardic Memory and Cultural Renewal". Becky Benaroya: ancestral roots in Rhodes, born in Seattle, "Return & Philanthropic Citymaking", "Collection Legacy" at the Tacoma Art Museum.
+
+**Caveats.** The shares come from searching the stop titles for keywords: they show trends, not a reading of all 3,753 stops. The titles reflect how the curators frame each life, which itself shows what Sephardi Spaces chooses to emphasise. To check with Dr. Cohen: whether this theme matches the center's intent.
 
 ## Next step
 Choose the story frame (possibly a hybrid), then draft the three curated journeys (5 stops each, from the Atlas routes) and the "surprise me" pool, each figure with a route, a mini-game type and a 2-minute life-story outline, for Dr. Cohen's review.
