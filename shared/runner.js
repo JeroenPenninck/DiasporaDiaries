@@ -122,7 +122,7 @@ export function showEnding(root, { figureId, modes, points, againHref }) {
   root.querySelector('.map-slot').append(map.el);
 }
 
-/** Top bar with the two tabs, shared by every page. */
+/** Top bar with the tabs, shared by every page. */
 export function mountChrome(active) {
   const bar = document.querySelector('.topbar');
   if (!bar) return;
@@ -132,6 +132,7 @@ export function mountChrome(active) {
       <a href="index.html" ${active === 'play' ? 'aria-current="page"' : ''}>${esc(S.tabPlay)}</a>
       <a href="atlas.html" ${active === 'atlas' ? 'aria-current="page"' : ''}>${esc(S.tabAtlas)}</a>
       <a href="guess.html" ${active === 'guess' ? 'aria-current="page"' : ''}>${esc(S.tabGuess)}</a>
+      <a href="quiz.html" ${active === 'quiz' ? 'aria-current="page"' : ''}>${esc(S.tabQuiz)}</a>
     </nav>
-    <span>${esc(S.difficulty[getDifficulty()])}</span>`;
+    <span>${active === 'quiz' ? '' : esc(S.difficulty[getDifficulty()])}</span>`;
 }

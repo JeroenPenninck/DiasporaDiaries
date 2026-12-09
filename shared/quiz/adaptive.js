@@ -1,0 +1,48 @@
+// Invisible adaptive difficulty and round assembly. Pure functions, no DOM.
+
+export const ROUND_SIZE = 5;
+export const DYK_AFTER = 3; // the "Did you know?" card follows this question number
+
+/** New level after an answer: two right in a row step up, a miss steps down. */
+export function nextLevel(level, streak, correct) {
+  if (!correct) return { level: Math.max(1, level - 1), streak: 0 };
+  const s = streak + 1;
+  if (s >= 2) return { level: Math.min(3, level + 1), streak: 0 };
+  return { level, streak: s };
+}
+
+/**
+ * Pick the next question from a pool.
+ *   pool:     questions of the chapter
+ *   used:     ids already asked in this round
+ *   seen:     ids the player has met in earlier rounds (asked again only when nothing else is left)
+ *   level:    1–3, the difficulty to aim for
+ *   lastFormat, needVariety: avoid repeating a format; force a non-choice format if the round has none yet
+ *   rand:     random source (injectable for tests)
+ */
+export function pickNext({ pool, used = [], seen = [], level = 1, lastFormat, needVariety = false, rand = Math.random }) {
+  const open = pool.filter((q) => !used.includes(q.id));
+  if (!open.length) return null;
+  const fresh = open.filter((q) => !seen.includes(q.id));
+  let cands = fresh.length ? fresh : open;
+  if (needVariety) {
+    const varied = cands.filter((q) => q.format !== 'choice');
+    if (varied.length) cands = varied;
+  }
+  const notSame = cands.filter((q) => q.format !== lastFormat);
+  if (notSame.length) cands = notSame;
+  const best = Math.min(...cands.map((q) => Math.abs(q.difficulty - level)));
+  const top = cands.filter((q) => Math.abs(q.difficulty - level) === best);
+  return top[Math.floor(rand() * top.length)];
+}
+
+/** Does the round so far still need a non-choice format to reach the end with some variety? */
+export function needsVariety(asked, total = ROUND_SIZE) {
+  const hasOther = asked.some((q) => q.format !== 'choice');
+  return !hasOther && asked.length >= total - 2;
+}
+
+/** Level to start a round with: highlights stay easy; later rounds start from the saved level. */
+export function startLevel(chapterId, savedLevel = 1) {
+  return chapterId === 'highlights' ? 1 : Math.max(1, Math.min(3, savedLevel));
+}
