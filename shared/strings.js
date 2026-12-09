@@ -185,7 +185,7 @@ export const S = {
   guessPlayAgain: 'Play again',
   guessLog: 'Stops so far',
 
-  // "More Than You Know" (quiz.html)
+  // "More Than You Know" (the front page, index.html)
   quiz: {
     title: 'More Than You Know',
     subtitle: 'Sephardi lives, ideas and journeys',

@@ -215,7 +215,7 @@ function result(rounds) {
       </ul>
       <div class="actions">
         <button class="btn" data-act="again">${esc(S.guessPlayAgain)}</button>
-        <a class="btn ghost" href="index.html">${esc(S.tabPlay)}</a>
+        <a class="btn ghost" href="setup.html">${esc(S.tabPlay)}</a>
         <a class="btn ghost" href="atlas.html">${esc(S.openAtlas)}</a>
       </div>
     </section>`;

@@ -4,7 +4,6 @@
 import { S, t } from '../strings.js';
 import { esc, startTimer } from '../ui.js';
 import { createMap } from '../map.js';
-import { mountChrome } from '../runner.js';
 import { emblem, rosette } from './emblems.js';
 import { CHAPTERS, HIGHLIGHTS, chapterById, EXPLORE_LINKS } from './data/chapters.js';
 import { questionById, questionsFor, DOORS, EASY_OPENER } from './data/questions.js';
@@ -25,12 +24,8 @@ const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed');
 const app = document.getElementById('app');
 
+// The game is the site's front page and shows no tab bar; ?embed=1 is kept for embeds.
 if (EMBED) document.body.classList.add('embed');
-else {
-  mountChrome('quiz');
-  // On narrow screens the tab row scrolls; keep this game's tab in view.
-  document.querySelector('.topbar [aria-current="page"]')?.scrollIntoView({ inline: 'end', block: 'nearest' });
-}
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 

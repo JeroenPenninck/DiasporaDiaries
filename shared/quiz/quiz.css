@@ -43,7 +43,7 @@ body.quiz .topbar > span:empty { display: none; }
 body.quiz .topbar a { color: var(--gold-soft); }
 body.quiz .topbar .tabs a[aria-current="page"] { background: none; color: var(--gold); border-bottom: 2px solid var(--gold); }
 body.quiz .topbar .tabs { display: flex; flex-wrap: nowrap; gap: 1rem; }
-body.quiz.embed .topbar { display: none; }
+body.quiz .topbar { display: none; }
 
 .stage {
   flex: 1; width: 100%; max-width: 46rem; margin: 0 auto;

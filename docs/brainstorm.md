@@ -139,6 +139,8 @@ After a meeting with Dr. Shai Cohen: players have a short attention span and kno
 | Tone | Warm and witty; serious on expulsion, the Inquisition and the Holocaust |
 | v1 scope | Full flow + Highlights + 2 chapters (Dutch Jerusalem, New World), 34 sourced draft questions; other chapters "coming soon" |
 
+**Front page (2026-12-09, user's decision):** More Than You Know is now the site's front page (`index.html`) with no tab bar; the earlier prototypes are kept unchanged but unlinked (`setup.html`, `play.html`, `atlas.html`, `guess.html`).
+
 **Open, for Dr. Cohen:** review of the 34 draft questions and 6 "Did you know?" cards; which opening works better after testing; which chapters to write next; image rights (Atlas images, archival portraits); how Sephardi Spaces will embed the game (iframe or link).
 
 ## Next step
