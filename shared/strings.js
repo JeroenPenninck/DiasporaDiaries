@@ -209,6 +209,7 @@ export const S = {
     seeRound: 'See how you did',
     close: 'Back to the game',
     sourcesLabel: 'Sources',
+    likenessNote: 'Likeness uncertain: see Tell me more.',
     draft: 'Draft',
     draftLong: 'Draft content, pending review by Sephardi Spaces (University of Miami)',
     dykLabel: 'Did you know?',
