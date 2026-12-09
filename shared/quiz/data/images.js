@@ -206,12 +206,7 @@ export const IMAGE_DIR = 'assets/quiz/';
 
 // Chosen and license-checked, but not yet downloaded: Wikimedia rate-limited the download.
 // Fetch them with `python3 tools/fetch_quiz_images.py`, then remove them from this list.
-export const PENDING = [
-  'sarajevo-haggadah', 'lazarus', 'constantinople-1572', 'pissarro', 'moreh-nevukhim-1349',
-  'avanti-1912', 'disraeli', 'esnoga-de-witte', 'menasseh-1642', 'piedra-gloriosa',
-  'cromwell-cooper', 'ricardo', 'bevis-marks', 'stuyvesant', 'touro', 'curacao-synagogue',
-  'yulee', 'beth-elohim', 'columbus-piombo', 'maimonides-ugolino', 'rembrandt-1636',
-];
+export const PENDING = [];
 
 export function imageFor(q) {
   const key = q && QUESTION_IMAGES[q.id];
