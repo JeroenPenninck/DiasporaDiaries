@@ -9,6 +9,7 @@ import { emblem, rosette } from './emblems.js';
 import { CHAPTERS, HIGHLIGHTS, chapterById, EXPLORE_LINKS } from './data/chapters.js';
 import { questionById, questionsFor, DOORS, EASY_OPENER } from './data/questions.js';
 import { DID_YOU_KNOW } from './data/didyouknow.js';
+import { imageFor } from './data/images.js';
 import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, startLevel } from './adaptive.js';
 import { getProgress, update, addDiscovery, markOpened, finishRound, resetProgress } from './progress.js';
 import { renderChoice } from './formats/choice.js';
@@ -48,6 +49,27 @@ function show(markup, cls = '') {
   return app.firstElementChild;
 }
 
+/** An archival image in a horseshoe-arch window. Falls back to the emblem when there is none. */
+function archImage(img, fallback = '', decorative = false) {
+  if (!img) return fallback;
+  return `<span class="arch-window"><img src="${esc(img.src)}" alt="${decorative ? '' : esc(img.alt)}" loading="lazy" decoding="async"></span>`;
+}
+
+// If an image fails to load, drop it quietly: the emblem and text carry on without it.
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.closest('.arch-window')) return;
+  (img.closest('.arch-figure') || img.closest('.arch-window')).remove();
+}, true);
+
+function figure(img, cls, withLinks) {
+  if (!img) return '';
+  const credit = withLinks && img.page
+    ? `<a href="${esc(img.page)}" target="_blank" rel="noopener">${esc(img.credit)}</a>`
+    : esc(img.credit);
+  return `<figure class="arch-figure ${cls}">${archImage(img)}<figcaption>${esc(img.caption)}<span class="img-credit">${credit}</span></figcaption></figure>`;
+}
+
 function draftStamp() {
   return `<span class="q-stamp" title="${esc(Q.draftLong)}">${esc(Q.draft)}</span>`;
 }
@@ -77,11 +99,11 @@ function startOpening() {
   const root = show(`
     <div class="hud">${menuButton()}</div>
     <div class="door-stage">
-      <p class="brand">${rosette()} ${esc(Q.title)}</p>
+      <p class="brand">${esc(Q.title)}</p>
       <h1 class="door-prompt" data-autofocus>${esc(Q.doorPrompt)}</h1>
       <div class="doors">${DOORS.map((d) => `
         <button type="button" class="door" data-id="${d.id}">
-          <span class="door-arch">${emblem(d.emblem)}</span>
+          <span class="door-arch">${archImage(imageFor(questionById(d.id)), emblem(d.emblem), true)}</span>
           <span class="door-label">${esc(d.label)}</span>
         </button>`).join('')}</div>
     </div>`, 'opening');
@@ -90,7 +112,7 @@ function startOpening() {
     root.querySelectorAll('.door').forEach((d) => { d.disabled = true; d.classList.add(d === b ? 'chosen' : 'also'); });
     const win = document.createElement('div');
     win.className = 'door-win';
-    win.innerHTML = `<p>${esc(Q.doorWin)}</p><button type="button" class="btn primary">${esc(Q.doorStart)} →</button>`;
+    win.innerHTML = `<p>${esc(Q.doorWin)}</p><button type="button" class="btn primary">${esc(Q.doorStart)}</button>`;
     root.querySelector('.door-stage').append(win);
     const go = win.querySelector('button');
     go.focus();
@@ -100,12 +122,21 @@ function startOpening() {
 
 // ------------------------------------------------------------------ one question
 
+/** A map that only illustrates: its dots must not read as buttons to assistive technology. */
+function quiet(map) {
+  map.el.querySelectorAll('.city').forEach((g) => {
+    g.removeAttribute('role'); g.removeAttribute('tabindex'); g.removeAttribute('aria-label');
+  });
+  return map;
+}
+
 function routeMap(route, extraCls = '') {
   if (!route?.length) return null;
   const places = [...new Set(route)];
   const map = createMap({ places, labels: true, title: S.quiz.mapHeading });
   places.forEach((id) => map.setClass(id, 'done'));
   if (route.length > 1) map.drawRoute(route);
+  quiet(map);
   map.el.classList.add('mini-map');
   if (extraCls) map.el.classList.add(extraCls);
   return map;
@@ -125,7 +156,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
         ${q.status === 'draft' ? draftStamp() : ''}
         <div class="q-emblem">${emblem(q.emblem)}</div>
         <p class="kicker">${esc(opts.kicker || q.hook)}</p>
-        <h2 class="prompt">${esc(q.prompt)}</h2>
+        <h1 class="prompt">${esc(q.prompt)}</h1>
         <div class="fmt"></div>
         <p class="timer" aria-live="off"></p>
       </article>
@@ -143,11 +174,11 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       const reveal = root.querySelector('.reveal');
       reveal.innerHTML = `
         <p class="feedback ${correct ? 'good' : 'soft'}">${correct ? '★ ' : ''}${esc(feedback)}</p>
-        <p class="reveal-text">${esc(q.reveal)}</p>
+        <div class="reveal-body">${figure(imageFor(q), 'margin', false)}<p class="reveal-text">${esc(q.reveal)}</p></div>
         <div class="reveal-map"></div>
         <div class="reveal-actions">
           <button type="button" class="btn ghost more-btn">${esc(Q.more)}</button>
-          <button type="button" class="btn primary next-btn">${esc(n + 1 === total ? Q.seeRound : Q.next)} →</button>
+          <button type="button" class="btn primary next-btn">${esc(n + 1 === total ? Q.seeRound : Q.next)}</button>
         </div>`;
       if (q.format !== 'map') {
         const m = routeMap(q.route);
@@ -178,6 +209,7 @@ function sourcesList(sources, withLinks) {
 function storyBody(q, withLinks) {
   return `
     <div class="story-head">${emblem(q.emblem)}<p class="kicker">${esc(q.hook)}</p></div>
+    ${figure(imageFor(q), 'plate', withLinks)}
     <p class="reveal-text">${esc(q.reveal)}</p>
     <p class="more-text">${esc(q.more)}</p>
     ${q.quote ? `<blockquote class="doc-quote">“${esc(q.quote.text)}”<cite>${esc(q.quote.cite)}</cite></blockquote>` : ''}
@@ -205,7 +237,8 @@ function openMore(q) {
   const m = routeMap(q.route);
   if (m) d.querySelector('.story-map').append(m.el);
   d.querySelector('.close-btn').addEventListener('click', () => d.close());
-  d.querySelector('.close-btn').focus();
+  d.querySelector('.close-btn').focus({ preventScroll: true });
+  d.scrollTop = 0;
 }
 
 function openMenu() {
@@ -250,7 +283,7 @@ function showDidYouKnow(chapterId, shown) {
         <p class="dyk-label" data-autofocus>${esc(Q.dykLabel)}</p>
         <p class="dyk-text">${esc(card.text)}</p>
         <p class="dyk-source">${card.source.map((s) => esc(s.label)).join(' · ')}</p>
-        <button type="button" class="btn primary">${esc(Q.continue)} →</button>
+        <button type="button" class="btn primary">${esc(Q.continue)}</button>
       </article>`, 'dyk');
     const b = root.querySelector('button');
     b.focus({ preventScroll: true });
@@ -322,10 +355,10 @@ function showRoundEnd(chapter, asked, stars) {
       <div class="end-map"></div>
       ${isHighlights
         ? `<p class="teaser">${esc(Q.highlightsHook)}</p>
-           <div class="end-actions"><button type="button" class="btn primary" data-go="journey">${esc(Q.followJourney)} →</button></div>`
+           <div class="end-actions"><button type="button" class="btn primary" data-go="journey">${esc(Q.followJourney)}</button></div>`
         : `${next && next.id !== chapter.id ? `<p class="teaser">${esc(next.teaser)}</p>` : ''}
            <div class="end-actions">
-             ${next && next.id !== chapter.id ? `<button type="button" class="btn primary" data-go="next">${esc(t(Q.nextChapter, { title: next.title }))} →</button>` : ''}
+             ${next && next.id !== chapter.id ? `<button type="button" class="btn primary" data-go="next">${esc(t(Q.nextChapter, { title: next.title }))}</button>` : ''}
              <button type="button" class="btn ghost" data-go="map">${esc(Q.chooseChapter)}</button>
              <button type="button" class="btn ghost" data-go="again">${esc(Q.playAgain)}</button>
            </div>`}
@@ -346,6 +379,7 @@ function showRoundEnd(chapter, asked, stars) {
     const map = createMap({ places, title: Q.mapHeading });
     places.forEach((id) => map.setClass(id, 'done'));
     asked.forEach((q) => { if (q.route?.length > 1) map.drawRoute(q.route); });
+    quiet(map);
     map.el.classList.add('lit-map');
     root.querySelector('.end-map').append(map.el);
   }
@@ -381,10 +415,10 @@ function showIntro(step = 0) {
       <p class="intro-step" aria-hidden="true">${Q.intro.map((_, i) => `<span class="${i === step ? 'now' : ''}"></span>`).join('')}</p>
       <h1 data-autofocus>${esc(card.title)}</h1>
       <p>${esc(card.text)}</p>
-      <button type="button" class="btn primary">${esc(last ? Q.introDone : Q.introNext)} →</button>
+      <button type="button" class="btn primary">${esc(last ? Q.introDone : Q.introNext)}</button>
     </article>`, 'intro');
   const all = [...new Set(INTRO_STEPS.flatMap((s) => s.lit))];
-  const map = createMap({ places: all, labels: true, title: Q.mapHeading });
+  const map = quiet(createMap({ places: all, labels: true, title: Q.mapHeading }));
   const s = INTRO_STEPS[step];
   all.forEach((id) => map.setClass(id, s.lit.includes(id) ? 'done' : 'pending'));
   s.routes.forEach((r) => map.drawRoute(r));

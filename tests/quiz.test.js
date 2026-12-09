@@ -113,3 +113,20 @@ test('a simulated round of each ready chapter has 5 different questions and some
     }
   }
 });
+
+test('every image is licensed for reuse, credited, linked to its source and present on disk', async () => {
+  const { IMAGES, QUESTION_IMAGES, IMAGE_DIR, PENDING } = await import('../shared/quiz/data/images.js');
+  const { existsSync } = await import('node:fs');
+  const OK = ['Public domain', 'CC0', 'Attribution', 'CC BY 4.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'CC BY 2.0'];
+  for (const [key, img] of Object.entries(IMAGES)) {
+    assert.ok(OK.includes(img.license), `${key}: license ${img.license} not on the allowed list`);
+    for (const k of ['alt', 'caption', 'credit', 'page']) assert.ok(img[k], `${key} lacks ${k}`);
+    assert.match(img.page, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, key);
+    if (!PENDING.includes(key)) assert.ok(existsSync(new URL(`../${IMAGE_DIR}${key}.jpg`, import.meta.url)), `${key}.jpg missing`);
+  }
+  PENDING.forEach((key) => assert.ok(IMAGES[key], `pending image ${key} has no entry`));
+  for (const [qid, key] of Object.entries(QUESTION_IMAGES)) {
+    assert.ok(questionById(qid), `image mapped to unknown question ${qid}`);
+    assert.ok(IMAGES[key], `${qid} -> unknown image ${key}`);
+  }
+});

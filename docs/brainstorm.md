@@ -135,7 +135,7 @@ After a meeting with Dr. Shai Cohen: players have a short attention span and kno
 | Content | Food and music at most 10%, only as hooks that turn deeper; philosophy, science, law, economics, literature, printing, trade, art and religion |
 | Sources | Every item has sources and a draft/approved status; contested claims (Columbus a converso, fish and chips) only as nuanced myth-or-fact questions |
 | Look | "Sephardi ornament": indigo, gold and terracotta, zellige pattern, Andalusian arches, illuminated initials. Mobile first; standalone page that can be embedded full-screen |
-| Images | Public domain with credits; decorative illustrations allowed, never presented as a likeness. v1 uses line emblems only (Wikimedia could not be reached to check image files) |
+| Images | Public domain or openly licensed (Wikimedia Commons), shown in a horseshoe-arch window with credit and license; line emblems where there is no image. No imagined likenesses (no Columbus, no Maimonides portrait; the disputed 1636 Rembrandt "Menasseh" etching is not used). 20 images chosen and license-checked; 2 downloaded so far (Wikimedia rate-limited the rest), the others are marked pending |
 | Tone | Warm and witty; serious on expulsion, the Inquisition and the Holocaust |
 | v1 scope | Full flow + Highlights + 2 chapters (Dutch Jerusalem, New World), 34 sourced draft questions; other chapters "coming soon" |
 
