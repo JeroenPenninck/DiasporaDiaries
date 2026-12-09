@@ -9,6 +9,8 @@ body.quiz {
   --gold-soft: #ead7a0;
   --terracotta: #b5532f;
   --terracotta-dark: #8e3d20;
+  --terracotta-text: #9e4526; /* terracotta for text on parchment: 5.5:1 */
+  --gold-line: #9a7b3c; /* borders of controls on parchment: 3.8:1 */
   --parchment: #f8f0de;
   --parchment-dark: #ecdfc0;
   --ink: #2a2118;
@@ -31,11 +33,11 @@ body.quiz {
 body.quiz .topbar {
   background: var(--indigo-deep); color: var(--gold-soft);
   border-bottom: 1px solid rgba(214,178,94,.35);
-  flex-wrap: nowrap; gap: 1rem; padding: .45rem 1rem; font-size: .85rem;
+  flex-wrap: nowrap; gap: 1rem; padding: 0 1rem; font-size: .9rem;
   overflow-x: auto; white-space: nowrap; scrollbar-width: none;
 }
 body.quiz .topbar::-webkit-scrollbar { display: none; }
-body.quiz .topbar .tabs a { padding: .15rem 0; margin: 0; background: none; box-shadow: none; border-radius: 0; }
+body.quiz .topbar .tabs a { padding: .7rem 0; display: inline-block; margin: 0; background: none; box-shadow: none; border-radius: 0; }
 body.quiz .topbar > span:empty { display: none; }
 @media (max-width: 40rem) { body.quiz .topbar .title { display: none; } }
 body.quiz .topbar a { color: var(--gold-soft); }
@@ -68,7 +70,7 @@ body.quiz .btn.ghost:hover { background: rgba(214,178,94,.1); }
   font: inherit; background: none; border: none; color: var(--gold-soft); cursor: pointer;
   text-decoration: underline; text-underline-offset: 3px; padding: .4rem .2rem;
 }
-.icon-btn { background: none; border: 1px solid rgba(214,178,94,.5); border-radius: 50%; width: 2.4rem; height: 2.4rem;
+.icon-btn { background: none; border: 1px solid rgba(214,178,94,.6); border-radius: 50%; width: 2.75rem; height: 2.75rem;
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
 .icon-btn span { display: block; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
 
@@ -107,9 +109,9 @@ body.quiz .btn.ghost:hover { background: rgba(214,178,94,.1); }
 .prompt { font-size: clamp(1.35rem, 4.6vw, 1.85rem); line-height: 1.25; margin: 0 auto 1.1rem; max-width: 34rem; color: var(--ink); }
 .q-stamp {
   position: absolute; top: 1.1rem; right: 1.2rem; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--terracotta); border: 1.5px solid var(--terracotta); padding: .05rem .4rem; transform: rotate(6deg); opacity: .8;
+  color: var(--terracotta-text); border: 1.5px solid var(--terracotta-text); padding: .05rem .4rem; transform: rotate(6deg); opacity: .8;
 }
-.timer { margin: .6rem 0 0; color: var(--terracotta); font-weight: bold; min-height: 1.2em; }
+.timer { margin: .6rem 0 0; color: var(--terracotta-text); font-weight: bold; min-height: 1.2em; }
 
 /* answers */
 .answers { display: grid; gap: .6rem; max-width: 30rem; margin: 0 auto; }
@@ -117,7 +119,7 @@ body.quiz .btn.ghost:hover { background: rgba(214,178,94,.1); }
 .answers.place-list { grid-template-columns: 1fr 1fr; margin-top: .7rem; }
 .answer {
   font: inherit; font-size: 1.08rem; color: var(--ink); cursor: pointer;
-  background: #fffaf0; border: 1.5px solid #c9ac6a; border-radius: .7rem;
+  background: #fffaf0; border: 1.5px solid var(--gold-line); border-radius: .7rem;
   padding: .85rem 1rem; min-height: 3.2rem; text-align: center;
   box-shadow: 0 2px 0 #c9ac6a; transition: transform .08s, background .15s;
 }
@@ -128,7 +130,7 @@ body.quiz .btn.ghost:hover { background: rgba(214,178,94,.1); }
 .answer.missed { opacity: 1; background: #f6e6dc; border-color: var(--terracotta); box-shadow: none; }
 
 .clue { background: var(--parchment-dark); border-radius: .6rem; padding: .6rem .8rem; margin: 0 auto .8rem; max-width: 32rem; text-align: left; font-size: 1rem; }
-.clue-label { font-variant: small-caps; color: var(--terracotta); letter-spacing: .05em; }
+.clue-label { font-variant: small-caps; color: var(--terracotta-text); letter-spacing: .05em; }
 .map-slot .map, .mini-map, .lit-map, .chapter-map .map, .intro-map .map { border-radius: .6rem; border: 1px solid #b59a5c; }
 
 /* order */
@@ -136,9 +138,9 @@ body.quiz .btn.ghost:hover { background: rgba(214,178,94,.1); }
 .order-card {
   width: 100%; font: inherit; color: var(--ink); text-align: left; cursor: pointer;
   display: grid; grid-template-columns: 2.2rem 1fr auto; align-items: center; gap: .6rem;
-  background: #fffaf0; border: 1.5px solid #c9ac6a; border-radius: .7rem; padding: .7rem .8rem; min-height: 3.2rem;
+  background: #fffaf0; border: 1.5px solid var(--gold-line); border-radius: .7rem; padding: .7rem .8rem; min-height: 3.2rem;
 }
-.order-card .num { width: 2rem; height: 2rem; border-radius: 50%; border: 1.5px dashed #c9ac6a; display: grid; place-items: center; font-weight: bold; color: var(--terracotta); }
+.order-card .num { width: 2rem; height: 2rem; border-radius: 50%; border: 1.5px dashed var(--gold-line); display: grid; place-items: center; font-weight: bold; color: var(--terracotta-text); }
 .order-card.chosen .num { border-style: solid; background: var(--terracotta); color: #fff; border-color: var(--terracotta); }
 .order-card .year { font-variant-numeric: oldstyle-nums; color: var(--ink-soft); font-style: italic; }
 .order-card.right { border-color: var(--ok); background: #e4efdf; }
@@ -146,7 +148,7 @@ body.quiz .btn.ghost:hover { background: rgba(214,178,94,.1); }
 .order-card.missed { border-color: var(--terracotta); }
 .order-card:disabled { cursor: default; }
 .q-card .note { color: var(--ink-soft); font-size: .9rem; margin: -.4rem 0 .6rem; }
-.q-card .link-btn { color: var(--terracotta); }
+.q-card .link-btn { color: var(--terracotta-text); }
 
 /* ---------- reveal */
 .reveal {
@@ -168,7 +170,7 @@ body.quiz .btn.ghost:hover { background: rgba(214,178,94,.1); }
 
 /* ---------- opening doors */
 .door-stage { text-align: center; padding-top: 1rem; }
-.brand { color: var(--gold); letter-spacing: .14em; text-transform: uppercase; font-size: .8rem; display: inline-flex; align-items: center; gap: .4rem; }
+.brand { color: var(--gold); font-style: italic; font-size: 1.05rem; margin: 0; }
 .brand .rosette { width: 1rem; height: 1rem; }
 .door-prompt { font-size: clamp(1.8rem, 7vw, 2.7rem); color: var(--parchment); margin: .4rem 0 1.4rem; }
 .doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; max-width: 38rem; margin: 0 auto; }
@@ -197,7 +199,7 @@ body.quiz .btn.ghost:hover { background: rgba(214,178,94,.1); }
 /* ---------- did you know */
 .dyk-card { margin-top: 1.5rem; padding-top: 3.8rem; }
 .dyk-rosette .rosette { width: 2.6rem; height: 2.6rem; color: var(--terracotta); --indigo: var(--parchment); margin-top: -1.8rem; }
-.dyk-label { font-variant: small-caps; letter-spacing: .1em; color: var(--terracotta); font-size: 1.2rem; margin: .2rem 0; }
+.dyk-label { font-variant: small-caps; letter-spacing: .1em; color: var(--terracotta-text); font-size: 1.2rem; margin: .2rem 0; }
 .dyk-text { font-size: clamp(1.2rem, 4.2vw, 1.5rem); line-height: 1.4; margin: .4rem auto 1rem; max-width: 32rem; }
 .dyk-source { font-size: .8rem; color: var(--ink-soft); }
 
@@ -208,13 +210,13 @@ body.quiz .btn.ghost:hover { background: rgba(214,178,94,.1); }
 .stars-line { color: #b58a2a; font-size: 1.5rem; letter-spacing: .2em; margin: .2rem 0 .8rem; }
 .end-map { margin: 0 0 .9rem; }
 .teaser { font-style: italic; font-size: 1.1rem; margin: .4rem auto .6rem; max-width: 30rem; }
-.end-card .btn.ghost { color: var(--terracotta); border-color: var(--terracotta); }
+.end-card .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
 .end-secondary { margin-top: .5rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1rem; align-items: center; }
-.end-secondary .link-btn { color: var(--terracotta); }
+.end-secondary .link-btn { color: var(--terracotta-text); }
 .share-note { font-size: .9rem; color: var(--ok); }
 .explore { margin-top: 1rem; border-top: 1px solid rgba(156,122,50,.4); padding-top: .7rem; }
 .explore ul { list-style: none; padding: 0; margin: .3rem 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1rem; }
-.explore a { color: var(--terracotta); }
+.explore a { color: var(--terracotta-text); }
 body.quiz .label { color: var(--ink-soft); }
 .journal .explore, .journal .explore .label { border-color: rgba(214,178,94,.35); color: var(--gold-soft); }
 .journal .explore a { color: var(--gold-soft); }
@@ -248,7 +250,7 @@ body.quiz .label { color: var(--ink-soft); }
 .ch-title { font-size: 1.15rem; }
 .ch-era { font-size: .85rem; opacity: .8; }
 .ch-teaser { font-size: .92rem; font-style: italic; margin-top: .2rem; }
-.ch-badge { font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--terracotta); text-align: right; }
+.ch-badge { font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--terracotta-text); text-align: right; }
 .chapter.soon .ch-badge { color: var(--gold-soft); }
 .map-foot { text-align: center; }
 .map .city.soon .dot { fill: #8d8a99; }
@@ -262,7 +264,7 @@ body.quiz .label { color: var(--ink-soft); }
 .journal-item summary .emblem { width: 2rem; height: 2rem; color: var(--terracotta); }
 .journal-body { padding: 0 1rem 1rem; }
 .journal-body .story-head { display: none; }
-.journal-body a { color: var(--terracotta); }
+.journal-body a { color: var(--terracotta-text); }
 
 /* ---------- sheets (dialogs) */
 dialog.sheet {
@@ -285,11 +287,11 @@ dialog.sheet::backdrop { background: rgba(10,14,34,.7); }
 .sources { font-size: .88rem; color: var(--ink-soft); padding-left: 1.1rem; margin: .2rem 0 .6rem; }
 .sheet .note { font-size: .82rem; color: var(--ink-soft); }
 .sheet-actions { text-align: right; margin-top: .6rem; }
-.sheet h2 { color: var(--terracotta); }
+.sheet h2 { color: var(--terracotta-text); }
 .menu-group { border: 1px solid var(--parchment-dark); border-radius: .6rem; margin: 0 0 .8rem; display: grid; gap: .3rem; }
 .menu-group legend { font-variant: small-caps; color: var(--ink-soft); padding: 0 .3rem; }
 .menu-toggle { display: block; margin: 0 0 .8rem; }
-.menu-links .btn.ghost, .sheet .btn.ghost { color: var(--terracotta); border-color: var(--terracotta); }
+.menu-links .btn.ghost, .sheet .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
 
 /* ---------- wider screens */
 @media (min-width: 48rem) {
@@ -302,3 +304,48 @@ dialog.sheet::backdrop { background: rgba(10,14,34,.7); }
   .door-label { font-size: .88rem; }
   .hud-chapter { font-size: .85rem; }
 }
+
+/* contrast: map credit on the quiz maps */
+body.quiz .map .credit { fill: #544b3a; }
+/* the question is the page's main heading */
+h1.prompt { font-weight: normal; }
+.link-btn { min-height: 2.75rem; }
+
+/* ---------- archival images in a horseshoe-arch window (the Andalusian arch) */
+.arch-window {
+  --arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cpath d='M9 140V72C-4 40 16 3 50 3s54 37 41 69v68z'/%3E%3C/svg%3E");
+  display: block; position: relative; aspect-ratio: 5 / 7; padding: 3px;
+  background: linear-gradient(170deg, var(--gold-soft), var(--gold) 45%, #8a6a2a);
+  -webkit-mask: var(--arch) center / 100% 100% no-repeat; mask: var(--arch) center / 100% 100% no-repeat;
+}
+.arch-window img {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%;
+  -webkit-mask: var(--arch) center / 100% 100% no-repeat; mask: var(--arch) center / 100% 100% no-repeat;
+  background: var(--indigo-deep); filter: sepia(.12) contrast(1.03);
+}
+/* doors: the image fills the arch, the frame stays the door's own */
+.door-arch:has(.arch-window) { padding: 7%; }
+.door-arch .arch-window { width: 100%; height: 100%; aspect-ratio: auto; }
+.door.chosen .door-arch .arch-window img { filter: none; }
+
+.arch-figure { margin: 0; }
+.arch-figure figcaption { font-style: italic; font-size: .82rem; line-height: 1.35; margin-top: .35rem; }
+.img-credit { display: block; font-style: normal; font-size: .78rem; }
+.img-credit a { color: inherit; }
+
+/* reveal: a small figure in the margin, like an illustration beside a manuscript column */
+.reveal-body { display: flex; gap: .9rem; align-items: flex-start; }
+.reveal-body .reveal-text { flex: 1; margin-top: 0; }
+.arch-figure.margin { flex: 0 0 5.6rem; }
+.arch-figure.margin figcaption { color: var(--gold-soft); font-size: .72rem; }
+.arch-figure.margin .img-credit { display: none; } /* full credit in Tell me more and the journal */
+.reveal-body:has(.arch-figure) .reveal-text::first-letter { float: none; font-size: inherit; padding: 0; margin: 0; color: inherit; text-shadow: none; }
+@media (min-width: 48rem) { .arch-figure.margin { flex-basis: 7.5rem; } }
+
+/* Tell me more and the journal: a large plate */
+.arch-figure.plate { display: grid; justify-items: center; text-align: center; margin: .8rem 0 1rem; color: var(--ink-soft); }
+.arch-figure.plate .arch-window { width: min(11rem, 46vw); }
+.arch-figure.plate figcaption { max-width: 24rem; }
+
+/* quieter labels: sentence case instead of tracked capitals */
+body.quiz .label { text-transform: none; letter-spacing: 0; font-style: italic; font-size: .95rem; margin-bottom: .2rem; }
