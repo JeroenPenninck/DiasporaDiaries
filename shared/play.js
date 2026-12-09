@@ -10,7 +10,7 @@ const wanted = (params.get('games') || params.get('game') || '').split(',');
 const modes = GAME_MODES.filter((m) => wanted.includes(m));
 
 if (!figureById(character) || !modes.length) {
-  location.replace('index.html');
+  location.replace('setup.html');
 } else {
   const root = document.getElementById('app');
   mountChrome('play');

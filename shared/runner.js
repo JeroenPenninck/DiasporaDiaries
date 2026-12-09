@@ -112,7 +112,7 @@ export function showEnding(root, { figureId, modes, points, againHref }) {
       <p><span class="label">${esc(S.exploreFurther)}</span></p>
       <ul>${LINKS.map(([href, label]) => `<li><a href="${href}" target="_blank" rel="noopener">${esc(label)}</a></li>`).join('')}</ul>
       <div class="actions">
-        <a class="btn" href="index.html">${esc(S.playAnother)}</a>
+        <a class="btn" href="setup.html">${esc(S.playAnother)}</a>
         <a class="btn ghost" href="${esc(againHref)}">${esc(S.playAgain)}</a>
         <a class="btn ghost" href="atlas.html">${esc(S.openAtlas)}</a>
       </div>
@@ -129,10 +129,9 @@ export function mountChrome(active) {
   bar.innerHTML = `
     <span class="title">${esc(S.gameTitle)}</span>
     <nav class="tabs">
-      <a href="index.html" ${active === 'play' ? 'aria-current="page"' : ''}>${esc(S.tabPlay)}</a>
+      <a href="setup.html" ${active === 'play' ? 'aria-current="page"' : ''}>${esc(S.tabPlay)}</a>
       <a href="atlas.html" ${active === 'atlas' ? 'aria-current="page"' : ''}>${esc(S.tabAtlas)}</a>
       <a href="guess.html" ${active === 'guess' ? 'aria-current="page"' : ''}>${esc(S.tabGuess)}</a>
-      <a href="quiz.html" ${active === 'quiz' ? 'aria-current="page"' : ''}>${esc(S.tabQuiz)}</a>
     </nav>
-    <span>${active === 'quiz' ? '' : esc(S.difficulty[getDifficulty()])}</span>`;
+    <span>${esc(S.difficulty[getDifficulty()])}</span>`;
 }
