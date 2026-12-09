@@ -1,7 +1,8 @@
 // Archival images for "More Than You Know", from Wikimedia Commons, resized and stored with the
 // game (assets/quiz/) so an embed does not depend on another site. Only public-domain or
 // openly licensed files; every image keeps its credit, license and Commons page.
-// Images show documented people, places and objects only: no imagined likenesses.
+// Where a likeness is uncertain or imagined, `note` says so and explains why; the note is shown
+// with the image wherever it appears.
 
 const COMMONS = 'https://commons.wikimedia.org/wiki/';
 
@@ -146,6 +147,30 @@ export const IMAGES = {
     license: 'CC BY-SA 4.0',
     page: `${COMMONS}File:Kahal_Kadosh_Beth_Elohim_-_01.jpg`,
   },
+  'columbus-piombo': {
+    alt: 'Painted portrait of a man in black, traditionally said to be Christopher Columbus',
+    caption: 'Sebastiano del Piombo, Portrait of a Man, Said to be Christopher Columbus, 1519.',
+    note: 'No portrait of Columbus made in his lifetime is known. This one was painted thirteen years after his death, and the name rests on an inscription added later and on tradition.',
+    credit: 'The Metropolitan Museum of Art, New York. Public domain.',
+    license: 'Public domain',
+    page: `${COMMONS}File:Portrait_of_a_Man,_Said_to_be_Christopher_Columbus_(born_about_1446,_died_1506)_MET_DT369.jpg`,
+  },
+  'maimonides-ugolino': {
+    alt: 'Engraved portrait of a bearded man in a turban, meant to show Maimonides',
+    caption: 'Maimonides, as imagined in Blasio Ugolino\'s Thesaurus antiquitatum sacrarum, 1744.',
+    note: 'No portrait of Maimonides survives from his lifetime. This engraving was made more than 500 years after his death; it became the best-known image of him, but it is an invention.',
+    credit: 'Public domain.',
+    license: 'Public domain',
+    page: `${COMMONS}File:Maimonides-2.jpg`,
+  },
+  'rembrandt-1636': {
+    alt: 'Rembrandt etching of a man in a hat and a broad collar',
+    caption: 'Rembrandt, Portrait of a Man, 1636, long known as "Samuel Menasseh ben Israel".',
+    note: 'For centuries this etching was taken to show Menasseh, and the two did know each other. Scholars now doubt the identification; his only securely identified portrait is Salom Italia\'s engraving of 1642.',
+    credit: 'National Gallery of Art, Washington. CC0.',
+    license: 'CC0',
+    page: `${COMMONS}File:Rembrandt_van_Rijn,_Samuel_Menasseh_ben_Israel,_1636,_NGA_10035.jpg`,
+  },
 };
 
 // Which image goes with which question.
@@ -156,12 +181,13 @@ export const QUESTION_IMAGES = {
   'h-ottoman': 'constantinople-1572',
   'h-pissarro': 'pissarro',
   'h-cardozo': 'cardozo',
-  'h-maimonides': 'moreh-nevukhim-1349',
+  'h-maimonides': 'maimonides-ugolino',
+  'h-columbus': 'columbus-piombo',
   'h-ladino': 'avanti-1912',
   'h-disraeli': 'disraeli',
   'd-amsterdam': 'esnoga-de-witte',
   'd-press': 'menasseh-1642',
-  'd-humble': 'menasseh-1642',
+  'd-humble': 'rembrandt-1636',
   'd-london': 'cromwell-cooper',
   'd-rembrandt': 'piedra-gloriosa',
   'd-cherem': 'spinoza',
@@ -184,7 +210,7 @@ export const PENDING = [
   'sarajevo-haggadah', 'lazarus', 'constantinople-1572', 'pissarro', 'moreh-nevukhim-1349',
   'avanti-1912', 'disraeli', 'esnoga-de-witte', 'menasseh-1642', 'piedra-gloriosa',
   'cromwell-cooper', 'ricardo', 'bevis-marks', 'stuyvesant', 'touro', 'curacao-synagogue',
-  'yulee', 'beth-elohim',
+  'yulee', 'beth-elohim', 'columbus-piombo', 'maimonides-ugolino', 'rembrandt-1636',
 ];
 
 export function imageFor(q) {

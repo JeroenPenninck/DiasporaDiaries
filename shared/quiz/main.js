@@ -67,7 +67,10 @@ function figure(img, cls, withLinks) {
   const credit = withLinks && img.page
     ? `<a href="${esc(img.page)}" target="_blank" rel="noopener">${esc(img.credit)}</a>`
     : esc(img.credit);
-  return `<figure class="arch-figure ${cls}">${archImage(img)}<figcaption>${esc(img.caption)}<span class="img-credit">${credit}</span></figcaption></figure>`;
+  const note = img.note
+    ? `<span class="img-note">${esc(cls === 'margin' ? Q.likenessNote : img.note)}</span>`
+    : '';
+  return `<figure class="arch-figure ${cls}">${archImage(img)}<figcaption>${esc(img.caption)}${note}<span class="img-credit">${credit}</span></figcaption></figure>`;
 }
 
 function draftStamp() {

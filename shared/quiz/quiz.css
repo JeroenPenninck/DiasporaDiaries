@@ -349,3 +349,8 @@ h1.prompt { font-weight: normal; }
 
 /* quieter labels: sentence case instead of tracked capitals */
 body.quiz .label { text-transform: none; letter-spacing: 0; font-style: italic; font-size: .95rem; margin-bottom: .2rem; }
+
+/* a note under images whose likeness is uncertain or imagined */
+.img-note { display: block; font-style: normal; margin: .35rem 0 .2rem; padding: .35rem .55rem;
+  border-left: 2px solid var(--gold-line); background: rgba(214,178,94,.12); text-align: left; }
+.arch-figure.margin .img-note { padding: .2rem .35rem; color: var(--gold-soft); }
