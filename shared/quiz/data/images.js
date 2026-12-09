@@ -120,7 +120,7 @@ export const IMAGES = {
     page: `${COMMONS}File:Petrus_(Peter_Pieter)_Stuyvesant_portrait_c1660_(cropped).jpg`,
   },
   touro: {
-    alt: 'The brick front of Touro Synagogue in Newport',
+    alt: 'The pale two-storey front of Touro Synagogue in Newport',
     caption: 'Touro Synagogue, Newport, dedicated in 1763.',
     credit: 'Photo: Kenneth C. Zirkel, 2017. CC BY-SA 4.0.',
     license: 'CC BY-SA 4.0',
@@ -204,8 +204,9 @@ export const QUESTION_IMAGES = {
 
 export const IMAGE_DIR = 'assets/quiz/';
 
-// Chosen and license-checked, but not yet downloaded: Wikimedia rate-limited the download.
-// Fetch them with `python3 tools/fetch_quiz_images.py`, then remove them from this list.
+// Images chosen and license-checked but not yet in assets/quiz/. To add a new image: give it an
+// entry above, list its key here and run `python3 tools/fetch_quiz_images.py`, which downloads it
+// and takes it off this list.
 export const PENDING = [];
 
 export function imageFor(q) {
