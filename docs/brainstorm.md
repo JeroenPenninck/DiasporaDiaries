@@ -141,6 +141,11 @@ After a meeting with Dr. Shai Cohen: players have a short attention span and kno
 
 **Front page (2026-12-09, user's decision):** More Than You Know is now the site's front page (`index.html`) with no tab bar; the earlier prototypes are kept unchanged but unlinked (`setup.html`, `play.html`, `atlas.html`, `guess.html`).
 
+**Candidates for future chapters (2026-12-10, user's request):** to be checked against sources when those chapters are written.
+- *Joseph Karo*, author of the Shulchan Aruch: born in Iberia, expelled as a child, later in the Ottoman Empire and Safed. For "The Ottoman refuge".
+- *Jerry Seinfeld*: his mother's family were Syrian Jews from Aleppo, his father's side Ashkenazi. Word with care (Syrian Jews are counted as Sephardi or Mizrahi). For "North Africa & the Middle East" or "The 20th-century moves".
+Added on 2026-12-10: Luis de Torres (Highlights) and Juan Luis Vives (The Dutch Jerusalem).
+
 **Open, for Dr. Cohen:** review of the 34 draft questions and 6 "Did you know?" cards; which opening works better after testing; which chapters to write next; image rights (Atlas images, archival portraits); how Sephardi Spaces will embed the game (iframe or link).
 
 ## Next step

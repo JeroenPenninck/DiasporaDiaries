@@ -171,6 +171,14 @@ export const IMAGES = {
     license: 'CC0',
     page: `${COMMONS}File:Rembrandt_van_Rijn,_Samuel_Menasseh_ben_Israel,_1636,_NGA_10035.jpg`,
   },
+  'vives-de-bry': {
+    alt: 'Engraved portrait of Juan Luis Vives in a cap and fur-trimmed gown',
+    caption: 'Juan Luis Vives, engraved by Johann Theodor de Bry, 1627.',
+    note: 'This engraving was made in 1627, almost ninety years after Vives died in 1540, so it may not be a true likeness.',
+    credit: 'CC0.',
+    license: 'CC0',
+    page: `${COMMONS}File:Juan_Luis_Vives_philosophus.jpg`,
+  },
 };
 
 // Which image goes with which question.
@@ -193,6 +201,7 @@ export const QUESTION_IMAGES = {
   'd-cherem': 'spinoza',
   'd-order': 'esnoga-de-witte',
   'd-ricardo': 'ricardo',
+  'd-vives': 'vives-de-bry',
   'd-bevis': 'bevis-marks',
   'n-stuyvesant': 'stuyvesant',
   'n-newport': 'touro',
@@ -207,7 +216,7 @@ export const IMAGE_DIR = 'assets/quiz/';
 // Images chosen and license-checked but not yet in assets/quiz/. To add a new image: give it an
 // entry above, list its key here and run `python3 tools/fetch_quiz_images.py`, which downloads it
 // and takes it off this list.
-export const PENDING = [];
+export const PENDING = ['vives-de-bry'];
 
 export function imageFor(q) {
   const key = q && QUESTION_IMAGES[q.id];

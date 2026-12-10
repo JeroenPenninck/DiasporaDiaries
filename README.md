@@ -14,7 +14,7 @@ Browser games about Sephardi migration, made for Sephardi Spaces (University of 
 - **Embedding:** mobile-first and full-screen; `?embed=1` is for embedding the game in a Sephardi Spaces page. Progress stays in the player's browser.
 
 ### Content status
-All 34 questions and 6 "Did you know?" cards are drafts written from published sources and still need review by the Sephardi Spaces team. Every item lists its sources and has a status (`draft` or `approved`). The rule is to show only documented facts: no estimated or invented details.
+All 36 questions and 6 "Did you know?" cards are drafts written from published sources and still need review by the Sephardi Spaces team. Every item lists its sources and has a status (`draft` or `approved`). The rule is to show only documented facts: no estimated or invented details.
 
 ### Adding content
 - **Questions:** `shared/quiz/data/questions.js`. The comment at the top describes the fields of each format. `npm test` checks that every question is complete, sourced and uses known places.
