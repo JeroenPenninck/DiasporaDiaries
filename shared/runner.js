@@ -112,7 +112,7 @@ export function showEnding(root, { figureId, modes, points, againHref }) {
       <p><span class="label">${esc(S.exploreFurther)}</span></p>
       <ul>${LINKS.map(([href, label]) => `<li><a href="${href}" target="_blank" rel="noopener">${esc(label)}</a></li>`).join('')}</ul>
       <div class="actions">
-        <a class="btn" href="index.html">${esc(S.playAnother)}</a>
+        <a class="btn" href="setup.html">${esc(S.playAnother)}</a>
         <a class="btn ghost" href="${esc(againHref)}">${esc(S.playAgain)}</a>
         <a class="btn ghost" href="atlas.html">${esc(S.openAtlas)}</a>
       </div>
@@ -122,14 +122,14 @@ export function showEnding(root, { figureId, modes, points, againHref }) {
   root.querySelector('.map-slot').append(map.el);
 }
 
-/** Top bar with the two tabs, shared by every page. */
+/** Top bar with the tabs, shared by every page. */
 export function mountChrome(active) {
   const bar = document.querySelector('.topbar');
   if (!bar) return;
   bar.innerHTML = `
     <span class="title">${esc(S.gameTitle)}</span>
     <nav class="tabs">
-      <a href="index.html" ${active === 'play' ? 'aria-current="page"' : ''}>${esc(S.tabPlay)}</a>
+      <a href="setup.html" ${active === 'play' ? 'aria-current="page"' : ''}>${esc(S.tabPlay)}</a>
       <a href="atlas.html" ${active === 'atlas' ? 'aria-current="page"' : ''}>${esc(S.tabAtlas)}</a>
       <a href="guess.html" ${active === 'guess' ? 'aria-current="page"' : ''}>${esc(S.tabGuess)}</a>
     </nav>

@@ -1,0 +1,517 @@
+// "More Than You Know": the Sephardi migration trivia game.
+// Flow: opening (pick a door | easy first question) → Highlights round → migration intro →
+// chapter map → chapter rounds of 5 → round end → … ; a journal keeps every discovery.
+import { S, t } from '../strings.js';
+import { esc, startTimer } from '../ui.js';
+import { createMap } from '../map.js';
+import { emblem, rosette } from './emblems.js';
+import { CHAPTERS, HIGHLIGHTS, chapterById, EXPLORE_LINKS } from './data/chapters.js';
+import { questionById, questionsFor, DOORS, EASY_OPENER } from './data/questions.js';
+import { DID_YOU_KNOW } from './data/didyouknow.js';
+import { imageFor } from './data/images.js';
+import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, startLevel } from './adaptive.js';
+import { getProgress, update, addDiscovery, markOpened, finishRound, resetProgress } from './progress.js';
+import { renderChoice } from './formats/choice.js';
+import { renderMyth } from './formats/myth.js';
+import { renderMap } from './formats/map.js';
+import { renderOrder } from './formats/order.js';
+
+const Q = S.quiz;
+const FORMATS = { choice: renderChoice, myth: renderMyth, map: renderMap, order: renderOrder };
+const SCHOLAR_SECONDS = 20;
+
+const params = new URLSearchParams(location.search);
+const EMBED = params.has('embed');
+const app = document.getElementById('app');
+
+// The game is the site's front page and shows no tab bar; ?embed=1 is kept for embeds.
+if (EMBED) document.body.classList.add('embed');
+
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+function openingVariant() {
+  const fromUrl = params.get('open');
+  if (fromUrl === 'door' || fromUrl === 'easy') return fromUrl;
+  return getProgress().opening || 'door';
+}
+
+function show(markup, cls = '') {
+  app.innerHTML = `<section class="screen ${cls}">${markup}</section>`;
+  app.scrollTo?.(0, 0);
+  window.scrollTo(0, 0);
+  const focus = app.querySelector('[data-autofocus]') || app.querySelector('h1, h2');
+  if (focus) { focus.setAttribute('tabindex', '-1'); focus.focus({ preventScroll: true }); }
+  return app.firstElementChild;
+}
+
+/** An archival image in a horseshoe-arch window. Falls back to the emblem when there is none. */
+function archImage(img, fallback = '', decorative = false) {
+  if (!img) return fallback;
+  return `<span class="arch-window"><img src="${esc(img.src)}" alt="${decorative ? '' : esc(img.alt)}" loading="lazy" decoding="async"></span>`;
+}
+
+// If an image fails to load, drop it quietly: the emblem and text carry on without it.
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.closest('.arch-window')) return;
+  (img.closest('.arch-figure') || img.closest('.arch-window')).remove();
+}, true);
+
+function figure(img, cls, withLinks) {
+  if (!img) return '';
+  const credit = withLinks && img.page
+    ? `<a href="${esc(img.page)}" target="_blank" rel="noopener">${esc(img.credit)}</a>`
+    : esc(img.credit);
+  const note = img.note
+    ? `<span class="img-note">${esc(cls === 'margin' ? Q.likenessNote : img.note)}</span>`
+    : '';
+  return `<figure class="arch-figure ${cls}">${archImage(img)}<figcaption>${esc(img.caption)}${note}<span class="img-credit">${credit}</span></figcaption></figure>`;
+}
+
+function draftStamp() {
+  return `<span class="q-stamp" title="${esc(Q.draftLong)}">${esc(Q.draft)}</span>`;
+}
+
+function counters() {
+  const p = getProgress();
+  return `<span class="counter" title="${esc(t(Q.discoveries, { n: p.discoveries.length }))}">${rosette()}<span>${p.discoveries.length}</span></span>
+    <span class="counter stars" title="${esc(t(Q.stars, { n: p.stars }))}">★<span>${p.stars}</span></span>`;
+}
+
+function menuButton() {
+  return `<button type="button" class="icon-btn menu-btn" aria-label="${esc(Q.menu)}" title="${esc(Q.menu)}">
+    <span></span><span></span><span></span></button>`;
+}
+
+function wireMenu(root) {
+  root.querySelectorAll('.menu-btn').forEach((b) => b.addEventListener('click', openMenu));
+}
+
+// ------------------------------------------------------------------ opening
+
+function startOpening() {
+  if (openingVariant() === 'easy') {
+    playRound('highlights', { firstId: EASY_OPENER, kicker: Q.easyKicker });
+    return;
+  }
+  const root = show(`
+    <div class="hud">${menuButton()}</div>
+    <div class="door-stage">
+      <p class="brand">${esc(Q.title)}</p>
+      <h1 class="door-prompt" data-autofocus>${esc(Q.doorPrompt)}</h1>
+      <div class="doors">${DOORS.map((d) => `
+        <button type="button" class="door" data-id="${d.id}">
+          <span class="door-arch">${archImage(imageFor(questionById(d.id)), emblem(d.emblem), true)}</span>
+          <span class="door-label">${esc(d.label)}</span>
+        </button>`).join('')}</div>
+    </div>`, 'opening');
+  wireMenu(root);
+  root.querySelectorAll('.door').forEach((b) => b.addEventListener('click', () => {
+    root.querySelectorAll('.door').forEach((d) => { d.disabled = true; d.classList.add(d === b ? 'chosen' : 'also'); });
+    const win = document.createElement('div');
+    win.className = 'door-win';
+    win.innerHTML = `<p>${esc(Q.doorWin)}</p><button type="button" class="btn primary">${esc(Q.doorStart)}</button>`;
+    root.querySelector('.door-stage').append(win);
+    const go = win.querySelector('button');
+    go.focus();
+    go.addEventListener('click', () => playRound('highlights', { firstId: b.dataset.id }));
+  }));
+}
+
+// ------------------------------------------------------------------ one question
+
+/** A map that only illustrates: its dots must not read as buttons to assistive technology. */
+function quiet(map) {
+  map.el.querySelectorAll('.city').forEach((g) => {
+    g.removeAttribute('role'); g.removeAttribute('tabindex'); g.removeAttribute('aria-label');
+  });
+  return map;
+}
+
+function routeMap(route, extraCls = '') {
+  if (!route?.length) return null;
+  const places = [...new Set(route)];
+  const map = createMap({ places, labels: true, title: S.quiz.mapHeading });
+  places.forEach((id) => map.setClass(id, 'done'));
+  if (route.length > 1) map.drawRoute(route);
+  quiet(map);
+  map.el.classList.add('mini-map');
+  if (extraCls) map.el.classList.add(extraCls);
+  return map;
+}
+
+function askQuestion(q, n, total, chapter, opts = {}) {
+  return new Promise((resolve) => {
+    const dots = Array.from({ length: total }, (_, i) =>
+      `<span class="dot ${i < n ? 'past' : ''} ${i === n ? 'now' : ''}"></span>`).join('');
+    const root = show(`
+      <div class="hud">
+        <span class="hud-chapter">${esc(chapter.title)}</span>
+        <span class="progress" role="img" aria-label="${esc(t(Q.questionOf, { n: n + 1, total }))}">${dots}</span>
+        <span class="hud-right">${counters()}${menuButton()}</span>
+      </div>
+      <article class="q-card fmt-${q.format}">
+        ${q.status === 'draft' ? draftStamp() : ''}
+        <div class="q-emblem">${emblem(q.emblem)}</div>
+        <p class="kicker">${esc(opts.kicker || q.hook)}</p>
+        <h1 class="prompt">${esc(q.prompt)}</h1>
+        <div class="fmt"></div>
+        <p class="timer" aria-live="off"></p>
+      </article>
+      <div class="reveal" hidden aria-live="polite"></div>`, 'question');
+    wireMenu(root);
+    let stop = () => {};
+    let timedOut = false;
+    const handle = FORMATS[q.format](q, root.querySelector('.fmt'), ({ correct }) => {
+      stop();
+      root.querySelector('.timer').textContent = '';
+      const p = addDiscovery(q.id, correct);
+      root.querySelector('.hud-right').innerHTML = counters() + menuButton();
+      wireMenu(root);
+      const feedback = timedOut ? Q.timeUp : correct ? pick(Q.right) : pick(Q.soft);
+      const reveal = root.querySelector('.reveal');
+      reveal.innerHTML = `
+        <p class="feedback ${correct ? 'good' : 'soft'}">${correct ? '★ ' : ''}${esc(feedback)}</p>
+        <div class="reveal-body">${figure(imageFor(q), 'margin', false)}<p class="reveal-text">${esc(q.reveal)}</p></div>
+        <div class="reveal-map"></div>
+        <div class="reveal-actions">
+          <button type="button" class="btn ghost more-btn">${esc(Q.more)}</button>
+          <button type="button" class="btn primary next-btn">${esc(n + 1 === total ? Q.seeRound : Q.next)}</button>
+        </div>`;
+      if (q.format !== 'map') {
+        const m = routeMap(q.route);
+        if (m) reveal.querySelector('.reveal-map').append(m.el);
+      }
+      reveal.hidden = false;
+      root.querySelector('.q-card').classList.add('answered');
+      reveal.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+      reveal.querySelector('.more-btn').addEventListener('click', () => openMore(q));
+      const next = reveal.querySelector('.next-btn');
+      next.focus({ preventScroll: true });
+      next.addEventListener('click', () => resolve({ correct, discoveries: p.discoveries.length }));
+    });
+    if (getProgress().scholar) {
+      stop = startTimer(root.querySelector('.timer'), SCHOLAR_SECONDS, () => { timedOut = true; handle.lock(); });
+    }
+  });
+}
+
+// ------------------------------------------------------------------ overlays
+
+function sourcesList(sources, withLinks) {
+  return `<ul class="sources">${sources.map((s) => `<li>${withLinks && s.url
+    ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`
+    : esc(s.label)}</li>`).join('')}</ul>`;
+}
+
+function storyBody(q, withLinks) {
+  return `
+    <div class="story-head">${emblem(q.emblem)}<p class="kicker">${esc(q.hook)}</p></div>
+    ${figure(imageFor(q), 'plate', withLinks)}
+    <p class="reveal-text">${esc(q.reveal)}</p>
+    <p class="more-text">${esc(q.more)}</p>
+    ${q.quote ? `<blockquote class="doc-quote">“${esc(q.quote.text)}”<cite>${esc(q.quote.cite)}</cite></blockquote>` : ''}
+    <div class="story-map"></div>
+    <p class="label">${esc(Q.sourcesLabel)}</p>
+    ${sourcesList(q.source, withLinks)}
+    ${q.status === 'draft' ? `<p class="note">${esc(Q.draftLong)}</p>` : ''}`;
+}
+
+function dialog(inner, cls = '') {
+  const d = document.createElement('dialog');
+  d.className = `sheet ${cls}`;
+  d.innerHTML = `<div class="sheet-inner">${inner}</div>`;
+  document.body.append(d);
+  d.addEventListener('close', () => d.remove());
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  d.showModal();
+  return d;
+}
+
+function openMore(q) {
+  markOpened(q.id);
+  const d = dialog(`${storyBody(q, false)}
+    <div class="sheet-actions"><button type="button" class="btn primary close-btn">${esc(Q.close)}</button></div>`, 'more');
+  const m = routeMap(q.route);
+  if (m) d.querySelector('.story-map').append(m.el);
+  d.querySelector('.close-btn').addEventListener('click', () => d.close());
+  d.querySelector('.close-btn').focus({ preventScroll: true });
+  d.scrollTop = 0;
+}
+
+function openMenu() {
+  const p = getProgress();
+  const variant = openingVariant();
+  const d = dialog(`
+    <h2>${esc(Q.menu)}</h2>
+    <fieldset class="menu-group"><legend>${esc(Q.menuOpening)}</legend>
+      <label><input type="radio" name="opening" value="door" ${variant === 'door' ? 'checked' : ''}> ${esc(Q.openingDoor)}</label>
+      <label><input type="radio" name="opening" value="easy" ${variant === 'easy' ? 'checked' : ''}> ${esc(Q.openingEasy)}</label>
+    </fieldset>
+    <label class="menu-toggle"><input type="checkbox" name="scholar" ${p.scholar ? 'checked' : ''}> ${esc(Q.scholar)}</label>
+    <div class="menu-links">
+      <button type="button" class="btn ghost" data-go="journal">${esc(Q.journal)}</button>
+      ${p.introSeen ? `<button type="button" class="btn ghost" data-go="map">${esc(Q.chooseChapter)}</button>` : ''}
+      <button type="button" class="btn ghost" data-go="restart">${esc(Q.restart)}</button>
+    </div>
+    <div class="sheet-actions"><button type="button" class="btn primary close-btn">${esc(Q.close)}</button></div>`, 'menu');
+  d.querySelectorAll('input[name="opening"]').forEach((r) => r.addEventListener('change', () => update((x) => { x.opening = r.value; })));
+  d.querySelector('input[name="scholar"]').addEventListener('change', (e) => update((x) => { x.scholar = e.target.checked; }));
+  d.querySelector('.close-btn').addEventListener('click', () => d.close());
+  d.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
+    const go = b.dataset.go;
+    if (go === 'restart' && !confirm(Q.restartConfirm)) return;
+    d.close();
+    if (go === 'journal') showJournal();
+    if (go === 'map') showChapterMap();
+    if (go === 'restart') { resetProgress(); startOpening(); }
+  }));
+}
+
+function showDidYouKnow(chapterId, shown) {
+  return new Promise((resolve) => {
+    const pool = DID_YOU_KNOW.filter((d) => d.chapter === chapterId && !shown.has(d.id));
+    if (!pool.length) { resolve(); return; }
+    const card = pick(pool);
+    shown.add(card.id);
+    const root = show(`
+      <article class="dyk-card">
+        ${card.status === 'draft' ? draftStamp() : ''}
+        <div class="dyk-rosette">${rosette()}</div>
+        <p class="dyk-label" data-autofocus>${esc(Q.dykLabel)}</p>
+        <p class="dyk-text">${esc(card.text)}</p>
+        <p class="dyk-source">${card.source.map((s) => esc(s.label)).join(' · ')}</p>
+        <button type="button" class="btn primary">${esc(Q.continue)}</button>
+      </article>`, 'dyk');
+    const b = root.querySelector('button');
+    b.focus({ preventScroll: true });
+    b.addEventListener('click', resolve);
+  });
+}
+
+// ------------------------------------------------------------------ rounds
+
+async function playRound(chapterId, { firstId, kicker } = {}) {
+  const chapter = chapterById(chapterId);
+  const pool = questionsFor(chapterId);
+  const seen = getProgress().discoveries;
+  let level = startLevel(chapterId, getProgress().level);
+  let streak = 0;
+  const asked = [];
+  const results = [];
+  const dykShown = new Set();
+  const total = Math.min(ROUND_SIZE, pool.length);
+  for (let n = 0; n < total; n++) {
+    const q = n === 0 && firstId
+      ? questionById(firstId)
+      : pickNext({ pool, used: asked.map((a) => a.id), seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety(asked, total) });
+    if (!q) break;
+    asked.push(q);
+    const { correct } = await askQuestion(q, n, total, chapter, { kicker: n === 0 ? kicker : undefined });
+    results.push(correct);
+    ({ level, streak } = nextLevel(level, streak, correct));
+    if (n + 1 === DYK_AFTER && n + 1 < total) await showDidYouKnow(chapterId, dykShown);
+  }
+  const stars = results.filter(Boolean).length;
+  finishRound(chapterId, stars, level);
+  showRoundEnd(chapter, asked, stars);
+}
+
+function nextReadyChapter(after) {
+  const p = getProgress();
+  const ready = CHAPTERS.filter((c) => c.status === 'ready');
+  const unplayed = ready.filter((c) => !p.chapters[c.id] && c.id !== after);
+  if (unplayed.length) return unplayed[0];
+  const idx = ready.findIndex((c) => c.id === after);
+  return ready[(idx + 1) % ready.length];
+}
+
+async function share(asked, stars) {
+  const fact = pick(asked).reveal;
+  const url = location.href.replace(/[?#].*$/, '');
+  const text = t(Q.shareText, { k: stars, total: asked.length, fact });
+  try {
+    if (navigator.share) { await navigator.share({ title: Q.title, text, url }); return null; }
+    await navigator.clipboard.writeText(`${text} ${url}`);
+    return Q.shared;
+  } catch {
+    return null;
+  }
+}
+
+function showRoundEnd(chapter, asked, stars) {
+  const p = getProgress();
+  const isHighlights = chapter.id === HIGHLIGHTS.id;
+  const next = isHighlights ? null : nextReadyChapter(chapter.id);
+  const root = show(`
+    <div class="hud"><span class="hud-chapter">${esc(chapter.title)}</span><span class="hud-right">${counters()}${menuButton()}</span></div>
+    <article class="end-card">
+      <div class="end-rosette">${rosette()}</div>
+      <h1 data-autofocus>${esc(Q.roundTitle)}</h1>
+      <p class="summary">${esc(t(Q.roundSummary, { n: asked.length, k: stars, total: asked.length }))}</p>
+      <p class="stars-line" aria-hidden="true">${'★'.repeat(stars)}${'☆'.repeat(asked.length - stars)}</p>
+      <div class="end-map"></div>
+      ${isHighlights
+        ? `<p class="teaser">${esc(Q.highlightsHook)}</p>
+           <div class="end-actions"><button type="button" class="btn primary" data-go="journey">${esc(Q.followJourney)}</button></div>`
+        : `${next && next.id !== chapter.id ? `<p class="teaser">${esc(next.teaser)}</p>` : ''}
+           <div class="end-actions">
+             ${next && next.id !== chapter.id ? `<button type="button" class="btn primary" data-go="next">${esc(t(Q.nextChapter, { title: next.title }))}</button>` : ''}
+             <button type="button" class="btn ghost" data-go="map">${esc(Q.chooseChapter)}</button>
+             <button type="button" class="btn ghost" data-go="again">${esc(Q.playAgain)}</button>
+           </div>`}
+      <div class="end-secondary">
+        <button type="button" class="link-btn" data-go="share">${esc(Q.share)}</button>
+        <button type="button" class="link-btn" data-go="journal">${esc(Q.journal)} (${p.discoveries.length})</button>
+        <span class="share-note" aria-live="polite"></span>
+      </div>
+      <nav class="explore" aria-label="${esc(Q.explore)}">
+        <p class="label">${esc(Q.explore)}</p>
+        <ul>${EXPLORE_LINKS.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`).join('')}</ul>
+      </nav>
+    </article>`, 'round-end');
+  wireMenu(root);
+  // Light up every stop of this round's stories.
+  const places = [...new Set(asked.flatMap((q) => [...(q.route || []), ...(q.format === 'map' ? [q.answer] : [])]))];
+  if (places.length) {
+    const map = createMap({ places, title: Q.mapHeading });
+    places.forEach((id) => map.setClass(id, 'done'));
+    asked.forEach((q) => { if (q.route?.length > 1) map.drawRoute(q.route); });
+    quiet(map);
+    map.el.classList.add('lit-map');
+    root.querySelector('.end-map').append(map.el);
+  }
+  root.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', async () => {
+    const go = b.dataset.go;
+    if (go === 'journey') { if (getProgress().introSeen) showChapterMap(); else showIntro(); }
+    if (go === 'next') playRound(next.id);
+    if (go === 'again') playRound(chapter.id);
+    if (go === 'map') showChapterMap();
+    if (go === 'journal') showJournal();
+    if (go === 'share') {
+      const note = await share(asked, stars);
+      if (note) root.querySelector('.share-note').textContent = note;
+    }
+  }));
+}
+
+// ------------------------------------------------------------------ migration intro
+
+const INTRO_STEPS = [
+  { lit: ['cordoba', 'seville', 'lisbon'], routes: [] },
+  { lit: ['seville', 'lisbon', 'fez'], routes: [['seville', 'lisbon'], ['seville', 'fez']] },
+  { lit: ['seville', 'lisbon', 'amsterdam', 'salonica', 'constantinople', 'curacao', 'newyork', 'baghdad', 'fez'],
+    routes: [['lisbon', 'amsterdam'], ['seville', 'salonica'], ['seville', 'constantinople'], ['amsterdam', 'curacao'], ['amsterdam', 'newyork']] },
+];
+
+function showIntro(step = 0) {
+  const card = Q.intro[step];
+  const last = step === Q.intro.length - 1;
+  const root = show(`
+    <div class="intro-map"></div>
+    <article class="intro-card">
+      <p class="intro-step" aria-hidden="true">${Q.intro.map((_, i) => `<span class="${i === step ? 'now' : ''}"></span>`).join('')}</p>
+      <h1 data-autofocus>${esc(card.title)}</h1>
+      <p>${esc(card.text)}</p>
+      <button type="button" class="btn primary">${esc(last ? Q.introDone : Q.introNext)}</button>
+    </article>`, 'intro');
+  const all = [...new Set(INTRO_STEPS.flatMap((s) => s.lit))];
+  const map = quiet(createMap({ places: all, labels: true, title: Q.mapHeading }));
+  const s = INTRO_STEPS[step];
+  all.forEach((id) => map.setClass(id, s.lit.includes(id) ? 'done' : 'pending'));
+  s.routes.forEach((r) => map.drawRoute(r));
+  map.el.querySelectorAll('.route').forEach((r) => r.classList.add('drawn'));
+  root.querySelector('.intro-map').append(map.el);
+  const go = () => {
+    if (last) { update((p) => { p.introSeen = true; }); showChapterMap(); } else showIntro(step + 1);
+  };
+  root.querySelector('.intro-card button').addEventListener('click', go);
+  // Swipe left to go on.
+  let x0 = null;
+  root.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+  root.addEventListener('pointerup', (e) => { if (x0 !== null && x0 - e.clientX > 60) go(); x0 = null; });
+}
+
+// ------------------------------------------------------------------ chapter map
+
+function showChapterMap() {
+  const p = getProgress();
+  const suggested = CHAPTERS.find((c) => c.status === 'ready' && !p.chapters[c.id])
+    || CHAPTERS.find((c) => c.status === 'ready');
+  const root = show(`
+    <div class="hud"><span class="hud-chapter">${esc(Q.title)}</span><span class="hud-right">${counters()}${menuButton()}</span></div>
+    <header class="map-head"><h1 data-autofocus>${esc(Q.mapHeading)}</h1><p>${esc(Q.mapIntro)}</p></header>
+    <div class="chapter-map"></div>
+    <ol class="chapters">${CHAPTERS.map((c, i) => {
+      const played = p.chapters[c.id];
+      const ready = c.status === 'ready';
+      const badge = !ready ? Q.soon : c === suggested ? Q.suggested : played ? `${Q.played} · ★${played.bestStars}` : '';
+      return `<li class="chapter ${ready ? 'ready' : 'soon'} ${c === suggested ? 'suggested' : ''}">
+        <button type="button" data-id="${c.id}" ${ready ? '' : 'disabled'}>
+          <span class="ch-num">${i + 1}</span>
+          <span class="ch-body"><span class="ch-title">${esc(c.title)}</span><span class="ch-era">${esc(c.era)}</span>
+          ${ready ? `<span class="ch-teaser">${esc(c.teaser)}</span>` : ''}</span>
+          ${badge ? `<span class="ch-badge">${esc(badge)}</span>` : ''}
+        </button></li>`;
+    }).join('')}</ol>
+    <div class="map-foot">
+      <button type="button" class="btn ghost" data-go="journal">${esc(Q.journal)} (${p.discoveries.length})</button>
+      <button type="button" class="btn ghost" data-go="highlights">${esc(HIGHLIGHTS.title)}</button>
+    </div>`, 'chapter-select');
+  wireMenu(root);
+  const anchors = CHAPTERS.map((c) => c.anchor);
+  const map = createMap({ places: anchors, title: Q.mapHeading });
+  CHAPTERS.forEach((c) => {
+    if (c.status === 'ready') map.setClass(c.anchor, 'hint');
+    else map.setClass(c.anchor, 'soon');
+    if (p.chapters[c.id]) map.setClass(c.anchor, 'done');
+  });
+  map.clickable(CHAPTERS.filter((c) => c.status === 'ready').map((c) => c.anchor));
+  map.onPick((id) => { const c = CHAPTERS.find((x) => x.anchor === id); if (c) playRound(c.id); });
+  root.querySelector('.chapter-map').append(map.el);
+  root.querySelectorAll('.chapter button').forEach((b) => b.addEventListener('click', () => playRound(b.dataset.id)));
+  root.querySelector('[data-go="journal"]').addEventListener('click', showJournal);
+  root.querySelector('[data-go="highlights"]').addEventListener('click', () => playRound('highlights'));
+}
+
+// ------------------------------------------------------------------ journal
+
+function showJournal() {
+  const p = getProgress();
+  const found = p.discoveries.map(questionById).filter(Boolean);
+  const groups = [HIGHLIGHTS, ...CHAPTERS].map((c) => ({ c, items: found.filter((q) => q.chapter === c.id) }))
+    .filter((g) => g.items.length);
+  const root = show(`
+    <div class="hud"><button type="button" class="link-btn back">${esc(Q.back)}</button><span class="hud-right">${counters()}${menuButton()}</span></div>
+    <header class="map-head"><h1 data-autofocus>${esc(Q.journal)}</h1><p>${esc(found.length ? Q.journalIntro : Q.journalEmpty)}</p></header>
+    ${groups.map((g) => `<section class="journal-group"><h2>${esc(g.c.title)}</h2>
+      ${g.items.map((q) => `<details class="journal-item" data-id="${q.id}"><summary>${emblem(q.emblem)}<span>${esc(q.prompt)}</span></summary>
+        <div class="journal-body">${storyBody(q, true)}</div></details>`).join('')}</section>`).join('')}
+    <nav class="explore" aria-label="${esc(Q.explore)}"><p class="label">${esc(Q.explore)}</p>
+      <ul>${EXPLORE_LINKS.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`).join('')}</ul></nav>`, 'journal');
+  wireMenu(root);
+  root.querySelectorAll('details.journal-item').forEach((d) => d.addEventListener('toggle', () => {
+    if (!d.open || d.dataset.mapped) return;
+    d.dataset.mapped = '1';
+    const q = questionById(d.dataset.id);
+    const m = q && routeMap(q.route);
+    if (m) d.querySelector('.story-map').append(m.el);
+  }));
+  root.querySelector('.back').addEventListener('click', home);
+}
+
+// ------------------------------------------------------------------ start
+
+function home() {
+  const p = getProgress();
+  if (!p.chapters.highlights) startOpening();
+  else if (!p.introSeen) showIntro();
+  else showChapterMap();
+}
+
+// Make sure every question id used by the doors exists (a typo would break the opening).
+if (DOORS.some((d) => !questionById(d.id)) || !questionById(EASY_OPENER)) {
+  console.error('Quiz data: a door or opener question is missing.');
+}
+
+home();

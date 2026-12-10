@@ -118,5 +118,30 @@ The last stop is usually about what the person left behind: of the last-stop tit
 
 **Caveats.** The shares come from searching the stop titles for keywords: they show trends, not a reading of all 3,753 stops. The titles reflect how the curators frame each life, which itself shows what Sephardi Spaces chooses to emphasise. To check with Dr. Cohen: whether this theme matches the center's intent.
 
+## New direction: "More Than You Know" trivia tab (2026-12-09)
+After a meeting with Dr. Shai Cohen: players have a short attention span and know only a little about Sephardi culture, often food and music. The game must start from something they already know (a small win for the ego), then reveal that there is more (curiosity), so they stay and learn. Migration stays the main theme, including migration as a way to keep one's identity, and the content goes beyond the people in Sephardi Spaces to show the intellectual depth of Sephardi culture. Following one person is no longer the core; the existing tabs stay, and the idea is tried in a new tab.
+
+| Topic | Decision |
+|---|---|
+| Core loop | Familiar → reveal, in a mix of formats |
+| Hooks | Famous names with hidden roots, big moments, everyday things, Sephardi basics, pitched at what an average player really knows |
+| First tap | No intro slide. Two openings to test: "pick a door" (3 tiles, all correct) and "easy first question" |
+| Rounds | 5 questions (~2 min) per migration chapter; round 1 is a Highlights round, then a 3-card migration intro, then a chapter map in free order (chronological path suggested) |
+| Chapters | Sepharad before 1492 · Convert or leave · The Dutch Jerusalem · The Ottoman refuge · New World · North Africa & the Middle East · The 20th-century moves |
+| Reveal | One line + route always; "Tell me more" stays in the game (overlay) and goes to a Discoveries journal. External links only in the journal and on round-end screens |
+| Formats | Multiple choice (backbone), myth or fact, tap the map (the clue is the reason to go: a golden-age trading empire, a country that had just let Jews back in, safety from persecution), quick order (no birth or death cards) |
+| Scoring | Soft misses ("Most people guess that!"); score = discoveries, plus stars; invisible adaptive difficulty; optional Scholar timer |
+| Fun facts | One "Did you know?" card per round, after question 3 |
+| Content | Food and music at most 10%, only as hooks that turn deeper; philosophy, science, law, economics, literature, printing, trade, art and religion |
+| Sources | Every item has sources and a draft/approved status; contested claims (Columbus a converso, fish and chips) only as nuanced myth-or-fact questions |
+| Look | "Sephardi ornament": indigo, gold and terracotta, zellige pattern, Andalusian arches, illuminated initials. Mobile first; standalone page that can be embedded full-screen |
+| Images | Public domain or openly licensed (Wikimedia Commons), shown in a horseshoe-arch window with caption, credit and license; line emblems where there is no image. Uncertain or imagined likenesses are allowed (user's decision, 2026-12-09) with a note explaining why: Columbus (Sebastiano del Piombo, 1519), Maimonides (Ugolino, 1744), Rembrandt's 1636 etching long called Menasseh ben Israel. 23 images in `assets/quiz/`, fetched with `tools/fetch_quiz_images.py` |
+| Tone | Warm and witty; serious on expulsion, the Inquisition and the Holocaust |
+| v1 scope | Full flow + Highlights + 2 chapters (Dutch Jerusalem, New World), 34 sourced draft questions; other chapters "coming soon" |
+
+**Front page (2026-12-09, user's decision):** More Than You Know is now the site's front page (`index.html`) with no tab bar; the earlier prototypes are kept unchanged but unlinked (`setup.html`, `play.html`, `atlas.html`, `guess.html`).
+
+**Open, for Dr. Cohen:** review of the 34 draft questions and 6 "Did you know?" cards; which opening works better after testing; which chapters to write next; image rights (Atlas images, archival portraits); how Sephardi Spaces will embed the game (iframe or link).
+
 ## Next step
 Choose the story frame (possibly a hybrid), then draft the three curated journeys (5 stops each, from the Atlas routes) and the "surprise me" pool, each figure with a route, a mini-game type and a 2-minute life-story outline, for Dr. Cohen's review.

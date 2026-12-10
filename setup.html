@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diaspora Diaries</title>
+  <link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+  <header class="topbar"></header>
+  <main class="wrap">
+    <header>
+      <h1 id="title"></h1>
+      <p class="subtitle" id="subtitle"></p>
+      <p id="intro"></p>
+    </header>
+
+    <section class="page">
+      <h2 id="step1"></h2>
+      <div id="match"></div>
+      <div class="grid three" id="characters"></div>
+    </section>
+
+    <section class="page">
+      <h2 id="step2"></h2>
+      <div class="segmented" role="radiogroup" id="skill"></div>
+      <p class="note" id="skill-help"></p>
+    </section>
+
+    <section class="page">
+      <h2 id="step3"></h2>
+      <div class="grid two" id="games"></div>
+    </section>
+
+    <section class="page start-bar">
+      <p id="summary" aria-live="polite"></p>
+      <a class="btn" id="start" href="#"></a>
+    </section>
+  </main>
+  <footer class="site" id="footer"></footer>
+  <script type="module" src="shared/setup.js"></script>
+</body>
+</html>
