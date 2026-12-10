@@ -174,7 +174,7 @@ export const IMAGES = {
   'vives-de-bry': {
     alt: 'Engraved portrait of Juan Luis Vives in a cap and fur-trimmed gown',
     caption: 'Juan Luis Vives, engraved by Johann Theodor de Bry, 1627.',
-    note: 'This engraving was made in 1627, almost ninety years after Vives died in 1540, so it may not be a true likeness.',
+    note: 'This engraving was made in 1627, almost ninety years after Vives died in 1540, so it may not be a true likeness. Its inscription gives his death as 1541.',
     credit: 'CC0.',
     license: 'CC0',
     page: `${COMMONS}File:Juan_Luis_Vives_philosophus.jpg`,
@@ -215,7 +215,7 @@ export const IMAGE_DIR = 'assets/quiz/';
 
 // Images chosen and license-checked whose file is not yet in assets/quiz/: the game shows the line
 // emblem instead. Save the file as assets/quiz/<key>.jpg (at most 900 px) and remove its key here.
-export const PENDING = ['vives-de-bry'];
+export const PENDING = [];
 
 export function imageFor(q) {
   const key = q && QUESTION_IMAGES[q.id];
