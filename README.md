@@ -20,7 +20,7 @@ All 36 questions and 6 "Did you know?" cards are drafts written from published s
 - **Questions:** `shared/quiz/data/questions.js`. The comment at the top describes the fields of each format. `npm test` checks that every question is complete, sourced and uses known places.
 - **Chapters:** `shared/quiz/data/chapters.js` (set `status: 'ready'` once a chapter has enough questions for a round).
 - **"Did you know?" cards:** `shared/quiz/data/didyouknow.js`.
-- **Images:** give the image an entry in `shared/quiz/data/images.js` (caption, credit, license, Commons page, and a `note` if the likeness is uncertain), link it to a question in `QUESTION_IMAGES`, add its key to `PENDING`, then run `python3 tools/fetch_quiz_images.py` (needs Pillow). The script downloads the file, resizes it into `assets/quiz/` and takes it off `PENDING`. Wikimedia throttles anonymous downloads, so set `WIKIMEDIA_CONTACT` to your contact address when you run it; the address is never stored in the repository.
+- **Images:** give the image an entry in `shared/quiz/data/images.js` (caption, credit, license, Commons page, and a `note` if the likeness is uncertain), link it to a question in `QUESTION_IMAGES`, and save the file as `assets/quiz/<key>.jpg` (JPEG, at most 900 px on its longest side). Until the file is there, list the key in `PENDING` so the game shows the line emblem instead.
 - **Interface text:** all wording is in `shared/strings.js` (the `quiz` section), ready for translation.
 
 ## Earlier prototypes (not linked)
@@ -43,7 +43,7 @@ These still work at their own addresses but are no longer linked from the front 
 - `setup.html`, `play.html`, `atlas.html`, `guess.html` + `shared/*.js`: the earlier prototypes
 - `shared/`: shared styles, interface strings (`strings.js`), the map (`map.js`) and helpers
 - `shared/data/`: figures for the prototypes, places (also used by the quiz maps), country lists and coastlines
-- `tools/`: the coastline build script and the image fetch script
+- `tools/`: the coastline build script
 - `tests/`: automated tests (`node --test`)
 - `docs/`: brainstorm log and design notes
 

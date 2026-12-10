@@ -1,4 +1,1 @@
 node_modules/
-
-# temporary files of tools/fetch_quiz_images.py while a download is in progress
-assets/quiz/.*.download

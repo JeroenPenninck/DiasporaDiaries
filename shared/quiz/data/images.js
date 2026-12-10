@@ -213,9 +213,8 @@ export const QUESTION_IMAGES = {
 
 export const IMAGE_DIR = 'assets/quiz/';
 
-// Images chosen and license-checked but not yet in assets/quiz/. To add a new image: give it an
-// entry above, list its key here and run `python3 tools/fetch_quiz_images.py`, which downloads it
-// and takes it off this list.
+// Images chosen and license-checked whose file is not yet in assets/quiz/: the game shows the line
+// emblem instead. Save the file as assets/quiz/<key>.jpg (at most 900 px) and remove its key here.
 export const PENDING = ['vives-de-bry'];
 
 export function imageFor(q) {
