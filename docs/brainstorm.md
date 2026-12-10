@@ -135,11 +135,16 @@ After a meeting with Dr. Shai Cohen: players have a short attention span and kno
 | Content | Food and music at most 10%, only as hooks that turn deeper; philosophy, science, law, economics, literature, printing, trade, art and religion |
 | Sources | Every item has sources and a draft/approved status; contested claims (Columbus a converso, fish and chips) only as nuanced myth-or-fact questions |
 | Look | "Sephardi ornament": indigo, gold and terracotta, zellige pattern, Andalusian arches, illuminated initials. Mobile first; standalone page that can be embedded full-screen |
-| Images | Public domain or openly licensed (Wikimedia Commons), shown in a horseshoe-arch window with caption, credit and license; line emblems where there is no image. Uncertain or imagined likenesses are allowed (user's decision, 2026-12-09) with a note explaining why: Columbus (Sebastiano del Piombo, 1519), Maimonides (Ugolino, 1744), Rembrandt's 1636 etching long called Menasseh ben Israel. 23 images in `assets/quiz/`, fetched with `tools/fetch_quiz_images.py` |
+| Images | Public domain or openly licensed (Wikimedia Commons), shown in a horseshoe-arch window with caption, credit and license; line emblems where there is no image. Uncertain or imagined likenesses are allowed (user's decision, 2026-12-09) with a note explaining why: Columbus (Sebastiano del Piombo, 1519), Maimonides (Ugolino, 1744), Rembrandt's 1636 etching long called Menasseh ben Israel. 23 images in `assets/quiz/` |
 | Tone | Warm and witty; serious on expulsion, the Inquisition and the Holocaust |
 | v1 scope | Full flow + Highlights + 2 chapters (Dutch Jerusalem, New World), 34 sourced draft questions; other chapters "coming soon" |
 
 **Front page (2026-12-09, user's decision):** More Than You Know is now the site's front page (`index.html`) with no tab bar; the earlier prototypes are kept unchanged but unlinked (`setup.html`, `play.html`, `atlas.html`, `guess.html`).
+
+**Candidates for future chapters (2026-12-10, user's request):** to be checked against sources when those chapters are written.
+- *Joseph Karo*, author of the Shulchan Aruch: born in Iberia, expelled as a child, later in the Ottoman Empire and Safed. For "The Ottoman refuge".
+- *Jerry Seinfeld*: his mother's family were Syrian Jews from Aleppo, his father's side Ashkenazi. Word with care (Syrian Jews are counted as Sephardi or Mizrahi). For "North Africa & the Middle East" or "The 20th-century moves".
+Added on 2026-12-10: Luis de Torres (Highlights) and Juan Luis Vives (The Dutch Jerusalem).
 
 **Open, for Dr. Cohen:** review of the 34 draft questions and 6 "Did you know?" cards; which opening works better after testing; which chapters to write next; image rights (Atlas images, archival portraits); how Sephardi Spaces will embed the game (iframe or link).
 
