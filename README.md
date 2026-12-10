@@ -1,42 +1,57 @@
 # Diaspora Diaries
 
-A browser game about the migrations and life stories of Sephardi figures, made for Sephardi Spaces (University of Miami).
+Browser games about Sephardi migration, made for Sephardi Spaces (University of Miami). The site is static (plain HTML, CSS and JavaScript modules, no build step) and is served with GitHub Pages from the root of the `main` branch.
 
-The game is a static site served with GitHub Pages from the `main` branch.
+## More Than You Know (the front page)
 
-## How the demo works
-For the first demo every option stays open, so the setup page (`setup.html`) lets the player combine three choices freely:
+`index.html` is **More Than You Know**, a trivia game about Sephardi culture and migration. It follows the December 2026 meeting with Dr. Shai Cohen: players often know only a little about Sephardi culture, so the game starts from something they already know (Spinoza, the poem on the Statue of Liberty, 1492) and then reveals the Sephardi story and the migration behind it.
 
-1. **Character:** one of 9 real figures. An optional box suggests characters from the player's first name, country and US state (see `docs/player-matching-design.md`).
-2. **Skill level:** Easy (hints), Medium, or Scholar (timer, extra distractors, a bonus question).
-3. **Game modes:** tick one to four of route plotting, life-story ordering, document puzzle, and choices and dilemmas. They are always played in that order.
+- **Opening:** no intro slide. The first screen is three "doors" that all hide a story, or, as a test variant, an easy first question (switch in the game's menu, or `?open=door` / `?open=easy`).
+- **Rounds of 5** mix four formats: multiple choice, myth or fact, tap the map (the clue gives the reason people went there) and quick order. Difficulty adapts to the player without a level picker; a wrong answer is never punished, and the story is revealed either way. An optional Scholar mode adds a 20-second timer.
+- **Structure:** a Highlights round, then a short migration intro, then a map of seven chapters. Two chapters are playable (The Dutch Jerusalem, New World); the other five are marked "coming soon".
+- **Depth on demand:** "Tell me more" opens the full story inside the game, and every story is kept in a journal with its sources. Links to Sephardi Spaces appear only in the journal and on round-end screens, so players are not sent away mid-round.
+- **Images:** archival images from Wikimedia Commons (public domain or openly licensed), each with caption, credit and license. Where a likeness is uncertain or imagined (Columbus, Maimonides, Rembrandt's 1636 "Menasseh"), a note under the image explains why.
+- **Embedding:** mobile-first and full-screen; `?embed=1` is for embedding the game in a Sephardi Spaces page. Progress stays in the player's browser.
 
-Every character has all four game modes. A playthrough is one life: the narrator's page, then each ticked game mode in turn (on Scholar, one bonus question at the end), followed by an ending map with the total score. Story framing (how the lives are introduced and connected) is still to be decided.
+### Content status
+All 34 questions and 6 "Did you know?" cards are drafts written from published sources and still need review by the Sephardi Spaces team. Every item lists its sources and has a status (`draft` or `approved`). The rule is to show only documented facts: no estimated or invented details.
 
-The **Atlas Explorer** tab (`atlas.html`) works on its own: it maps every place linked to a character, in four regional views. Opening a place lists the people linked to it and how: born, lived, passed through or died there, with the documented year and a short note. Clicking a person opens their page with the four game modes, played in any order; a place turns green when all its games are done. Progress stays in the browser.
+### Adding content
+- **Questions:** `shared/quiz/data/questions.js`. The comment at the top describes the fields of each format. `npm test` checks that every question is complete, sourced and uses known places.
+- **Chapters:** `shared/quiz/data/chapters.js` (set `status: 'ready'` once a chapter has enough questions for a round).
+- **"Did you know?" cards:** `shared/quiz/data/didyouknow.js`.
+- **Images:** give the image an entry in `shared/quiz/data/images.js` (caption, credit, license, Commons page, and a `note` if the likeness is uncertain), link it to a question in `QUESTION_IMAGES`, add its key to `PENDING`, then run `python3 tools/fetch_quiz_images.py` (needs Pillow). The script downloads the file, resizes it into `assets/quiz/` and takes it off `PENDING`. Wikimedia throttles anonymous downloads, so set `WIKIMEDIA_CONTACT` to your contact address when you run it; the address is never stored in the repository.
+- **Interface text:** all wording is in `shared/strings.js` (the `quiz` section), ready for translation.
 
-Characters: Gracia Mendes Nasi, Aaron Lopez, Emma Lazarus, Gershom Mendes Seixas, Benjamin N. Cardozo, Haym Salomon, Menasseh ben Israel, Samuel Pallache, Moses Elias Levy.
+## Earlier prototypes (not linked)
+These still work at their own addresses but are no longer linked from the front page:
 
-All story texts are drafts and still need review by the Sephardi Spaces team.
+- `setup.html` + `play.html`: **Play a life.** Choose one of 9 figures, a skill level and up to four game modes (route plotting, life-story ordering, document puzzle, choices and dilemmas), then play that life's migration. An optional box suggests figures from the player's first name and origin (see `docs/player-matching-design.md`).
+- `atlas.html`: **Atlas Explorer.** A map of every place linked to the 9 figures; each place shows who was born, lived, passed through or died there.
+- `guess.html`: **Whose Journey?** A migration route unfolds stop by stop and the player guesses whose life it is.
 
-The **Whose Journey?** tab (`guess.html`) is a separate quiz: a migration path unfolds on the map stop by stop, with the year of each move, and the player guesses whose life it is (5 journeys per game; 3 choices on Easy, 4 otherwise; on Scholar the map shows no place names and an early right answer earns up to 50 extra points).
-
-**More Than You Know** is the site's front page (`index.html`). Since December 2026 it is the only game shown: the earlier prototypes above (`setup.html`, `play.html`, `atlas.html`, `guess.html`) still work at their own addresses but are no longer linked from it. It is the trivia direction from the December 2026 meeting with Dr. Cohen: it starts from something the player already knows (Spinoza, the Statue of Liberty poem, 1492) and reveals the Sephardi story and migration behind it. There is no intro slide: the first screen is a question (or three "doors" that all hide a story). Rounds of 5 mix multiple choice, myth or fact, tap the map (the clue gives the reason to go there) and quick order; difficulty adapts without a level picker. After the Highlights round a short migration intro opens a map of seven chapters, two of them playable for now (The Dutch Jerusalem, New World). Every story is saved to a journal with its sources; links to Sephardi Spaces appear only there and on round-end screens. Archival images (public domain or openly licensed, from Wikimedia Commons) sit in `assets/quiz/` with their credits in `shared/quiz/data/images.js`; images still marked pending there can be fetched with `python3 tools/fetch_quiz_images.py` (needs Pillow). Add `?embed=1` for a full-screen embed, and `?open=door` or `?open=easy` to choose the opening (also in the game's menu).
+`quiz.html` (the earlier address of More Than You Know) forwards to the front page.
 
 ## Layout
-- `index.html` + `shared/quiz/`: More Than You Know, the front page (flow in `main.js`, question formats in `formats/`, content in `data/`); `quiz.html` forwards to it
-- `setup.html` + `shared/setup.js`: the setup page of the earlier prototype (not linked)
-- `play.html` + `shared/play.js`: one playthrough
-- `atlas.html` + `shared/atlas.js`: the Atlas Explorer tab
-- `guess.html` + `shared/guess.js`: the Whose Journey? tab
-- `shared/`: styles, interface strings (`strings.js`), map, mini-games, the shared play flow (`runner.js`) and matching
-- `shared/data/`: characters (with data for all four game modes), places, country lists and coastlines
-- `tools/`: the script that builds the coastline file, and the one that fetches the quiz images
-- `assets/quiz/`: archival images for the More Than You Know tab
+- `index.html` + `shared/quiz/`: More Than You Know
+  - `main.js`: the game flow (opening, rounds, reveal, intro, chapter map, journal, menu)
+  - `formats/`: the four question formats
+  - `adaptive.js`: adaptive difficulty and round assembly; `progress.js`: progress saved in the browser
+  - `data/`: chapters, questions, "Did you know?" cards and images
+  - `quiz.css`, `emblems.js`: the visual style and the line emblems
+- `assets/quiz/`: the archival images
+- `setup.html`, `play.html`, `atlas.html`, `guess.html` + `shared/*.js`: the earlier prototypes
+- `shared/`: shared styles, interface strings (`strings.js`), the map (`map.js`) and helpers
+- `shared/data/`: figures for the prototypes, places (also used by the quiz maps), country lists and coastlines
+- `tools/`: the coastline build script and the image fetch script
+- `tests/`: automated tests (`node --test`)
 - `docs/`: brainstorm log and design notes
 
-## Running locally
-The site uses ES modules, so open it through a local web server rather than as a file:
+## Working on it
+Make each change on its own short branch from `main`, one change per pull request. Before merging, run the tests and play a round in the browser.
+
+### Running locally
+The site uses JavaScript modules, so open it through a local web server rather than as a file:
 
 ```bash
 python3 -m http.server 8000
@@ -44,15 +59,18 @@ python3 -m http.server 8000
 
 Then visit http://localhost:8000.
 
-## Tests
+### Tests
 ```bash
 npm test
 ```
 
-## Map data
+### Map data
 Coastlines come from Natural Earth (1:50m land, public domain) via the `world-atlas` package. They are pre-built into `shared/data/land.js`, so the site needs no build step. To rebuild them:
 
 ```bash
 npm install
+```
+
+```bash
 npm run build:land
 ```
