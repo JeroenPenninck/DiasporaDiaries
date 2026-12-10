@@ -354,3 +354,85 @@ body.quiz .label { text-transform: none; letter-spacing: 0; font-style: italic; 
 .img-note { display: block; font-style: normal; margin: .35rem 0 .2rem; padding: .35rem .55rem;
   border-left: 2px solid var(--gold-line); background: rgba(214,178,94,.12); text-align: left; }
 .arch-figure.margin .img-note { padding: .2rem .35rem; color: var(--gold-soft); }
+
+/* ======================================================================
+   Desktop (64rem ≈ 1024 px and wider). Phones and tablets keep the layout above.
+   ====================================================================== */
+@media (min-width: 64rem) {
+  .stage { max-width: 78rem; padding-left: 2rem; padding-right: 2rem; }
+  /* screens that read best as one column keep a comfortable width */
+  .screen.opening, .screen.dyk, .screen.journal, .screen.intro { max-width: 60rem; margin: 0 auto; }
+  .screen.journal { max-width: 52rem; }
+
+  /* ---- question: card centred until answered, then question and answer side by side */
+  .screen.question { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; column-gap: 2rem; }
+  .screen.question .hud { width: 100%; }
+  .screen.question .q-card { width: 100%; max-width: 46rem; }
+  .screen.question .q-card.fmt-map { max-width: 52rem; } /* a larger map to tap */
+  .screen.question.answered { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; justify-items: stretch; }
+  .screen.question.answered .hud { grid-column: 1 / -1; }
+  .screen.question.answered .q-card { max-width: none; grid-column: 1; }
+  .screen.question.answered .reveal { grid-column: 2; margin-top: 0; position: sticky; top: 1.5rem; padding: 1.5rem 1.6rem 1.3rem; }
+  .reveal-text { font-size: 1.25rem; }
+  .arch-figure.margin { flex-basis: 9.5rem; }
+  .arch-figure.margin figcaption { font-size: .78rem; }
+
+  /* ---- opening: larger doors */
+  .door-prompt { font-size: 3rem; margin-bottom: 2rem; }
+  .doors { max-width: 54rem; gap: 1.6rem; }
+  .door-label { font-size: 1.15rem; }
+
+  /* ---- did you know */
+  .dyk-card { max-width: 44rem; margin-left: auto; margin-right: auto; }
+
+  /* ---- round end: summary on the left, the lit map on the right */
+  .end-card {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 2.2rem;
+    align-items: start; text-align: left; padding: 3rem 2.6rem 2rem;
+  }
+  .end-card > * { grid-column: 1; }
+  .end-card > .end-map { grid-column: 2; grid-row: 1 / span 9; margin: 0; align-self: center; }
+  .end-card .end-rosette .rosette { margin-top: 0; }
+  .end-card .teaser { margin-left: 0; }
+  .end-card .end-secondary, .end-card .explore ul { justify-content: flex-start; }
+  .end-card .stars-line { margin-bottom: .4rem; }
+
+  /* ---- chapter select: map on the left, chapters on the right */
+  .screen.chapter-select { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 2rem; align-items: start; }
+  .screen.chapter-select > .hud, .screen.chapter-select > .map-head, .screen.chapter-select > .map-foot { grid-column: 1 / -1; }
+  .screen.chapter-select > .chapter-map { grid-column: 1; position: sticky; top: 1.5rem; margin-top: 1rem; }
+  .screen.chapter-select > .chapters { grid-column: 2; }
+
+  /* ---- Tell me more: a wider sheet with a larger plate */
+  dialog.sheet { width: min(50rem, 92vw); }
+  .sheet-inner { padding: 1.8rem 2.2rem 1.5rem; }
+  .arch-figure.plate .arch-window { width: 15rem; }
+  .journal-body .arch-figure.plate .arch-window { width: 13rem; }
+}
+
+/* ---- pointer polish: clear hover and focus on what can be clicked (devices with a mouse) */
+@media (hover: hover) and (pointer: fine) {
+  .chapter.ready button { transition: transform .15s, box-shadow .15s; }
+  .chapter.ready button:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.3), 0 0 0 2px var(--gold-soft); }
+  .chapter.suggested button:hover { box-shadow: 0 0 0 3px var(--terracotta), 0 8px 24px rgba(214,178,94,.5); }
+  .order-card:hover:not(:disabled) { background: #fff3da; }
+  .journal-item summary:hover { background: #fff6e4; border-radius: .7rem; }
+  .icon-btn:hover { background: rgba(214,178,94,.15); }
+  .link-btn:hover { color: var(--gold); }
+  .end-card .link-btn:hover, .explore a:hover, .journal-body a:hover { color: var(--terracotta); }
+  .map .city.clickable:hover .ring { opacity: .9; }
+}
+/* keyboard focus on map places (SVG groups do not draw an outline) */
+.map .city.clickable:focus-visible .ring { opacity: 1; stroke: var(--gold); }
+.map .city.clickable:focus-visible .dot { fill: var(--gold); }
+
+/* Desktop: in Tell me more and the journal, the portrait sits beside the story like a book plate */
+@media (min-width: 64rem) {
+  .sheet-inner:has(> .arch-figure.plate), .journal-body:has(> .arch-figure.plate) {
+    display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: 2rem; align-items: start;
+  }
+  .sheet-inner:has(> .arch-figure.plate) > *, .journal-body:has(> .arch-figure.plate) > * { grid-column: 2; }
+  .sheet-inner > .arch-figure.plate, .journal-body > .arch-figure.plate { grid-column: 1; grid-row: 1 / span 12; margin-top: .4rem; position: sticky; top: 0; }
+  .journal-body .arch-figure.plate .arch-window { width: 13rem; }
+  .sheet .reveal-text { margin-top: .4rem; }
+}

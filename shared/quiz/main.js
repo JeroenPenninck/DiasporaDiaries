@@ -184,6 +184,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       }
       reveal.hidden = false;
       root.querySelector('.q-card').classList.add('answered');
+      root.classList.add('answered'); // desktop: question and answer side by side
       reveal.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
       reveal.querySelector('.more-btn').addEventListener('click', () => openMore(q));
       const next = reveal.querySelector('.next-btn');
@@ -467,6 +468,7 @@ function showChapterMap() {
     if (p.chapters[c.id]) map.setClass(c.anchor, 'done');
   });
   map.clickable(CHAPTERS.filter((c) => c.status === 'ready').map((c) => c.anchor));
+  map.el.setAttribute('role', 'group'); // holds clickable places, so not a plain image
   map.onPick((id) => { const c = CHAPTERS.find((x) => x.anchor === id); if (c) playRound(c.id); });
   root.querySelector('.chapter-map').append(map.el);
   root.querySelectorAll('.chapter button').forEach((b) => b.addEventListener('click', () => playRound(b.dataset.id)));

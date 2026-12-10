@@ -13,6 +13,7 @@ export function renderMap(q, slot, onAnswer) {
   const backdrop = q.from && !q.places.includes(q.from) ? [q.from] : [];
   const map = createMap({ places: q.places, backdrop, title: S.quiz.mapTitle });
   map.clickable(q.places);
+  map.el.setAttribute('role', 'group'); // holds clickable places, so not a plain image
   q.places.forEach((id) => map.setClass(id, 'hint'));
   slot.querySelector('.map-slot').append(map.el);
   const buttons = [...slot.querySelectorAll('.answer')];

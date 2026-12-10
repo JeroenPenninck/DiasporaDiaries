@@ -11,7 +11,7 @@ Browser games about Sephardi migration, made for Sephardi Spaces (University of 
 - **Structure:** a Highlights round, then a short migration intro, then a map of seven chapters. Two chapters are playable (The Dutch Jerusalem, New World); the other five are marked "coming soon".
 - **Depth on demand:** "Tell me more" opens the full story inside the game, and every story is kept in a journal with its sources. Links to Sephardi Spaces appear only in the journal and on round-end screens, so players are not sent away mid-round.
 - **Images:** archival images from Wikimedia Commons (public domain or openly licensed), each with caption, credit and license. Where a likeness is uncertain or imagined (Columbus, Maimonides, Rembrandt's 1636 "Menasseh"), a note under the image explains why.
-- **Embedding:** mobile-first and full-screen; `?embed=1` is for embedding the game in a Sephardi Spaces page. Progress stays in the player's browser.
+- **Screens:** built for both desktop and phone. On wide screens (from about 1024 px) the answer appears beside the question, the round-end screen and the chapter page use two columns, maps and portraits are larger, and "Tell me more" shows the image beside the story; phones and tablets keep the single-column layout. `?embed=1` is for embedding the game full-screen in a Sephardi Spaces page. Progress stays in the player's browser.
 
 ### Content status
 All 36 questions and 6 "Did you know?" cards are drafts written from published sources and still need review by the Sephardi Spaces team. Every item lists its sources and has a status (`draft` or `approved`). The rule is to show only documented facts: no estimated or invented details.
