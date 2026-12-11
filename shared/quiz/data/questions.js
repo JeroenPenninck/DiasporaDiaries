@@ -35,9 +35,12 @@ export const QUESTIONS = [
     options: ['Spain and Portugal (Iberia)', 'Morocco', 'Jerusalem'],
     answer: 0,
     reveal: 'Spain and Portugal. Sepharad is named once in the Bible (Obadiah 1:20); medieval Jews used it for the Iberian Peninsula.',
-    more: 'Today "Sephardi" is used more broadly, also for Jews of North Africa and the Middle East who follow Sephardi rites, even where their ancestors never lived in Iberia. Together with the Mizrahi communities, that whole family is where this game travels.',
+    more: 'The word is used in more than one way. Historically, Sephardim are the Jews of Iberia and the communities they founded after the expulsions of 1492 and 1497, from Amsterdam and Salonica to Fez and New York. Sephardi is also a rite: a way of praying and of living by Jewish law, following Joseph Karo\'s Shulchan Aruch (1565). Most Jews of North Africa and the Middle East adopted it, whether or not their families came from Iberia. Israel\'s Chief Rabbinate strengthens this wider use: it has two chief rabbis, one Ashkenazi and one Sephardi, and the communities of North Africa and the Middle East come under the Sephardi one. Mizrahi ("Eastern") is a different kind of word: not a rite but a sociological term from Israel. The two overlap without being the same. This game uses Sephardi in its historical sense and treats Mizrahi communities as a related but distinct world.',
     route: [],
-    source: [{ label: 'Encyclopaedia Britannica, "Sephardi"' }],
+    source: [
+      { label: 'Encyclopaedia Britannica, "Sephardi"' },
+      { label: 'Encyclopaedia Britannica, "chief rabbinate"', url: 'https://www.britannica.com/topic/chief-rabbinate' },
+    ],
   },
   {
     id: 'h-lazarus',

@@ -130,3 +130,14 @@ test('every image is licensed for reuse, credited, linked to its source and pres
     assert.ok(IMAGES[key], `${qid} -> unknown image ${key}`);
   }
 });
+
+test('classification labels use the Sephardi Spaces Archive terms and known questions', async () => {
+  const { CLASSIFICATIONS, QUESTION_CLASSIFICATION } = await import('../shared/quiz/data/classifications.js');
+  for (const [qid, c] of Object.entries(QUESTION_CLASSIFICATION)) {
+    assert.ok(questionById(qid), `label for unknown question ${qid}`);
+    assert.ok(CLASSIFICATIONS.includes(c.label), `${qid}: "${c.label}" is not an Archive classification`);
+    if (c.archive !== undefined) assert.ok(Number.isInteger(c.archive) && c.archive > 0, `${qid}: archive id`);
+  }
+  // The North Africa & Middle East chapter must label every story (Sephardi vs Mizrahi matters there).
+  questionsFor('east').forEach((q) => assert.ok(QUESTION_CLASSIFICATION[q.id], `${q.id} needs a classification`));
+});
