@@ -51,8 +51,11 @@ export const CHAPTERS = [
   {
     id: 'italy',
     title: 'Italy: ghettos and free ports',
-    // Venice ghetto 1516; Ferrara Bible 1553 (Spanish in Latin letters, dedicated to Doña Gracia);
-    // conversos burned at Ancona in 1555 and Doña Gracia's boycott of the port in 1556; Livorno.
+    // Venice ghetto 1516 (decree of 29 March). Ferrara Bible 1553: Spanish in Latin letters, translated
+    // word for word from the Hebrew (Ladino only in the old sense of that translation style), dedicated
+    // to Doña Gracia. Ancona: the bull Cum nimis absurdum (July 1555), then in spring 1556 about two
+    // dozen conversos burned (sources give 24 or 25), followed by Doña Gracia's boycott of the port.
+    // Livorno.
     era: 'Venice, Ferrara, Livorno, Ancona · 1490s–1700s',
     anchor: 'venice',
     status: 'soon',
@@ -91,10 +94,12 @@ export const CHAPTERS = [
   {
     id: 'shoah',
     title: 'Emigration and the Shoah',
-    // Moves to the Americas (e.g. Salonica and Smyrna to New York), the Shoah in Salonica (from March
-    // 1943), Rhodes (July 1944) and occupied Tunisia (1942–43), and the first violence in the Arab
-    // world such as the Farhud in Baghdad (June 1941).
-    era: 'Salonica, Rhodes, New York, Tunis · 1900–1945',
+    // Moves to the Americas (e.g. Salonica and Smyrna to New York), the Shoah in Sarajevo (from
+    // September 1941), Salonica (from March 1943), Rhodes (July 1944) and occupied Tunisia (1942–43),
+    // and the first violence in the Arab world such as the Farhud in Baghdad (June 1941).
+    // Death tolls: give the lowest documented figure with "at least", or a range with who says what;
+    // never a single uncertain number as fact.
+    era: 'Sarajevo, Salonica, Rhodes, New York, Tunis · 1900–1945',
     anchor: 'rhodes',
     status: 'soon',
     teaser: 'Ladino speakers at Ellis Island, and the communities of Salonica and Rhodes deported in 1943 and 1944.',
