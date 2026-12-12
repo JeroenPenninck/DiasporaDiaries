@@ -436,3 +436,13 @@ body.quiz .label { text-transform: none; letter-spacing: 0; font-style: italic; 
   .journal-body .arch-figure.plate .arch-window { width: 13rem; }
   .sheet .reveal-text { margin-top: .4rem; }
 }
+
+/* Sephardi Spaces classification of the question's person or community */
+.q-class {
+  display: inline-block; margin: 0 0 .5rem; padding: .1rem .65rem; border-radius: 999px;
+  border: 1px solid var(--gold-line); color: var(--ink-soft); background: rgba(214,178,94,.14);
+  font-size: .82rem; letter-spacing: .02em;
+}
+.q-class[hidden] { display: none; }
+.q-card.answered .q-class { animation: rise .35s ease-out; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

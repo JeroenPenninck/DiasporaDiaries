@@ -210,6 +210,7 @@ export const S = {
     close: 'Back to the game',
     sourcesLabel: 'Sources',
     likenessNote: 'Likeness uncertain: see Tell me more.',
+    classificationLabel: 'Sephardi Spaces classification:',
     draft: 'Draft',
     draftLong: 'Draft content, pending review by Sephardi Spaces (University of Miami)',
     dykLabel: 'Did you know?',
@@ -248,7 +249,7 @@ export const S = {
     intro: [
       { title: 'Sepharad', text: 'The Hebrew name for Iberia. For more than a thousand years Spain and Portugal were home to one of the great Jewish cultures: poets, philosophers, physicians and scholars.' },
       { title: 'Convert or leave', text: '1492 in Spain, 1497 in Portugal. Many left in order to stay who they were. Others converted, and some of their descendants would return to Judaism generations later, far away.' },
-      { title: 'From there, a world', text: 'Fez, Salonica, Amsterdam, Istanbul, Curaçao, New York… Sephardi life also embraced the Jews of North Africa and the Middle East, Sephardi and Mizrahi alike. Each place changed them, and they changed each place.' },
+      { title: 'From there, a world', text: 'Fez, Salonica, Amsterdam, Istanbul, Curaçao, New York… The exiles rebuilt Sepharad beside older Jewish communities of North Africa and the Middle East. Many of these took up the Sephardi rite, so "Sephardi" and "Mizrahi" are often used interchangeably: they overlap, but they are not the same. Each place changed them, and they changed each place.' },
     ],
     introNext: 'Next',
     introDone: 'Open the map',

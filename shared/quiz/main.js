@@ -9,6 +9,7 @@ import { CHAPTERS, HIGHLIGHTS, chapterById, EXPLORE_LINKS } from './data/chapter
 import { questionById, questionsFor, DOORS, EASY_OPENER } from './data/questions.js';
 import { DID_YOU_KNOW } from './data/didyouknow.js';
 import { imageFor } from './data/images.js';
+import { classificationFor } from './data/classifications.js';
 import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, startLevel } from './adaptive.js';
 import { getProgress, update, addDiscovery, markOpened, finishRound, resetProgress } from './progress.js';
 import { renderChoice } from './formats/choice.js';
@@ -66,6 +67,14 @@ function figure(img, cls, withLinks) {
     ? `<span class="img-note">${esc(cls === 'margin' ? Q.likenessNote : img.note)}</span>`
     : '';
   return `<figure class="arch-figure ${cls}">${archImage(img)}<figcaption>${esc(img.caption)}${note}<span class="img-credit">${credit}</span></figcaption></figure>`;
+}
+
+/** The Sephardi Spaces Archive classification of the question's person or community.
+ *  In Scholar mode it appears only after answering, so it cannot hint at the answer. */
+function classLabel(q) {
+  const c = classificationFor(q);
+  if (!c) return '';
+  return `<p class="q-class" ${getProgress().scholar ? 'hidden' : ''}><span class="visually-hidden">${esc(Q.classificationLabel)} </span>${esc(c.label)}</p>`;
 }
 
 function draftStamp() {
@@ -154,6 +163,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
         ${q.status === 'draft' ? draftStamp() : ''}
         <div class="q-emblem">${emblem(q.emblem)}</div>
         <p class="kicker">${esc(opts.kicker || q.hook)}</p>
+        ${classLabel(q)}
         <h1 class="prompt">${esc(q.prompt)}</h1>
         <div class="fmt"></div>
         <p class="timer" aria-live="off"></p>
@@ -185,6 +195,8 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       reveal.hidden = false;
       root.querySelector('.q-card').classList.add('answered');
       root.classList.add('answered'); // desktop: question and answer side by side
+      const label = root.querySelector('.q-class');
+      if (label) label.hidden = false; // Scholar mode keeps it back until now
       reveal.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
       reveal.querySelector('.more-btn').addEventListener('click', () => openMore(q));
       const next = reveal.querySelector('.next-btn');
