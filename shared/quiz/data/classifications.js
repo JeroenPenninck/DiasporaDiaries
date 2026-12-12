@@ -51,6 +51,15 @@ export const QUESTION_CLASSIFICATION = {
   'n-seixas': { label: 'Western Sephardi', archive: 52 },
   'n-yulee': { label: 'North African Sephardi', archive: 59 },
   'n-charleston': { label: 'Western Sephardi', archive: 145 }, // Isaac Harby
+  // Italy: ghettos and free ports
+  'it-ancona': { label: 'Crypto-Sephardi (Converso Legacy)' }, // Portuguese conversos of Ancona
+  'it-ferrara': { label: 'Crypto-Sephardi (Converso Legacy)' }, // printed for returning conversos
+  // Emigration and the Shoah
+  'sh-sarajevo': { label: 'Eastern Sephardi' }, // Sephardi community in Ottoman lands since the 1500s
+  'sh-farhud': { label: 'Mizrahi Sephardi' }, // the Jews of Baghdad
+  // North Africa & the Middle East
+  'e-tripoli': { label: 'North African Sephardi' }, // the Jews of Libya
+  'e-aleppo': { label: 'Mizrahi Sephardi' }, // both Sephardi and Mizrahi roots; see the question
 };
 
 export function classificationFor(q) {

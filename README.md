@@ -15,7 +15,7 @@ Browser games about Sephardi migration, made for Sephardi Spaces (University of 
 - **Screens:** built for both desktop and phone. On wide screens (from about 1024 px) the answer appears beside the question, the round-end screen and the chapter page use two columns, maps and portraits are larger, and "Tell me more" shows the image beside the story; phones and tablets keep the single-column layout. `?embed=1` is for embedding the game full-screen in a Sephardi Spaces page. Progress stays in the player's browser.
 
 ### Content status
-All 36 questions and 6 "Did you know?" cards are drafts written from published sources and still need review by the Sephardi Spaces team. Every item lists its sources and has a status (`draft` or `approved`). The rule is to show only documented facts: no estimated or invented details.
+All 42 questions (6 of them for chapters that are not yet playable) and 6 "Did you know?" cards are drafts written from published sources and still need review by the Sephardi Spaces team. Every item lists its sources and has a status (`draft` or `approved`). The rule is to show only documented facts: no estimated or invented details.
 
 ### Adding content
 - **Questions:** `shared/quiz/data/questions.js`. The comment at the top describes the fields of each format. `npm test` checks that every question is complete, sourced and uses known places.

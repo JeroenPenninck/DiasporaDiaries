@@ -59,7 +59,7 @@ export const CHAPTERS = [
     era: 'Venice, Ferrara, Livorno, Ancona · 1490s–1700s',
     anchor: 'venice',
     status: 'soon',
-    teaser: 'The first ghetto, a Bible printed in Spanish for former conversos, and a boycott led by Doña Gracia.',
+    teaser: 'The first ghetto, a Bible translated word for word into Spanish for former conversos, and the boycott Doña Gracia led after the burnings at Ancona in 1556.',
   },
   {
     id: 'ottoman',
