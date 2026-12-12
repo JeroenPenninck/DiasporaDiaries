@@ -165,5 +165,26 @@ Added on 2026-12-10: Luis de Torres (Highlights) and Juan Luis Vives (The Dutch 
 
 **Open, for Dr. Cohen:** review of the 34 draft questions and 6 "Did you know?" cards; which opening works better after testing; which chapters to write next; image rights (Atlas images, archival portraits); how Sephardi Spaces will embed the game (iframe or link).
 
+## Research: the In Flanders Fields Museum's personal stories (2026-12-05)
+Background for the player matching (`docs/player-matching-design.md`). The museum in Ypres links each visitor to real people from the First World War. The research rested on search-engine summaries, because the museum's own pages could not be opened; details marked *unconfirmed* need checking before they are cited.
+
+**How the museum does it**
+- Since 2012 every visitor gets a poppy bracelet with a chip. It sets the visit language and links the visitor to four real people, whose stories are read at four kiosks along the chronological route. Where possible, one of the four comes from the visitor's own province. At the exit, the stories can be sent to the visitor's e-mail or phone.
+- Sources disagree on what visitors enter: age and origin, nationality and age group, or age, gender, birthplace and language.
+- The newer kiosks let visitors choose a companion on a world map of where people were born or lived, with stories adapted for children. A second person who lived the same war differently is shown alongside. *Unconfirmed:* the launch date, the reason for the change, the "No, rather not" opt-out and the children's toggle.
+- The stories follow a fixed arc: life before the war, how the war reached them, the war itself, and life after it for survivors. They sit next to the museum's Names List (Namenlijst) of over 500,000 people from more than 100 countries who died in Belgium.
+- A larger renewal of the museum is planned, with a new main exhibition expected in 2029.
+
+**What it suggests for this game**
+- The move from automatic matching to choice hints that matching on origin alone breaks down for visitors from places with few stories. Hence: offer a choice, explain the match, and have a fallback that is still a story.
+- Precedents with the same mechanic: the US Holocaust Memorial Museum's identification cards (matched by age and gender, about half of them survivors), Titanic exhibition boarding passes, and passenger cards at the emigration museums in Bremerhaven and Hamburg.
+- Guardrails from the critiques:
+  - Say "meet" or "follow", never "you are". Over-identification is the main criticism of persona cards.
+  - Matching by nationality can turn history into "your side".
+  - A death revealed at the end can turn into a suspense payoff.
+  - Take care with children.
+  - Real people speak only through documented words; no AI chatbot of a real person (the Anne Frank chatbot drew strong criticism).
+- No study found measures whether persona cards build empathy. Research on historical empathy says emotion works only together with historical context, so a match should lead into the documented story, not replace it.
+
 ## Next step
 Choose the story frame (possibly a hybrid), then draft the three curated journeys (5 stops each, from the Atlas routes) and the "surprise me" pool, each figure with a route, a mini-game type and a 2-minute life-story outline, for Dr. Cohen's review.
