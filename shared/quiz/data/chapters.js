@@ -9,44 +9,70 @@ export const HIGHLIGHTS = {
   status: 'ready',
 };
 
-// In chronological order: this is also the suggested path.
+// In chronological order: this is also the suggested path. Chapter list settled with the user
+// on 2026-12-11/12: the whole Sephardi story, one chapter per major centre or period, written one
+// at a time in the order Dr. Cohen chooses. A chapter can hold questions with different Archive
+// classifications (see classifications.js).
 export const CHAPTERS = [
   {
     id: 'sepharad',
     title: 'Sepharad before 1492',
-    era: 'Córdoba, Toledo, Granada · 900s–1400s',
+    // "Sepharad" became the usual Hebrew name for Iberia from the end of the 700s (Encyclopaedia
+    // Judaica, "Sepharad"). The Roman and Visigothic centuries come as a prologue question or card,
+    // labelled as "before Sepharad".
+    era: 'Córdoba, Toledo, Granada · 800s–1492',
     anchor: 'cordoba',
     status: 'soon',
-    teaser: 'Poets, philosophers and royal physicians: the Jewish world of medieval Iberia.',
+    teaser: 'Poets, philosophers and royal physicians, and Jews who lived in Iberia long before anyone called it Sepharad.',
   },
   {
     id: 'expulsion',
     title: 'Convert or leave',
-    era: 'Spain and Portugal · 1391–1500s',
+    // Open-ended: from the riots of 1391 through the Inquisition in Spain, Portugal and Spanish
+    // America (Lima 1639, Mexico City 1649) to descendants of conversos who are a distinct group today.
+    era: 'Spain, Portugal and Spanish America · 1391 to today',
     anchor: 'seville',
     status: 'soon',
-    teaser: '1492 in Spain, 1497 in Portugal: the choice that scattered a people.',
+    teaser: '1492 in Spain, 1497 in Portugal: the choice that scattered a people, and converso families whose story has not ended.',
   },
   {
     id: 'dutch',
     title: 'The Dutch Jerusalem',
-    era: 'Antwerp, Amsterdam, London · 1500s–1700s',
+    // Amsterdam, Antwerp and London are the core. Hamburg, Bordeaux and Bayonne are included because
+    // they belonged to the same network of the "Portuguese nation": New Christian merchants on the
+    // route from Iberia over the Pyrenees to Bayonne and Bordeaux and on to Amsterdam and London,
+    // and families moving both ways between Amsterdam and Hamburg, tied by trade, kinship and mutual
+    // aid. Each of their questions must make that link to Amsterdam explicit.
+    era: 'Antwerp, Amsterdam, London, with Hamburg, Bordeaux and Bayonne · 1500s–1700s',
     anchor: 'amsterdam',
     status: 'ready',
-    teaser: 'How a city with no Inquisition became the "Dutch Jerusalem", and who was banned there.',
+    teaser: 'How a city with no Inquisition became the "Dutch Jerusalem", who was banned there, and how its Portuguese network reached Hamburg, Bordeaux and Bayonne.',
+  },
+  {
+    id: 'italy',
+    title: 'Italy: ghettos and free ports',
+    // Venice ghetto 1516; Ferrara Bible 1553 (Spanish in Latin letters, dedicated to Doña Gracia);
+    // conversos burned at Ancona in 1555 and Doña Gracia's boycott of the port in 1556; Livorno.
+    era: 'Venice, Ferrara, Livorno, Ancona · 1490s–1700s',
+    anchor: 'venice',
+    status: 'soon',
+    teaser: 'The first ghetto, a Bible printed in Spanish for former conversos, and a boycott led by Doña Gracia.',
   },
   {
     id: 'ottoman',
     title: 'The Ottoman refuge',
-    era: 'Salonica, Istanbul, Smyrna · 1492–1900s',
+    // Includes the Land of Israel under Ottoman rule: Safed (Joseph Karo, kabbalah), Tiberias, Jerusalem.
+    era: 'Salonica, Istanbul, Smyrna, Safed · 1492–1900s',
     anchor: 'salonica',
     status: 'soon',
-    teaser: 'Where Spanish lived on as Ladino, and printing presses ran in Hebrew letters.',
+    teaser: 'Where Spanish lived on as Ladino, and where Joseph Karo wrote the code of Jewish law still used today.',
   },
   {
     id: 'newworld',
     title: 'New World',
-    era: 'Curaçao, New York, Newport, Charleston · 1600s–1800s',
+    // The whole hemisphere before 1900: Dutch Brazil, the Caribbean (Curaçao, Suriname, Jamaica,
+    // St Thomas) and North America. Moves within one country count (Dr. Cohen, 10 Dec 2026).
+    era: 'Recife, Curaçao, Suriname, New York, Newport, Charleston · 1600s–1800s',
     anchor: 'newyork',
     status: 'ready',
     teaser: '23 refugees, one angry governor, and a letter from George Washington.',
@@ -54,18 +80,44 @@ export const CHAPTERS = [
   {
     id: 'east',
     title: 'North Africa & the Middle East',
-    era: 'Fez, Tunis, Cairo, Baghdad · through the centuries',
+    // One chapter: the overlap between Sephardi exiles and the older Mizrahi communities is the point.
+    // Each question carries an Archive classification so the two stay distinct. Yemenite and
+    // Bukharian Jews are not included for now (user's decision, 2026-12-12).
+    era: 'Fez, Tunis, Cairo, Aleppo, Baghdad · through the centuries',
     anchor: 'fez',
     status: 'soon',
     teaser: 'Sephardi and Mizrahi worlds, from the Atlas mountains to the Tigris.',
   },
   {
-    id: 'modern',
-    title: 'The 20th-century moves',
-    era: 'Ellis Island, Israel, France, Miami · 1900s',
-    anchor: 'miami',
+    id: 'shoah',
+    title: 'Emigration and the Shoah',
+    // Moves to the Americas (e.g. Salonica and Smyrna to New York), the Shoah in Salonica (from March
+    // 1943), Rhodes (July 1944) and occupied Tunisia (1942–43), and the first violence in the Arab
+    // world such as the Farhud in Baghdad (June 1941).
+    era: 'Salonica, Rhodes, New York, Tunis · 1900–1945',
+    anchor: 'rhodes',
     status: 'soon',
-    teaser: 'Ladino speakers at Ellis Island, exits from the Arab world, and new homes in Miami.',
+    teaser: 'Ladino speakers at Ellis Island, and the communities of Salonica and Rhodes deported in 1943 and 1944.',
+  },
+  {
+    id: 'after1948',
+    title: '1948 and after',
+    // The founding of Israel, the waves of aliyah, the violence and departures from the Arab world
+    // (Tripoli 1945, Aleppo and Aden 1947, Egypt after 1956), new homes in France, Montreal, Miami.
+    era: 'Israel, Paris, Montreal, Miami · 1948–1990',
+    anchor: 'jerusalem',
+    status: 'soon',
+    teaser: 'A new state, the end of communities that had lived in the Arab world for centuries, and new homes from Paris to Miami.',
+  },
+  {
+    id: 'today',
+    title: 'Sephardim today',
+    // From 1992: 500 years after the expulsion, King Juan Carlos visited Madrid's Beth Yaacov
+    // synagogue (31 March 1992). Contemporary figures (Dr. Cohen's list) go here and into Highlights.
+    era: 'Since 1992',
+    anchor: 'madrid',
+    status: 'soon',
+    teaser: 'Five hundred years after the expulsion: a king in a Madrid synagogue, new passports, and living Sephardi lives.',
   },
 ];
 

@@ -141,3 +141,9 @@ test('classification labels use the Sephardi Spaces Archive terms and known ques
   // The North Africa & Middle East chapter must label every story (Sephardi vs Mizrahi matters there).
   questionsFor('east').forEach((q) => assert.ok(QUESTION_CLASSIFICATION[q.id], `${q.id} needs a classification`));
 });
+
+test('every chapter has its own pin on the map', () => {
+  const anchors = CHAPTERS.map((c) => c.anchor);
+  assert.equal(new Set(anchors).size, anchors.length, 'two chapters share a map pin');
+  CHAPTERS.forEach((c) => assert.ok(c.title && c.era && c.teaser && ['ready', 'soon'].includes(c.status), c.id));
+});

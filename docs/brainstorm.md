@@ -145,6 +145,19 @@ After a meeting with Dr. Shai Cohen: players have a short attention span and kno
 
 **Sephardi and Mizrahi (2026-12-11):** Dr. Cohen's boundary (email of 10 Dec 2026): Sepharad = the Iberian Peninsula and the communities founded after the expulsions; Mizrahi communities can be included ("Sephardi-Mizrahi") but kept clearly distinct; Yemenite or Bukharian Jews are not included just because some follow the Sephardi rite. Migration within one country counts as much as across borders. He is researching the most-searched people of Sephardic origin to add contemporary figures. The game now explains the word's uses (historical, the rite, Israel's Chief Rabbinate with an Ashkenazi and a Sephardi chief rabbi, Mizrahi as a sociological term; after Mellah Memories) and labels questions with the Archive's classifications. Labels chosen by the game (person not in the Archive) are marked in classifications.js for his review: Spinoza, Pissarro, Maimonides, Luis de Torres, Vives and the community questions.
 
+**Chapter plan (2026-12-11/12):** the game covers the whole Sephardi story, one chapter per major centre or period, written one at a time in the order Dr. Cohen chooses (scope, era lines and the reasons are in `shared/quiz/data/chapters.js`):
+1. Sepharad before 1492 (800s–1492; "Sepharad" became the usual Hebrew name for Iberia from the end of the 700s; the Roman and Visigothic centuries as a prologue "before Sepharad").
+2. Convert or leave (1391 to today, open-ended: the Inquisition in Spain, Portugal and Spanish America, e.g. Lima 1639 and Mexico City 1649, and descendants of conversos who form distinct groups today).
+3. The Dutch Jerusalem (Antwerp, Amsterdam, London; Hamburg, Bordeaux and Bayonne included, but not as the main part, and always through their link to Amsterdam: the same "Portuguese nation" network of New Christian merchants, families and mutual aid).
+4. Italy: ghettos and free ports (Venice ghetto 1516, Ferrara Bible 1553, conversos burned at Ancona 1555 and Doña Gracia's boycott 1556, Livorno).
+5. The Ottoman refuge (with Safed, Tiberias and Jerusalem).
+6. New World (the whole hemisphere: Dutch Brazil, the Caribbean, North America; moves within one country count).
+7. North Africa & the Middle East (one chapter, not split: too much crossover; labels keep Sephardi and Mizrahi distinct; Yemenite and Bukharian Jews not included for now).
+8. Emigration and the Shoah (1900–1945: Salonica from March 1943, Rhodes July 1944, occupied Tunisia, the Farhud June 1941).
+9. 1948 and after (to about 1990: founding of Israel, waves of aliyah, violence and departures from the Arab world, new homes in France, Montreal, Miami).
+10. Sephardim today (since 1992: King Juan Carlos at Madrid's Beth Yaacov synagogue on 31 March 1992; contemporary figures).
+Dates fact-checked on 2026-12-12; death tolls of the 1940s violence differ between sources and need academic sources before use.
+
 **Candidates for future chapters (2026-12-10, user's request):** to be checked against sources when those chapters are written.
 - *Joseph Karo*, author of the Shulchan Aruch: born in Iberia, expelled as a child, later in the Ottoman Empire and Safed. For "The Ottoman refuge".
 - *Jerry Seinfeld*: his mother's family were Syrian Jews from Aleppo, his father's side Ashkenazi. Word with care (Syrian Jews are counted as Sephardi or Mizrahi). For "North Africa & the Middle East" or "The 20th-century moves".
