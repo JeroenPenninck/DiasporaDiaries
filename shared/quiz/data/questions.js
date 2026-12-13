@@ -263,6 +263,24 @@ export const QUESTIONS = [
     ],
   },
   {
+    id: 'h-eisenkot',
+    chapter: 'highlights',
+    format: 'choice',
+    difficulty: 1,
+    emblem: 'star',
+    hook: 'Israel\'s new prime minister.',
+    prompt: 'Gadi Eisenkot became Israel\'s prime minister in December 2026. Where did his parents come from?',
+    options: ['Germany', 'Morocco', 'Poland'],
+    answer: 1,
+    reveal: 'Morocco. His father was born in Marrakesh and his mother in Casablanca; they came to Israel from the town of Safi.',
+    more: 'Eisenkot was born in Tiberias in 1960 and grew up in Eilat, where his father worked in the Timna copper mines. His surname sounds German, but it comes from the Moroccan Jewish name Azencot (also Azenkot), from a Berber word for "gazelle"; a clerk is thought to have changed it when his father immigrated. He was the army\'s 21st chief of staff (2015–2019) and was sworn in as prime minister on 10 December 2026, the first of Moroccan Sephardi heritage.',
+    route: ['safi', 'tiberias', 'eilat'],
+    source: [
+      { label: 'Sephardi Spaces Archive, "Gadi Eisenkot"', url: 'https://sepharad.miami.edu/character/320/' },
+      { label: 'Wikipedia, "Gadi Eisenkot"', url: 'https://en.wikipedia.org/wiki/Gadi_Eisenkot' },
+    ],
+  },
+  {
     id: 'h-timeline',
     chapter: 'highlights',
     format: 'order',
@@ -769,16 +787,15 @@ export const EASY_OPENER = 'h-sepharad';
 // The question that opens the "Seinfeld" variant: a famous face with a surprise family story.
 export const SEINFELD_OPENER = 'h-seinfeld';
 
-// The "pick a game" variant: three tiles, one per format other than multiple choice.
-export const GAME_DOORS = [
-  { id: 'h-1492', emblem: 'ship', label: 'Myth or fact' },
-  { id: 'h-ottoman', emblem: 'arch', label: 'Tap the map' },
-  { id: 'h-timeline', emblem: 'key', label: 'Put in order' },
-];
+// The question that opens the "Eisenkot" variant: Israel's prime minister since December 2026.
+export const EISENKOT_OPENER = 'h-eisenkot';
 
 // Questions that are always in the player's first round, whatever the opening (user, 2026-12-13).
 export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER];
 
-// The openings that the random split chooses between, for playtests (nothing is counted).
-// A player keeps the opening they were given; ?open=<id> or the menu can set it.
-export const OPENINGS = ['door', 'easy', 'seinfeld', 'games'];
+// The openings drawn at random at every start (nothing is counted). To test one: ?open=<id>, or
+// developer mode in the menu.
+export const OPENINGS = ['door', 'easy', 'seinfeld', 'eisenkot'];
+
+// The question that opens each single-question opening.
+export const OPENERS = { easy: EASY_OPENER, seinfeld: SEINFELD_OPENER, eisenkot: EISENKOT_OPENER };

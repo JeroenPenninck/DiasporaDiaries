@@ -186,6 +186,13 @@ export const IMAGES = {
     license: 'CC BY-SA 2.0',
     page: `${COMMONS}File:Jerry_Seinfeld_(27193732028).jpg`,
   },
+  eisenkot: {
+    alt: 'Portrait of Gadi Eisenkot in a dark suit and white shirt',
+    caption: 'Gadi Eisenkot, June 2026.',
+    credit: 'Photo: Yahav Trudler (Yahav Studio), 2026. CC BY-SA 3.0.',
+    license: 'CC BY-SA 3.0',
+    page: `${COMMONS}File:Gadi_Eisenkot_2_(cropped).jpg`,
+  },
   'seinfeld-2010': {
     alt: 'Jerry Seinfeld, smiling, in glasses, a grey suit and a dotted tie',
     caption: 'Jerry Seinfeld at the Tribeca Film Festival, New York, April 2010.',
@@ -208,6 +215,7 @@ export const QUESTION_IMAGES = {
   'h-ladino': 'avanti-1912',
   'h-disraeli': 'disraeli',
   'h-seinfeld': 'seinfeld-young',
+  'h-eisenkot': 'eisenkot',
   'd-amsterdam': 'esnoga-de-witte',
   'd-press': 'menasseh-1642',
   'd-humble': 'rembrandt-1636',
@@ -230,13 +238,14 @@ export const QUESTION_IMAGES = {
 // Used for questions that can be the very first one a player sees.
 export const CARD_IMAGES = {
   'h-seinfeld': 'seinfeld-2010',
+  'h-eisenkot': 'eisenkot',
 };
 
 export const IMAGE_DIR = 'assets/quiz/';
 
 // Images chosen and license-checked whose file is not yet in assets/quiz/: the game shows the line
 // emblem instead. Save the file as assets/quiz/<key>.jpg (at most 900 px) and remove its key here.
-export const PENDING = [];
+export const PENDING = ['eisenkot'];
 
 export function imageFor(q, map = QUESTION_IMAGES) {
   const key = q && map[q.id];
