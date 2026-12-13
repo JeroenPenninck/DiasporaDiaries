@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { QUESTIONS, DOORS, EASY_OPENER, OPENERS, OPENINGS, FIRST_ROUND, questionById, questionsFor } from '../shared/quiz/data/questions.js';
+import { QUESTIONS, EASY_OPENER, OPENERS, OPENINGS, FIRST_ROUND, questionById, questionsFor } from '../shared/quiz/data/questions.js';
 import { CHAPTERS } from '../shared/quiz/data/chapters.js';
 import { DID_YOU_KNOW } from '../shared/quiz/data/didyouknow.js';
 import { EMBLEM_NAMES } from '../shared/quiz/emblems.js';
 import { PLACES } from '../shared/data/places.js';
-import { nextLevel, pickNext, needsVariety, forcedSlots, ROUND_SIZE } from '../shared/quiz/adaptive.js';
+import { nextLevel, pickNext, needsVariety, planRound, FOLLOW, ROUND_SIZE } from '../shared/quiz/adaptive.js';
 
 const seq = (...values) => { let i = 0; return () => values[i++ % values.length]; };
 
@@ -44,6 +44,9 @@ test('each format carries what it needs', () => {
         assert.ok(c.text && c.year, q.id);
         assert.doesNotMatch(c.text, /\b(born|dies|died|death|birth)\b/i, `${q.id}: no birth or death cards`);
       });
+    } else if (q.format === 'doors') {
+      assert.equal(q.doors.length, 3, q.id);
+      q.doors.forEach((d) => assert.ok(questionById(d.id) && d.label && EMBLEM_NAMES.includes(d.emblem), `${q.id} door ${d.id}`));
     } else {
       assert.fail(`${q.id} unknown format ${q.format}`);
     }
@@ -61,35 +64,42 @@ test('ready chapters have enough questions for a round, with every format in the
 });
 
 test('openings start with an easy question', () => {
-  DOORS.map((d) => d.id).concat(Object.values(OPENERS)).forEach((id) => {
+  Object.values(OPENERS).forEach((id) => {
     const q = questionById(id);
     assert.ok(q, `missing ${id}`);
     assert.equal(q.chapter, 'highlights');
     assert.equal(q.difficulty, 1, `${id} should be easy`);
   });
-  assert.equal(DOORS.length, 3);
+  assert.equal(questionById('h-doors').doors.length, 3);
   assert.deepEqual(OPENINGS, ['door', 'easy', 'seinfeld', 'eisenkot']);
   Object.keys(OPENERS).forEach((o) => assert.ok(OPENINGS.includes(o), `opener for unknown opening ${o}`));
   assert.equal(EASY_OPENER, OPENERS.easy);
 });
 
-test('the first round always holds the Seinfeld and the easy question, whatever the opening', () => {
-  assert.deepEqual(FIRST_ROUND, ['h-sepharad', 'h-seinfeld']);
-  assert.deepEqual(forcedSlots(1), [2]);
-  assert.deepEqual(forcedSlots(2), [1, 3]);
-  assert.deepEqual(forcedSlots(0), []);
-  const openers = DOORS.map((d) => d.id).concat(Object.values(OPENERS));
-  for (const first of openers) {
-    const forced = FIRST_ROUND.filter((id) => id !== first);
-    const slots = forcedSlots(forced.length);
-    const round = [first];
-    for (let n = 1; n < ROUND_SIZE; n++) {
-      const s = slots.indexOf(n);
-      round.push(s >= 0 ? forced[s] : `picked-${n}`);
-    }
-    FIRST_ROUND.forEach((id) => assert.ok(round.includes(id), `${first}: round lacks ${id}`));
-    assert.equal(new Set(round).size, ROUND_SIZE, `${first}: a question twice`);
+test('the first round: the fixed questions, then the doors and the question behind the picked door', () => {
+  assert.deepEqual(FIRST_ROUND, ['h-sepharad', 'h-seinfeld', 'h-eisenkot', 'h-doors']);
+  const plan = (first, rand) => planRound(first, FIRST_ROUND, 'h-doors', ROUND_SIZE, rand);
+  const sorted = (ids) => [...ids].sort();
+  for (let run = 0; run < 30; run++) {
+    const p1 = plan('h-sepharad');
+    assert.deepEqual([p1[0], ...p1.slice(3)], ['h-sepharad', 'h-doors', FOLLOW]);
+    assert.deepEqual(sorted(p1.slice(1, 3)), ['h-eisenkot', 'h-seinfeld']);
+    const p2 = plan('h-doors');
+    assert.deepEqual(p2.slice(0, 2), ['h-doors', FOLLOW]);
+    assert.deepEqual(sorted(p2.slice(2)), ['h-eisenkot', 'h-seinfeld', 'h-sepharad']);
   }
+  // The order of the other fixed questions is shuffled: both orders occur.
+  assert.deepEqual(plan('h-sepharad', () => 0.9).slice(1, 3), ['h-seinfeld', 'h-eisenkot']);
+  assert.deepEqual(plan('h-sepharad', () => 0).slice(1, 3), ['h-eisenkot', 'h-seinfeld']);
+  assert.deepEqual(planRound(undefined), [null, null, null, null, null], 'later rounds are picked freely');
+  Object.values(OPENERS).forEach((first) => {
+    const p = plan(first);
+    assert.equal(p.length, ROUND_SIZE);
+    FIRST_ROUND.forEach((id) => assert.ok(p.includes(id), `${first}: round lacks ${id}`));
+    assert.equal(p[p.indexOf('h-doors') + 1], FOLLOW, `${first}: the door's question follows the doors`);
+  });
+  // The questions behind the doors are not in the first round otherwise.
+  questionById('h-doors').doors.forEach((d) => assert.ok(!FIRST_ROUND.includes(d.id), d.id));
 });
 
 test('did-you-know cards have sources', () => {

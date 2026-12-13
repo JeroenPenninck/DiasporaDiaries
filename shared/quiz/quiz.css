@@ -210,6 +210,9 @@ body.quiz .q-card .btn.view-toggle[aria-pressed="true"] { background: var(--parc
 .door.also .door-arch { box-shadow: inset 0 0 0 5px var(--indigo-deep), inset 0 0 0 6px var(--gold), 0 0 22px rgba(214,178,94,.45); }
 .door:disabled { cursor: default; }
 .door-win { margin-top: 1.4rem; animation: rise .35s ease-out; }
+/* the doors as a question, on the parchment card */
+.fmt-doors .doors { margin-top: .4rem; }
+.fmt-doors .door-label { color: var(--ink); }
 .door-win p { font-size: 1.3rem; color: var(--gold-soft); font-style: italic; margin: 0 0 .5rem; }
 
 /* ---------- did you know */

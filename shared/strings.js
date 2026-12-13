@@ -189,9 +189,6 @@ export const S = {
   quiz: {
     title: 'More Than You Know',
     subtitle: 'Sephardi lives, ideas and journeys',
-    doorPrompt: 'Which one has a Sephardi story?',
-    doorWin: 'Good eye. In fact, they all do.',
-    doorStart: 'Start with your pick',
     easyKicker: 'Quick one to begin',
     questionOf: 'Question {n} of {total}',
     myth: 'Myth',

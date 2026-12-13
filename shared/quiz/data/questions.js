@@ -25,6 +25,24 @@ const COLUMBUS_JOURNAL = { label: 'Journal of Columbus, first voyage (Las Casas 
 export const QUESTIONS = [
   // ---------------------------------------------------------------- Highlights
   {
+    id: 'h-doors',
+    chapter: 'highlights',
+    format: 'doors',
+    difficulty: 1,
+    emblem: 'arch',
+    hook: 'Three doors, three famous names.',
+    prompt: 'Which one has a Sephardi story?',
+    doors: [
+      { id: 'h-spinoza', emblem: 'quill', label: 'A philosopher' },
+      { id: 'h-lazarus', emblem: 'torch', label: 'A famous poem' },
+      { id: 'h-pissarro', emblem: 'palette', label: 'A painter' },
+    ],
+    reveal: 'Good eye. In fact, they all do. Next: the story behind the door you picked.',
+    more: 'Behind the doors: Baruch Spinoza, the philosopher who wrote the Ethics; Emma Lazarus, poet, essayist and translator; and Camille Pissarro, the only painter to show work at all eight Impressionist exhibitions. All three came from Sephardi families. The next question is about the one you picked; the other two may come up later in the game.',
+    route: [],
+    source: [SEP_SPINOZA, { label: 'Jewish Women\'s Archive, "Emma Lazarus"' }, { label: 'Encyclopaedia Britannica, "Camille Pissarro"', url: 'https://www.britannica.com/biography/Camille-Pissarro' }],
+  },
+  {
     id: 'h-sepharad',
     chapter: 'highlights',
     format: 'choice',
@@ -774,12 +792,8 @@ export function questionsFor(chapter) {
   return QUESTIONS.filter((q) => q.chapter === chapter);
 }
 
-// The three "doors" of the opening: every one of them hides a Sephardi story.
-export const DOORS = [
-  { id: 'h-spinoza', emblem: 'quill', label: 'A philosopher' },
-  { id: 'h-lazarus', emblem: 'torch', label: 'A famous poem' },
-  { id: 'h-pissarro', emblem: 'palette', label: 'A painter' },
-];
+// The question that opens the "pick a door" variant: three doors, each hiding a Sephardi story.
+export const DOORS_OPENER = 'h-doors';
 
 // The question that opens the "easy first question" variant.
 export const EASY_OPENER = 'h-sepharad';
@@ -791,11 +805,11 @@ export const SEINFELD_OPENER = 'h-seinfeld';
 export const EISENKOT_OPENER = 'h-eisenkot';
 
 // Questions that are always in the player's first round, whatever the opening (user, 2026-12-13).
-export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER];
+export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER, EISENKOT_OPENER, DOORS_OPENER];
 
 // The openings drawn at random at every start (nothing is counted). To test one: ?open=<id>, or
 // developer mode in the menu.
 export const OPENINGS = ['door', 'easy', 'seinfeld', 'eisenkot'];
 
 // The question that opens each single-question opening.
-export const OPENERS = { easy: EASY_OPENER, seinfeld: SEINFELD_OPENER, eisenkot: EISENKOT_OPENER };
+export const OPENERS = { door: DOORS_OPENER, easy: EASY_OPENER, seinfeld: SEINFELD_OPENER, eisenkot: EISENKOT_OPENER };

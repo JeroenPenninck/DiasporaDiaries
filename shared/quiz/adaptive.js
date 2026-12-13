@@ -1,6 +1,9 @@
 // Invisible adaptive difficulty and round assembly. Pure functions, no DOM.
 
 export const ROUND_SIZE = 5;
+
+/** Formats that count as multiple choice when a round's mix of formats is checked. */
+const choiceLike = (q) => q.format === 'choice' || q.format === 'doors';
 export const DYK_AFTER = 3; // the "Did you know?" card follows this question number
 
 /** New level after an answer: two right in a row step up, a miss steps down. */
@@ -26,7 +29,7 @@ export function pickNext({ pool, used = [], seen = [], level = 1, lastFormat, ne
   const fresh = open.filter((q) => !seen.includes(q.id));
   let cands = fresh.length ? fresh : open;
   if (needVariety) {
-    const varied = cands.filter((q) => q.format !== 'choice');
+    const varied = cands.filter((q) => !choiceLike(q));
     if (varied.length) cands = varied;
   }
   const notSame = cands.filter((q) => q.format !== lastFormat);
@@ -38,18 +41,31 @@ export function pickNext({ pool, used = [], seen = [], level = 1, lastFormat, ne
 
 /** Does the round so far still need a non-choice format to reach the end with some variety? */
 export function needsVariety(asked, total = ROUND_SIZE) {
-  const hasOther = asked.some((q) => q.format !== 'choice');
+  const hasOther = asked.some((q) => !choiceLike(q));
   return !hasOther && asked.length >= total - 2;
 }
 
+/** A plan slot for the question behind the door the player picked. */
+export const FOLLOW = 'follow';
+
 /**
- * Where questions that must be in the round go (0 is the opening question), spread out so the
- * picked questions sit between them: one goes third, two go second and fourth.
+ * The plan of a round: per slot a question id, FOLLOW (the question behind the picked door, right
+ * after the doors) or null (picked freely). The first round (user, 2026-12-13): the opening, then
+ * the other fixed questions in random order, then the doors and the question behind the picked door;
+ * when the doors open the round, their follow-up comes second and the fixed questions after it.
  */
-export function forcedSlots(count, total = ROUND_SIZE) {
-  if (count === 1) return [Math.min(2, total - 1)];
-  if (count === 2 && total >= 4) return [1, 3];
-  return Array.from({ length: count }, (_, i) => i + 1).filter((n) => n < total);
+export function planRound(first, mustInclude = [], doorsId = null, total = ROUND_SIZE, rand = Math.random) {
+  const plan = [];
+  if (first) {
+    const rest = mustInclude.filter((id) => id !== first && id !== doorsId);
+    for (let i = rest.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [rest[i], rest[j]] = [rest[j], rest[i]];
+    }
+    if (first === doorsId) plan.push(first, FOLLOW, ...rest);
+    else plan.push(first, ...rest, ...(doorsId && mustInclude.includes(doorsId) ? [doorsId, FOLLOW] : []));
+  }
+  return [...plan, ...Array(total).fill(null)].slice(0, total);
 }
 
 /** Level to start a round with: highlights stay easy; later rounds start from the saved level. */
