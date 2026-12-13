@@ -148,6 +148,10 @@ function askQuestion(q, n, total, chapter, opts = {}) {
   return new Promise((resolve) => {
     const dots = Array.from({ length: total }, (_, i) =>
       `<span class="dot ${i < n ? 'past' : ''} ${i === n ? 'now' : ''}"></span>`).join('');
+    // Scholar mode keeps every hint back until the answer: the lead-in line, the archive label
+    // and the card's portrait (shown as the emblem until then).
+    const scholar = getProgress().scholar;
+    const cardPhoto = portrait(q);
     const root = show(`
       <div class="hud">
         <span class="hud-chapter">${esc(chapter.title)}</span>
@@ -156,8 +160,8 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       </div>
       <article class="q-card fmt-${q.format}">
         ${q.status === 'draft' ? draftStamp() : ''}
-        ${portrait(q) || `<div class="q-emblem">${emblem(q.emblem)}</div>`}
-        <p class="kicker">${esc(opts.kicker || q.hook)}</p>
+        ${(!scholar && cardPhoto) || `<div class="q-emblem">${emblem(q.emblem)}</div>`}
+        <p class="kicker" ${scholar ? 'hidden' : ''}>${esc(opts.kicker || q.hook)}</p>
         ${classLabel(q)}
         <h1 class="prompt">${esc(q.prompt)}</h1>
         <div class="fmt"></div>
@@ -190,6 +194,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       reveal.hidden = false;
       root.querySelector('.q-card').classList.add('answered');
       // The verdict takes the emblem's place, or sits as a badge on the portrait.
+      if (scholar && cardPhoto) root.querySelector('.q-emblem').outerHTML = cardPhoto;
       const emblemSlot = root.querySelector('.q-emblem');
       const photo = root.querySelector('.q-portrait .arch-window');
       if (emblemSlot) emblemSlot.innerHTML = verdictMark(correct, 'big');
@@ -197,14 +202,15 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       else root.querySelector('.kicker').insertAdjacentHTML('beforebegin', `<div class="q-emblem">${verdictMark(correct, 'big')}</div>`);
       root.classList.add('answered'); // desktop: question and answer side by side
       const label = root.querySelector('.q-class');
-      if (label) label.hidden = false; // Scholar mode keeps it back until now
+      if (label) label.hidden = false; // Scholar mode keeps these back until now
+      root.querySelector('.kicker').hidden = false;
       reveal.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
       reveal.querySelector('.more-btn').addEventListener('click', () => openMore(q));
       const next = reveal.querySelector('.next-btn');
       next.focus({ preventScroll: true });
       next.addEventListener('click', () => resolve({ correct, picked, discoveries: p.discoveries.length }));
     });
-    if (getProgress().scholar) {
+    if (scholar) {
       stop = startTimer(root.querySelector('.timer'), SCHOLAR_SECONDS, () => { timedOut = true; handle.lock(); });
     }
   });
