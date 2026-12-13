@@ -221,7 +221,12 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       }
       reveal.hidden = false;
       root.querySelector('.q-card').classList.add('answered');
-      root.querySelector('.q-emblem').innerHTML = verdictMark(correct, 'big');
+      // The verdict takes the emblem's place, or sits as a badge on the portrait.
+      const emblemSlot = root.querySelector('.q-emblem');
+      const photo = root.querySelector('.q-portrait .arch-window');
+      if (emblemSlot) emblemSlot.innerHTML = verdictMark(correct, 'big');
+      else if (photo) photo.insertAdjacentHTML('beforeend', verdictMark(correct, 'big on-portrait'));
+      else root.querySelector('.kicker').insertAdjacentHTML('beforebegin', `<div class="q-emblem">${verdictMark(correct, 'big')}</div>`);
       root.classList.add('answered'); // desktop: question and answer side by side
       const label = root.querySelector('.q-class');
       if (label) label.hidden = false; // Scholar mode keeps it back until now
