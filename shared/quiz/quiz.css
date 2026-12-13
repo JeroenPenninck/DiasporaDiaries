@@ -218,7 +218,7 @@ body.quiz .q-card .btn.view-toggle[aria-pressed="true"] { background: var(--parc
 .stars-line { color: #b58a2a; font-size: 1.5rem; letter-spacing: .2em; margin: .2rem 0 .8rem; }
 .end-map { margin: 0 0 .9rem; }
 .teaser { font-style: italic; font-size: 1.1rem; margin: .4rem auto .6rem; max-width: 30rem; }
-.end-card .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
+body.quiz .end-card .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
 .end-secondary { margin-top: .5rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1rem; align-items: center; }
 .end-secondary .link-btn { color: var(--terracotta-text); }
 .share-note { font-size: .9rem; color: var(--ok); }
@@ -299,7 +299,8 @@ dialog.sheet::backdrop { background: rgba(10,14,34,.7); }
 .menu-group { border: 1px solid var(--parchment-dark); border-radius: .6rem; margin: 0 0 .8rem; display: grid; gap: .3rem; }
 .menu-group legend { font-variant: small-caps; color: var(--ink-soft); padding: 0 .3rem; }
 .menu-toggle { display: block; margin: 0 0 .8rem; }
-.menu-links .btn.ghost, .sheet .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
+body.quiz .sheet .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
+body.quiz .sheet .btn.ghost:hover, body.quiz .end-card .btn.ghost:hover { background: rgba(156,122,50,.12); }
 
 /* ---------- wider screens */
 @media (min-width: 48rem) {
