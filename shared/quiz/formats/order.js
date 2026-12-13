@@ -18,7 +18,8 @@ export function renderOrder(q, slot, onAnswer) {
   let cards = shuffle(q.cards.map((c, i) => ({ ...c, i })));
   // Never start in the right order.
   if (cards.every((c, n) => c.i === n)) cards = [...cards.slice(1), cards[0]];
-  const withMap = hasMapMode(q);
+  // Scholar mode offers no map view: the geography could give the order away.
+  const withMap = hasMapMode(q) && !getProgress().scholar;
   let onMap = withMap && getProgress().orderOnMap;
   const picked = [];
   let done = false;
