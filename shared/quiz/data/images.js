@@ -180,11 +180,11 @@ export const IMAGES = {
     page: `${COMMONS}File:Juan_Luis_Vives_philosophus.jpg`,
   },
   seinfeld: {
-    alt: 'Jerry Seinfeld in a dark suit on a stage, speaking into a microphone',
-    caption: 'Jerry Seinfeld on stage, 2 December 2016.',
-    credit: 'Photo: slgckgc (Flickr), 2016. Cropped. CC BY 2.0.',
+    alt: 'Jerry Seinfeld, smiling, in glasses, a grey suit and a dotted tie',
+    caption: 'Jerry Seinfeld at the Tribeca Film Festival, New York, 2010.',
+    credit: 'Photo: David Shankbone, 2010. CC BY 2.0.',
     license: 'CC BY 2.0',
-    page: `${COMMONS}File:Jerry_Seinfeld_2016_-_1.jpg`,
+    page: `${COMMONS}File:Jerry_Seinfeld_by_David_Shankbone.jpg`,
   },
 };
 
