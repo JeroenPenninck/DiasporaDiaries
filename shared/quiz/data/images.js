@@ -186,6 +186,20 @@ export const IMAGES = {
     license: 'CC BY-SA 2.0',
     page: `${COMMONS}File:Jerry_Seinfeld_(27193732028).jpg`,
   },
+  eisenkot: {
+    alt: 'Portrait of Gadi Eisenkot in a dark suit and white shirt',
+    caption: 'Gadi Eisenkot, June 2026.',
+    credit: 'Photo: Yahav Trudler (Yahav Studio), 2026. CC BY-SA 3.0.',
+    license: 'CC BY-SA 3.0',
+    page: `${COMMONS}File:Gadi_Eisenkot_2_(cropped).jpg`,
+  },
+  'eisenkot-2017': {
+    alt: 'Gadi Eisenkot, smiling, in army uniform and beret',
+    caption: 'Gadi Eisenkot as the army\'s chief of staff, June 2017.',
+    credit: 'Photo: Indian Navy, 2017, during Admiral Sunil Lanba\'s visit to Israel. Cropped. Government Open Data License – India.',
+    license: 'GODL-India',
+    page: `${COMMONS}File:Admiral_Sunil_Lanba,_Chief_of_Naval_Staff,_and_Gadi_Eizenkot,_IDF_Chief_of_General_Staff.jpg`,
+  },
   'seinfeld-2010': {
     alt: 'Jerry Seinfeld, smiling, in glasses, a grey suit and a dotted tie',
     caption: 'Jerry Seinfeld at the Tribeca Film Festival, New York, April 2010.',
@@ -208,6 +222,7 @@ export const QUESTION_IMAGES = {
   'h-ladino': 'avanti-1912',
   'h-disraeli': 'disraeli',
   'h-seinfeld': 'seinfeld-young',
+  'h-eisenkot': 'eisenkot-2017',
   'd-amsterdam': 'esnoga-de-witte',
   'd-press': 'menasseh-1642',
   'd-humble': 'rembrandt-1636',
@@ -230,6 +245,7 @@ export const QUESTION_IMAGES = {
 // Used for questions that can be the very first one a player sees.
 export const CARD_IMAGES = {
   'h-seinfeld': 'seinfeld-2010',
+  'h-eisenkot': 'eisenkot',
 };
 
 export const IMAGE_DIR = 'assets/quiz/';
