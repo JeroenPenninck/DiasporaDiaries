@@ -186,13 +186,6 @@ export const IMAGES = {
     license: 'CC BY 3.0',
     page: `${COMMONS}File:Jerry_Seinfeld_Shankbone_2010_NYC.jpg`,
   },
-  'seinfeld-1997': {
-    alt: 'Jerry Seinfeld, smiling, in a tuxedo and bow tie',
-    caption: 'Jerry Seinfeld at the Emmy Awards, 14 September 1997, while Seinfeld was still on the air.',
-    credit: 'Photo: Alan Light, 1997. Cropped. CC BY 2.0.',
-    license: 'CC BY 2.0',
-    page: `${COMMONS}File:Jerry_Seinfeld_(1997).jpg`,
-  },
 };
 
 // Which image goes with which question.
@@ -228,9 +221,7 @@ export const QUESTION_IMAGES = {
 
 // A photo on the question card itself, before answering, where it differs from the one above.
 // Used for questions that can be the very first one a player sees.
-export const CARD_IMAGES = {
-  'h-seinfeld': 'seinfeld-1997',
-};
+export const CARD_IMAGES = {};
 
 export const IMAGE_DIR = 'assets/quiz/';
 
