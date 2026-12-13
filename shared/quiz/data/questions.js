@@ -249,6 +249,7 @@ export const QUESTIONS = [
     format: 'choice',
     difficulty: 1,
     emblem: 'mic',
+    portrait: true, // the photo shows on the card before answering: this can be the very first question
     hook: 'A comedian you know.',
     prompt: 'Jerry Seinfeld grew up in New York. Where did his mother\'s family come from?',
     options: ['Warsaw, in Poland', 'Aleppo, in Syria', 'Odessa, in Ukraine'],

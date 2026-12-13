@@ -63,6 +63,13 @@ document.addEventListener('error', (e) => {
   (img.closest('.arch-figure') || img.closest('.arch-window')).remove();
 }, true);
 
+/** A photo on the question card itself, before answering (questions with `portrait: true`). */
+function portrait(q) {
+  const img = q.portrait && imageFor(q);
+  if (!img) return '';
+  return `<figure class="q-portrait">${archImage(img)}<figcaption>${esc(img.credit)}</figcaption></figure>`;
+}
+
 function figure(img, cls, withLinks) {
   if (!img) return '';
   const credit = withLinks && img.page
@@ -175,7 +182,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       </div>
       <article class="q-card fmt-${q.format}">
         ${q.status === 'draft' ? draftStamp() : ''}
-        <div class="q-emblem">${emblem(q.emblem)}</div>
+        ${portrait(q) || `<div class="q-emblem">${emblem(q.emblem)}</div>`}
         <p class="kicker">${esc(opts.kicker || q.hook)}</p>
         ${classLabel(q)}
         <h1 class="prompt">${esc(q.prompt)}</h1>

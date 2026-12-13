@@ -180,11 +180,11 @@ export const IMAGES = {
     page: `${COMMONS}File:Juan_Luis_Vives_philosophus.jpg`,
   },
   seinfeld: {
-    alt: 'Jerry Seinfeld, smiling, in glasses, a grey suit and a dotted tie',
-    caption: 'Jerry Seinfeld at the Tribeca Film Festival, New York, 2010.',
-    credit: 'Photo: David Shankbone, 2010. CC BY 2.0.',
+    alt: 'Jerry Seinfeld, smiling, in a tuxedo and bow tie',
+    caption: 'Jerry Seinfeld at the Emmy Awards, 14 September 1997, while Seinfeld was still on the air.',
+    credit: 'Photo: Alan Light, 1997. Cropped. CC BY 2.0.',
     license: 'CC BY 2.0',
-    page: `${COMMONS}File:Jerry_Seinfeld_by_David_Shankbone.jpg`,
+    page: `${COMMONS}File:Jerry_Seinfeld_(1997).jpg`,
   },
 };
 
