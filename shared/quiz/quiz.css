@@ -164,7 +164,7 @@ body.quiz .q-card .btn.view-toggle[aria-pressed="true"] { background: var(--parc
   background: rgba(18,24,54,.82); border: 1px solid rgba(214,178,94,.45);
   animation: rise .35s ease-out;
 }
-.feedback { margin: 0 0 .4rem; font-style: italic; color: var(--gold-soft); font-size: 1.05rem; }
+.feedback { margin: 0 0 .4rem; font-style: italic; color: var(--gold-soft); font-size: 1.05rem; display: flex; align-items: center; gap: .55rem; }
 .feedback.good { color: var(--gold); }
 .reveal-text { font-size: 1.15rem; line-height: 1.45; margin: 0 0 .8rem; }
 .reveal .reveal-text::first-letter, .sheet .reveal-text::first-letter {
@@ -455,3 +455,27 @@ body.quiz .label { text-transform: none; letter-spacing: 0; font-style: italic; 
 .q-class[hidden] { display: none; }
 .q-card.answered .q-class { animation: rise .35s ease-out; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- verdict: a tick for right, a cross for wrong */
+.verdict { display: inline-grid; place-items: center; flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; color: #fff; }
+.verdict svg { width: 70%; height: 70%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.verdict.good { background: var(--ok); box-shadow: 0 0 0 2px #e4efdf; }
+.verdict.bad { background: var(--terracotta); box-shadow: 0 0 0 2px #f6e6dc; }
+.q-emblem .verdict.big { width: 100%; height: 100%; box-shadow: 0 0 0 4px var(--parchment), 0 0 0 6px var(--gold); animation: verdict-pop .4s ease-out; }
+.q-emblem .verdict.big svg path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: verdict-draw .35s .15s ease-out forwards; }
+@keyframes verdict-pop { from { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.12); } to { transform: scale(1); opacity: 1; } }
+@keyframes verdict-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .q-emblem .verdict.big { animation: none; }
+  .q-emblem .verdict.big svg path { animation: none; stroke-dashoffset: 0; }
+}
+/* Small marks on the answer buttons and order cards. */
+.answer.right, .answer.missed { position: relative; }
+.answer.right::after, .answer.missed::after, .order-card.right .year::after, .order-card.missed .year::after {
+  display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%;
+  color: #fff; font-style: normal; font-weight: bold; font-size: .9rem; line-height: 1; vertical-align: middle;
+}
+.answer.right::after, .answer.missed::after { position: absolute; top: -.6rem; right: -.6rem; }
+.answer.right::after, .order-card.right .year::after { content: "✓"; background: var(--ok); }
+.answer.missed::after, .order-card.missed .year::after { content: "✗"; background: var(--terracotta); }
+.order-card .year::after { margin-left: .5rem; }

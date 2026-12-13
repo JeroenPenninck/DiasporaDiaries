@@ -77,6 +77,12 @@ function classLabel(q) {
   return `<p class="q-class" ${getProgress().scholar ? 'hidden' : ''}><span class="visually-hidden">${esc(Q.classificationLabel)} </span>${esc(c.label)}</p>`;
 }
 
+/** A drawn tick or cross: the answer's verdict at a glance. The words around it say the same for screen readers. */
+function verdictMark(correct, cls = '') {
+  const path = correct ? 'M7 12.5l3.2 3.2L17 8.8' : 'M8 8l8 8M16 8l-8 8';
+  return `<span class="verdict ${correct ? 'good' : 'bad'} ${cls}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${path}"/></svg></span>`;
+}
+
 function draftStamp() {
   return `<span class="q-stamp" title="${esc(Q.draftLong)}">${esc(Q.draft)}</span>`;
 }
@@ -181,7 +187,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       const feedback = timedOut ? Q.timeUp : correct ? pick(Q.right) : pick(Q.soft);
       const reveal = root.querySelector('.reveal');
       reveal.innerHTML = `
-        <p class="feedback ${correct ? 'good' : 'soft'}">${correct ? '★ ' : ''}${esc(feedback)}</p>
+        <p class="feedback ${correct ? 'good' : 'soft'}">${verdictMark(correct)}<span>${esc(feedback)}</span></p>
         <div class="reveal-body">${figure(imageFor(q), 'margin', false)}<p class="reveal-text">${esc(q.reveal)}</p></div>
         <div class="reveal-map"></div>
         <div class="reveal-actions">
@@ -194,6 +200,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       }
       reveal.hidden = false;
       root.querySelector('.q-card').classList.add('answered');
+      root.querySelector('.q-emblem').innerHTML = verdictMark(correct, 'big');
       root.classList.add('answered'); // desktop: question and answer side by side
       const label = root.querySelector('.q-class');
       if (label) label.hidden = false; // Scholar mode keeps it back until now
