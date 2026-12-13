@@ -179,6 +179,13 @@ export const IMAGES = {
     license: 'CC0',
     page: `${COMMONS}File:Juan_Luis_Vives_philosophus.jpg`,
   },
+  seinfeld: {
+    alt: 'Jerry Seinfeld, smiling, in glasses, a grey suit and a dotted tie',
+    caption: 'Jerry Seinfeld at the Tribeca Film Festival, New York, 2010.',
+    credit: 'Photo: David Shankbone, 2010. CC BY 2.0.',
+    license: 'CC BY 2.0',
+    page: `${COMMONS}File:Jerry_Seinfeld_by_David_Shankbone.jpg`,
+  },
 };
 
 // Which image goes with which question.
@@ -193,6 +200,7 @@ export const QUESTION_IMAGES = {
   'h-columbus': 'columbus-piombo',
   'h-ladino': 'avanti-1912',
   'h-disraeli': 'disraeli',
+  'h-seinfeld': 'seinfeld',
   'd-amsterdam': 'esnoga-de-witte',
   'd-press': 'menasseh-1642',
   'd-humble': 'rembrandt-1636',

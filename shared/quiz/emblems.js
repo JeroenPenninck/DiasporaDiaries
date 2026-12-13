@@ -13,7 +13,8 @@ const P = {
   palette: '<path d="M32 8C18 8 8 18 8 30c0 12 10 22 22 22 4 0 6-2 6-5 0-4-4-5-4-9s4-6 8-6h6c6 0 10-4 10-10C56 14 44 8 32 8z"/><circle cx="20" cy="26" r="3"/><circle cx="28" cy="17" r="3"/><circle cx="40" cy="17" r="3"/><circle cx="47" cy="27" r="3"/>',
   fish: '<path d="M8 32c10-12 26-14 38 0-12 14-28 12-38 0z"/><path d="M46 32l10-8v16z"/><circle cx="18" cy="30" r="2"/><path d="M28 24c2 5 2 11 0 16"/>',
   scroll: '<path d="M16 12h30a6 6 0 0 1 0 12H16"/><path d="M16 12a6 6 0 0 0 0 12v28a6 6 0 0 0 12 0V24"/><path d="M28 52h22a6 6 0 0 0 0-12H28"/><path d="M34 30h12M34 36h8"/>',
-  star: '<path d="M32 6l7 16 16 3-12 11 4 18-15-9-15 9 4-18L9 25l16-3z"/>',
+  mic: '<rect x="24" y="8" width="16" height="28" rx="8"/><path d="M18 30c0 8 6 14 14 14s14-6 14-14"/><path d="M32 44v8M24 56h16"/>',
+  star:'<path d="M32 6l7 16 16 3-12 11 4 18-15-9-15 9 4-18L9 25l16-3z"/>',
 };
 
 export function emblem(name, cls = 'emblem') {

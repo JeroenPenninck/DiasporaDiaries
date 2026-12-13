@@ -1,16 +1,17 @@
 // "More Than You Know": the Sephardi migration trivia game.
-// Flow: opening (pick a door | easy first question) → Highlights round → migration intro →
+// Flow: opening (pick a door | easy first question | Seinfeld first | pick a game; drawn at random
+// for playtests) → Highlights round → migration intro →
 // chapter map → chapter rounds of 5 → round end → … ; a journal keeps every discovery.
 import { S, t } from '../strings.js';
 import { esc, startTimer } from '../ui.js';
 import { createMap } from '../map.js';
 import { emblem, rosette } from './emblems.js';
 import { CHAPTERS, HIGHLIGHTS, chapterById, EXPLORE_LINKS } from './data/chapters.js';
-import { questionById, questionsFor, DOORS, EASY_OPENER } from './data/questions.js';
+import { questionById, questionsFor, DOORS, EASY_OPENER, SEINFELD_OPENER, GAME_DOORS, OPENINGS, FIRST_ROUND } from './data/questions.js';
 import { DID_YOU_KNOW } from './data/didyouknow.js';
 import { imageFor } from './data/images.js';
 import { classificationFor } from './data/classifications.js';
-import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, startLevel } from './adaptive.js';
+import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, startLevel, forcedSlots } from './adaptive.js';
 import { getProgress, update, addDiscovery, markOpened, finishRound, resetProgress } from './progress.js';
 import { renderChoice } from './formats/choice.js';
 import { renderMyth } from './formats/myth.js';
@@ -30,10 +31,14 @@ if (EMBED) document.body.classList.add('embed');
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
+// The opening is drawn at random every time a first round starts (nothing is counted or sent).
+// To test one: ?open=<id>, or developer mode in the menu, where an opening can be fixed.
 function openingVariant() {
   const fromUrl = params.get('open');
-  if (fromUrl === 'door' || fromUrl === 'easy') return fromUrl;
-  return getProgress().opening || 'door';
+  if (OPENINGS.includes(fromUrl)) return fromUrl;
+  const p = getProgress();
+  if (p.dev && OPENINGS.includes(p.opening)) return p.opening;
+  return pick(OPENINGS);
 }
 
 function show(markup, cls = '') {
@@ -99,16 +104,24 @@ function wireMenu(root) {
 // ------------------------------------------------------------------ opening
 
 function startOpening() {
-  if (openingVariant() === 'easy') {
-    playRound('highlights', { firstId: EASY_OPENER, kicker: Q.easyKicker });
-    return;
+  const variant = openingVariant();
+  if (variant === 'easy' || variant === 'seinfeld') {
+    playRound('highlights', { firstId: variant === 'easy' ? EASY_OPENER : SEINFELD_OPENER, kicker: Q.easyKicker, mustInclude: FIRST_ROUND });
+  } else if (variant === 'games') {
+    showDoors(GAME_DOORS, Q.gamePrompt, null);
+  } else {
+    showDoors(DOORS, Q.doorPrompt, Q.doorWin);
   }
+}
+
+/** Three tiles. With a win line the pick is praised first; without, it starts at once. */
+function showDoors(doors, prompt, winLine) {
   const root = show(`
     <div class="hud">${menuButton()}</div>
     <div class="door-stage">
       <p class="brand">${esc(Q.title)}</p>
-      <h1 class="door-prompt" data-autofocus>${esc(Q.doorPrompt)}</h1>
-      <div class="doors">${DOORS.map((d) => `
+      <h1 class="door-prompt" data-autofocus>${esc(prompt)}</h1>
+      <div class="doors">${doors.map((d) => `
         <button type="button" class="door" data-id="${d.id}">
           <span class="door-arch">${archImage(imageFor(questionById(d.id)), emblem(d.emblem), true)}</span>
           <span class="door-label">${esc(d.label)}</span>
@@ -116,14 +129,15 @@ function startOpening() {
     </div>`, 'opening');
   wireMenu(root);
   root.querySelectorAll('.door').forEach((b) => b.addEventListener('click', () => {
+    if (!winLine) { playRound('highlights', { firstId: b.dataset.id, mustInclude: FIRST_ROUND }); return; }
     root.querySelectorAll('.door').forEach((d) => { d.disabled = true; d.classList.add(d === b ? 'chosen' : 'also'); });
     const win = document.createElement('div');
     win.className = 'door-win';
-    win.innerHTML = `<p>${esc(Q.doorWin)}</p><button type="button" class="btn primary">${esc(Q.doorStart)}</button>`;
+    win.innerHTML = `<p>${esc(winLine)}</p><button type="button" class="btn primary">${esc(Q.doorStart)}</button>`;
     root.querySelector('.door-stage').append(win);
     const go = win.querySelector('button');
     go.focus();
-    go.addEventListener('click', () => playRound('highlights', { firstId: b.dataset.id }));
+    go.addEventListener('click', () => playRound('highlights', { firstId: b.dataset.id, mustInclude: FIRST_ROUND }));
   }));
 }
 
@@ -252,23 +266,30 @@ function openMore(q) {
   d.scrollTop = 0;
 }
 
+const OPENING_LABELS = { random: Q.openingRandom, door: Q.openingDoor, easy: Q.openingEasy, seinfeld: Q.openingSeinfeld, games: Q.openingGames };
+
 function openMenu() {
   const p = getProgress();
-  const variant = openingVariant();
+  const fixed = OPENINGS.includes(p.opening) ? p.opening : 'random';
   const d = dialog(`
     <h2>${esc(Q.menu)}</h2>
-    <fieldset class="menu-group"><legend>${esc(Q.menuOpening)}</legend>
-      <label><input type="radio" name="opening" value="door" ${variant === 'door' ? 'checked' : ''}> ${esc(Q.openingDoor)}</label>
-      <label><input type="radio" name="opening" value="easy" ${variant === 'easy' ? 'checked' : ''}> ${esc(Q.openingEasy)}</label>
-    </fieldset>
     <label class="menu-toggle"><input type="checkbox" name="scholar" ${p.scholar ? 'checked' : ''}> ${esc(Q.scholar)}</label>
+    <label class="menu-toggle dev-toggle"><input type="checkbox" name="dev" ${p.dev ? 'checked' : ''}> ${esc(Q.devMode)}</label>
+    <fieldset class="menu-group dev-only" ${p.dev ? '' : 'hidden'}><legend>${esc(Q.menuOpening)}</legend>
+      ${['random', ...OPENINGS].map((o) => `<label><input type="radio" name="opening" value="${o}" ${fixed === o ? 'checked' : ''}> ${esc(OPENING_LABELS[o])}</label>`).join('')}
+      <p class="note">${esc(Q.devOpeningNote)}</p>
+    </fieldset>
     <div class="menu-links">
       <button type="button" class="btn ghost" data-go="journal">${esc(Q.journal)}</button>
       ${p.introSeen ? `<button type="button" class="btn ghost" data-go="map">${esc(Q.chooseChapter)}</button>` : ''}
       <button type="button" class="btn ghost" data-go="restart">${esc(Q.restart)}</button>
     </div>
     <div class="sheet-actions"><button type="button" class="btn primary close-btn">${esc(Q.close)}</button></div>`, 'menu');
-  d.querySelectorAll('input[name="opening"]').forEach((r) => r.addEventListener('change', () => update((x) => { x.opening = r.value; })));
+  d.querySelectorAll('input[name="opening"]').forEach((r) => r.addEventListener('change', () => update((x) => { x.opening = r.value === 'random' ? null : r.value; })));
+  d.querySelector('input[name="dev"]').addEventListener('change', (e) => {
+    update((x) => { x.dev = e.target.checked; });
+    d.querySelector('.dev-only').hidden = !e.target.checked;
+  });
   d.querySelector('input[name="scholar"]').addEventListener('change', (e) => update((x) => { x.scholar = e.target.checked; }));
   d.querySelector('.close-btn').addEventListener('click', () => d.close());
   d.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
@@ -304,7 +325,7 @@ function showDidYouKnow(chapterId, shown) {
 
 // ------------------------------------------------------------------ rounds
 
-async function playRound(chapterId, { firstId, kicker } = {}) {
+async function playRound(chapterId, { firstId, kicker, mustInclude = [] } = {}) {
   const chapter = chapterById(chapterId);
   const pool = questionsFor(chapterId);
   const seen = getProgress().discoveries;
@@ -314,10 +335,16 @@ async function playRound(chapterId, { firstId, kicker } = {}) {
   const results = [];
   const dykShown = new Set();
   const total = Math.min(ROUND_SIZE, pool.length);
+  // Questions the round must hold (the first round's fixed ones), on spread-out slots.
+  const forced = mustInclude.filter((id) => id !== firstId && questionById(id));
+  const slots = forcedSlots(forced.length, total);
   for (let n = 0; n < total; n++) {
+    const slot = slots.indexOf(n);
     const q = n === 0 && firstId
       ? questionById(firstId)
-      : pickNext({ pool, used: asked.map((a) => a.id), seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety(asked, total) });
+      : slot >= 0
+        ? questionById(forced[slot])
+        : pickNext({ pool, used: [...asked.map((a) => a.id), ...forced, firstId].filter(Boolean), seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety(asked, total) });
     if (!q) break;
     asked.push(q);
     const { correct } = await askQuestion(q, n, total, chapter, { kicker: n === 0 ? kicker : undefined });
@@ -524,7 +551,7 @@ function home() {
 }
 
 // Make sure every question id used by the doors exists (a typo would break the opening).
-if (DOORS.some((d) => !questionById(d.id)) || !questionById(EASY_OPENER)) {
+if ([...DOORS, ...GAME_DOORS].some((d) => !questionById(d.id)) || ![EASY_OPENER, SEINFELD_OPENER].every(questionById)) {
   console.error('Quiz data: a door or opener question is missing.');
 }
 
