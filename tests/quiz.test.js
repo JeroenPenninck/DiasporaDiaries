@@ -141,7 +141,7 @@ test('a simulated round of each ready chapter has 5 different questions and some
 test('every image is licensed for reuse, credited, linked to its source and present on disk', async () => {
   const { IMAGES, QUESTION_IMAGES, CARD_IMAGES, IMAGE_DIR, PENDING } = await import('../shared/quiz/data/images.js');
   const { existsSync } = await import('node:fs');
-  const OK = ['Public domain', 'CC0', 'Attribution', 'CC BY 4.0', 'CC BY 3.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'CC BY 2.0'];
+  const OK = ['Public domain', 'CC0', 'Attribution', 'CC BY 4.0', 'CC BY 3.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'CC BY 2.0'];
   for (const [key, img] of Object.entries(IMAGES)) {
     assert.ok(OK.includes(img.license), `${key}: license ${img.license} not on the allowed list`);
     for (const k of ['alt', 'caption', 'credit', 'page']) assert.ok(img[k], `${key} lacks ${k}`);

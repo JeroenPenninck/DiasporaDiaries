@@ -179,6 +179,13 @@ export const IMAGES = {
     license: 'CC0',
     page: `${COMMONS}File:Juan_Luis_Vives_philosophus.jpg`,
   },
+  'seinfeld-young': {
+    alt: 'A young Jerry Seinfeld in a blue and turquoise jacket, talking into a radio microphone',
+    caption: 'A young Jerry Seinfeld being interviewed on the radio.',
+    credit: 'Photo: Louise Palanker. Cropped and sharpened. CC BY-SA 2.0.',
+    license: 'CC BY-SA 2.0',
+    page: `${COMMONS}File:Jerry_Seinfeld_(27193732028).jpg`,
+  },
   'seinfeld-2010': {
     alt: 'Jerry Seinfeld, smiling, in glasses, a grey suit and a dotted tie',
     caption: 'Jerry Seinfeld at the Tribeca Film Festival, New York, April 2010.',
@@ -221,7 +228,9 @@ export const QUESTION_IMAGES = {
 
 // A photo on the question card itself, before answering, where it differs from the one above.
 // Used for questions that can be the very first one a player sees.
-export const CARD_IMAGES = {};
+export const CARD_IMAGES = {
+  'h-seinfeld': 'seinfeld-young',
+};
 
 export const IMAGE_DIR = 'assets/quiz/';
 
