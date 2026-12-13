@@ -179,6 +179,13 @@ export const IMAGES = {
     license: 'CC0',
     page: `${COMMONS}File:Juan_Luis_Vives_philosophus.jpg`,
   },
+  seinfeld: {
+    alt: 'Jerry Seinfeld in a dark suit on a stage, speaking into a microphone',
+    caption: 'Jerry Seinfeld on stage, 2 December 2016.',
+    credit: 'Photo: slgckgc (Flickr), 2016. Cropped. CC BY 2.0.',
+    license: 'CC BY 2.0',
+    page: `${COMMONS}File:Jerry_Seinfeld_2016_-_1.jpg`,
+  },
 };
 
 // Which image goes with which question.
@@ -193,6 +200,7 @@ export const QUESTION_IMAGES = {
   'h-columbus': 'columbus-piombo',
   'h-ladino': 'avanti-1912',
   'h-disraeli': 'disraeli',
+  'h-seinfeld': 'seinfeld',
   'd-amsterdam': 'esnoga-de-witte',
   'd-press': 'menasseh-1642',
   'd-humble': 'rembrandt-1636',
