@@ -775,6 +775,9 @@ export const GAME_DOORS = [
   { id: 'h-timeline', emblem: 'key', label: 'Put in order' },
 ];
 
+// Questions that are always in the player's first round, whatever the opening (user, 2026-12-13).
+export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER];
+
 // The openings that the random split chooses between, for playtests (nothing is counted).
 // A player keeps the opening they were given; ?open=<id> or the menu can set it.
 export const OPENINGS = ['door', 'easy', 'seinfeld', 'games'];

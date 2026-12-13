@@ -42,6 +42,16 @@ export function needsVariety(asked, total = ROUND_SIZE) {
   return !hasOther && asked.length >= total - 2;
 }
 
+/**
+ * Where questions that must be in the round go (0 is the opening question), spread out so the
+ * picked questions sit between them: one goes third, two go second and fourth.
+ */
+export function forcedSlots(count, total = ROUND_SIZE) {
+  if (count === 1) return [Math.min(2, total - 1)];
+  if (count === 2 && total >= 4) return [1, 3];
+  return Array.from({ length: count }, (_, i) => i + 1).filter((n) => n < total);
+}
+
 /** Level to start a round with: highlights stay easy; later rounds start from the saved level. */
 export function startLevel(chapterId, savedLevel = 1) {
   return chapterId === 'highlights' ? 1 : Math.max(1, Math.min(3, savedLevel));

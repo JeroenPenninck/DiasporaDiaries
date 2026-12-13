@@ -7,11 +7,11 @@ import { esc, startTimer } from '../ui.js';
 import { createMap } from '../map.js';
 import { emblem, rosette } from './emblems.js';
 import { CHAPTERS, HIGHLIGHTS, chapterById, EXPLORE_LINKS } from './data/chapters.js';
-import { questionById, questionsFor, DOORS, EASY_OPENER, SEINFELD_OPENER, GAME_DOORS, OPENINGS } from './data/questions.js';
+import { questionById, questionsFor, DOORS, EASY_OPENER, SEINFELD_OPENER, GAME_DOORS, OPENINGS, FIRST_ROUND } from './data/questions.js';
 import { DID_YOU_KNOW } from './data/didyouknow.js';
 import { imageFor } from './data/images.js';
 import { classificationFor } from './data/classifications.js';
-import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, startLevel } from './adaptive.js';
+import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, startLevel, forcedSlots } from './adaptive.js';
 import { getProgress, update, addDiscovery, markOpened, finishRound, resetProgress } from './progress.js';
 import { renderChoice } from './formats/choice.js';
 import { renderMyth } from './formats/myth.js';
@@ -111,7 +111,7 @@ function wireMenu(root) {
 function startOpening() {
   const variant = openingVariant();
   if (variant === 'easy' || variant === 'seinfeld') {
-    playRound('highlights', { firstId: variant === 'easy' ? EASY_OPENER : SEINFELD_OPENER, kicker: Q.easyKicker });
+    playRound('highlights', { firstId: variant === 'easy' ? EASY_OPENER : SEINFELD_OPENER, kicker: Q.easyKicker, mustInclude: FIRST_ROUND });
   } else if (variant === 'games') {
     showDoors(GAME_DOORS, Q.gamePrompt, null);
   } else {
@@ -134,7 +134,7 @@ function showDoors(doors, prompt, winLine) {
     </div>`, 'opening');
   wireMenu(root);
   root.querySelectorAll('.door').forEach((b) => b.addEventListener('click', () => {
-    if (!winLine) { playRound('highlights', { firstId: b.dataset.id }); return; }
+    if (!winLine) { playRound('highlights', { firstId: b.dataset.id, mustInclude: FIRST_ROUND }); return; }
     root.querySelectorAll('.door').forEach((d) => { d.disabled = true; d.classList.add(d === b ? 'chosen' : 'also'); });
     const win = document.createElement('div');
     win.className = 'door-win';
@@ -142,7 +142,7 @@ function showDoors(doors, prompt, winLine) {
     root.querySelector('.door-stage').append(win);
     const go = win.querySelector('button');
     go.focus();
-    go.addEventListener('click', () => playRound('highlights', { firstId: b.dataset.id }));
+    go.addEventListener('click', () => playRound('highlights', { firstId: b.dataset.id, mustInclude: FIRST_ROUND }));
   }));
 }
 
@@ -324,7 +324,7 @@ function showDidYouKnow(chapterId, shown) {
 
 // ------------------------------------------------------------------ rounds
 
-async function playRound(chapterId, { firstId, kicker } = {}) {
+async function playRound(chapterId, { firstId, kicker, mustInclude = [] } = {}) {
   const chapter = chapterById(chapterId);
   const pool = questionsFor(chapterId);
   const seen = getProgress().discoveries;
@@ -334,10 +334,16 @@ async function playRound(chapterId, { firstId, kicker } = {}) {
   const results = [];
   const dykShown = new Set();
   const total = Math.min(ROUND_SIZE, pool.length);
+  // Questions the round must hold (the first round's fixed ones), on spread-out slots.
+  const forced = mustInclude.filter((id) => id !== firstId && questionById(id));
+  const slots = forcedSlots(forced.length, total);
   for (let n = 0; n < total; n++) {
+    const slot = slots.indexOf(n);
     const q = n === 0 && firstId
       ? questionById(firstId)
-      : pickNext({ pool, used: asked.map((a) => a.id), seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety(asked, total) });
+      : slot >= 0
+        ? questionById(forced[slot])
+        : pickNext({ pool, used: [...asked.map((a) => a.id), ...forced, firstId].filter(Boolean), seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety(asked, total) });
     if (!q) break;
     asked.push(q);
     const { correct } = await askQuestion(q, n, total, chapter, { kicker: n === 0 ? kicker : undefined });
