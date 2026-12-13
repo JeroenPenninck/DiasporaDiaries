@@ -207,7 +207,7 @@ export const QUESTION_IMAGES = {
   'h-columbus': 'columbus-piombo',
   'h-ladino': 'avanti-1912',
   'h-disraeli': 'disraeli',
-  'h-seinfeld': 'seinfeld-2010',
+  'h-seinfeld': 'seinfeld-young',
   'd-amsterdam': 'esnoga-de-witte',
   'd-press': 'menasseh-1642',
   'd-humble': 'rembrandt-1636',
@@ -229,7 +229,7 @@ export const QUESTION_IMAGES = {
 // A photo on the question card itself, before answering, where it differs from the one above.
 // Used for questions that can be the very first one a player sees.
 export const CARD_IMAGES = {
-  'h-seinfeld': 'seinfeld-young',
+  'h-seinfeld': 'seinfeld-2010',
 };
 
 export const IMAGE_DIR = 'assets/quiz/';
