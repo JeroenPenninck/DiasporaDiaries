@@ -9,7 +9,7 @@ import { emblem, rosette } from './emblems.js';
 import { CHAPTERS, HIGHLIGHTS, chapterById, EXPLORE_LINKS } from './data/chapters.js';
 import { questionById, questionsFor, DOORS, EASY_OPENER, SEINFELD_OPENER, GAME_DOORS, OPENINGS, FIRST_ROUND } from './data/questions.js';
 import { DID_YOU_KNOW } from './data/didyouknow.js';
-import { imageFor } from './data/images.js';
+import { imageFor, cardImageFor } from './data/images.js';
 import { classificationFor } from './data/classifications.js';
 import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, startLevel, forcedSlots } from './adaptive.js';
 import { getProgress, update, addDiscovery, markOpened, finishRound, resetProgress } from './progress.js';
@@ -62,6 +62,13 @@ document.addEventListener('error', (e) => {
   if (!(img instanceof HTMLImageElement) || !img.closest('.arch-window')) return;
   (img.closest('.arch-figure') || img.closest('.arch-window')).remove();
 }, true);
+
+/** A photo on the question card itself, before answering (see CARD_IMAGES in data/images.js). */
+function portrait(q) {
+  const img = cardImageFor(q);
+  if (!img) return '';
+  return `<figure class="q-portrait">${archImage(img)}<figcaption>${esc(img.credit)}</figcaption></figure>`;
+}
 
 function figure(img, cls, withLinks) {
   if (!img) return '';
@@ -175,7 +182,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       </div>
       <article class="q-card fmt-${q.format}">
         ${q.status === 'draft' ? draftStamp() : ''}
-        <div class="q-emblem">${emblem(q.emblem)}</div>
+        ${portrait(q) || `<div class="q-emblem">${emblem(q.emblem)}</div>`}
         <p class="kicker">${esc(opts.kicker || q.hook)}</p>
         ${classLabel(q)}
         <h1 class="prompt">${esc(q.prompt)}</h1>
