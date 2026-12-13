@@ -37,8 +37,8 @@ export const QUESTIONS = [
       { id: 'h-lazarus', emblem: 'torch', label: 'A famous poem' },
       { id: 'h-pissarro', emblem: 'palette', label: 'A painter' },
     ],
-    reveal: 'Good eye. In fact, they all do: Baruch Spinoza, Emma Lazarus and Camille Pissarro.',
-    more: 'Spinoza grew up in Amsterdam\'s Portuguese-Jewish community, founded by conversos who could live openly as Jews again there. Emma Lazarus, who wrote the poem on the Statue of Liberty, belonged to a Sephardi family of New York\'s Shearith Israel, the congregation founded by refugees who arrived in 1654. Camille Pissarro, the Impressionist painter, came from a Sephardi family whose roots ran from Portugal via Bordeaux to the Caribbean.',
+    reveal: 'Good eye. In fact, they all do. Next: the story behind the door you picked.',
+    more: 'Behind the doors: Baruch Spinoza, the philosopher who wrote the Ethics; Emma Lazarus, poet, essayist and translator; and Camille Pissarro, the only painter to show work at all eight Impressionist exhibitions. All three came from Sephardi families. The next question is about the one you picked; the other two may come up later in the game.',
     route: [],
     source: [SEP_SPINOZA, { label: 'Jewish Women\'s Archive, "Emma Lazarus"' }, { label: 'Encyclopaedia Britannica, "Camille Pissarro"', url: 'https://www.britannica.com/biography/Camille-Pissarro' }],
   },
@@ -805,7 +805,7 @@ export const SEINFELD_OPENER = 'h-seinfeld';
 export const EISENKOT_OPENER = 'h-eisenkot';
 
 // Questions that are always in the player's first round, whatever the opening (user, 2026-12-13).
-export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER, EISENKOT_OPENER];
+export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER, EISENKOT_OPENER, DOORS_OPENER];
 
 // The openings drawn at random at every start (nothing is counted). To test one: ?open=<id>, or
 // developer mode in the menu.

@@ -45,16 +45,23 @@ export function needsVariety(asked, total = ROUND_SIZE) {
   return !hasOther && asked.length >= total - 2;
 }
 
+/** A plan slot for the question behind the door the player picked. */
+export const FOLLOW = 'follow';
+
 /**
- * Where questions that must be in the round go (0 is the opening question), spread out so the
- * picked questions sit between them: one goes third, two go second and fourth, three go second,
- * fourth and fifth.
+ * The plan of a round: per slot a question id, FOLLOW (the question behind the picked door, right
+ * after the doors) or null (picked freely). The first round (user, 2026-12-13): the opening, then
+ * the other fixed questions in order, then the doors and the question behind the picked door; when
+ * the doors open the round, their follow-up comes second and the fixed questions after it.
  */
-export function forcedSlots(count, total = ROUND_SIZE) {
-  if (count === 1) return [Math.min(2, total - 1)];
-  if (count === 2 && total >= 4) return [1, 3];
-  if (count === 3 && total >= 5) return [1, 3, 4];
-  return Array.from({ length: count }, (_, i) => i + 1).filter((n) => n < total);
+export function planRound(first, mustInclude = [], doorsId = null, total = ROUND_SIZE) {
+  const plan = [];
+  if (first) {
+    const rest = mustInclude.filter((id) => id !== first && id !== doorsId);
+    if (first === doorsId) plan.push(first, FOLLOW, ...rest);
+    else plan.push(first, ...rest, ...(doorsId && mustInclude.includes(doorsId) ? [doorsId, FOLLOW] : []));
+  }
+  return [...plan, ...Array(total).fill(null)].slice(0, total);
 }
 
 /** Level to start a round with: highlights stay easy; later rounds start from the saved level. */

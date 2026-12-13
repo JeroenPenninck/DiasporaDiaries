@@ -27,7 +27,7 @@ export function renderDoors(q, slot, onAnswer) {
       b.disabled = true;
       b.classList.add(Number(b.dataset.i) === picked ? 'chosen' : 'also');
     });
-    onAnswer({ correct: picked >= 0 });
+    onAnswer({ correct: picked >= 0, picked: picked >= 0 ? q.doors[picked].id : null });
   };
   buttons.forEach((b) => b.addEventListener('click', () => finish(Number(b.dataset.i))));
   return { lock: () => finish(-1) };

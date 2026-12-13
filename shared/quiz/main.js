@@ -7,11 +7,11 @@ import { esc, startTimer } from '../ui.js';
 import { createMap } from '../map.js';
 import { emblem, rosette } from './emblems.js';
 import { CHAPTERS, HIGHLIGHTS, chapterById, EXPLORE_LINKS } from './data/chapters.js';
-import { questionById, questionsFor, OPENINGS, OPENERS, FIRST_ROUND } from './data/questions.js';
+import { questionById, questionsFor, OPENINGS, OPENERS, FIRST_ROUND, DOORS_OPENER } from './data/questions.js';
 import { DID_YOU_KNOW } from './data/didyouknow.js';
 import { imageFor, cardImageFor } from './data/images.js';
 import { classificationFor } from './data/classifications.js';
-import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, startLevel, forcedSlots } from './adaptive.js';
+import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, startLevel, planRound, FOLLOW } from './adaptive.js';
 import { getProgress, update, addDiscovery, markOpened, finishRound, resetProgress } from './progress.js';
 import { renderChoice } from './formats/choice.js';
 import { renderMyth } from './formats/myth.js';
@@ -167,7 +167,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
     wireMenu(root);
     let stop = () => {};
     let timedOut = false;
-    const handle = FORMATS[q.format](q, root.querySelector('.fmt'), ({ correct }) => {
+    const handle = FORMATS[q.format](q, root.querySelector('.fmt'), ({ correct, picked }) => {
       stop();
       root.querySelector('.timer').textContent = '';
       const p = addDiscovery(q.id, correct);
@@ -202,7 +202,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       reveal.querySelector('.more-btn').addEventListener('click', () => openMore(q));
       const next = reveal.querySelector('.next-btn');
       next.focus({ preventScroll: true });
-      next.addEventListener('click', () => resolve({ correct, discoveries: p.discoveries.length }));
+      next.addEventListener('click', () => resolve({ correct, picked, discoveries: p.discoveries.length }));
     });
     if (getProgress().scholar) {
       stop = startTimer(root.querySelector('.timer'), SCHOLAR_SECONDS, () => { timedOut = true; handle.lock(); });
@@ -322,19 +322,22 @@ async function playRound(chapterId, { firstId, kicker, mustInclude = [] } = {}) 
   const results = [];
   const dykShown = new Set();
   const total = Math.min(ROUND_SIZE, pool.length);
-  // Questions the round must hold (the first round's fixed ones), on spread-out slots.
-  const forced = mustInclude.filter((id) => id !== firstId && questionById(id));
-  const slots = forcedSlots(forced.length, total);
+  // The first round's fixed questions (see planRound); the doors only ever come in that round.
+  const plan = planRound(firstId, mustInclude.filter(questionById), DOORS_OPENER, total);
+  const planned = plan.filter((id) => id && id !== FOLLOW);
+  const free = pool.filter((q) => q.format !== 'doors');
+  let doorPick = null;
   for (let n = 0; n < total; n++) {
-    const slot = slots.indexOf(n);
-    const q = n === 0 && firstId
-      ? questionById(firstId)
-      : slot >= 0
-        ? questionById(forced[slot])
-        : pickNext({ pool, used: [...asked.map((a) => a.id), ...forced, firstId].filter(Boolean), seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety([...asked, ...forced.filter((id) => !asked.some((a) => a.id === id)).map(questionById)], total) });
+    const step = plan[n];
+    const q = step === FOLLOW
+      ? questionById(doorPick || pick(questionById(DOORS_OPENER).doors).id)
+      : step
+        ? questionById(step)
+        : pickNext({ pool: free, used: [...asked.map((a) => a.id), ...planned], seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety(asked, total) });
     if (!q) break;
     asked.push(q);
-    const { correct } = await askQuestion(q, n, total, chapter, { kicker: n === 0 ? kicker : undefined });
+    const { correct, picked } = await askQuestion(q, n, total, chapter, { kicker: n === 0 ? kicker : undefined });
+    if (q.format === 'doors') doorPick = picked;
     results.push(correct);
     ({ level, streak } = nextLevel(level, streak, correct));
     if (n + 1 === DYK_AFTER && n + 1 < total) await showDidYouKnow(chapterId, dykShown);
