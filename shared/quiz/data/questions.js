@@ -173,10 +173,11 @@ export const QUESTIONS = [
     hook: 'You know the name. Do you know the journey?',
     prompt: 'After his family left Córdoba, Maimonides moved three times. Put the moves in order.',
     cards: [
-      { text: 'Lives in Fez, in North Africa', year: '1160s' },
-      { text: 'Sails to Acre, in the Land of Israel', year: '1165' },
-      { text: 'Settles in Fustat (Old Cairo), later a court physician', year: '1166 on' },
+      { text: 'Lives in Fez, in North Africa', year: '1160s', place: 'fez' },
+      { text: 'Sails to Acre, in the Land of Israel', year: '1165', place: 'acre' },
+      { text: 'Settles in Fustat (Old Cairo), later a court physician', year: '1166 on', place: 'cairo' },
     ],
+    from: 'cordoba', // map view: the journey starts here
     reveal: 'Córdoba → Fez → Acre → Fustat: one life across three continents.',
     more: 'Maimonides wrote his code of Jewish law, the Mishneh Torah, in Hebrew, and his Guide for the Perplexed, which brings Jewish thought into conversation with Aristotle, in Judeo-Arabic. Translated into Latin, the Guide was read by Christian scholars such as Thomas Aquinas.',
     route: ['cordoba', 'fez', 'acre', 'cairo'],

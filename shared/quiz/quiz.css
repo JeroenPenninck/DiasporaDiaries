@@ -147,6 +147,14 @@ body.quiz .btn.ghost:hover { background: rgba(214,178,94,.1); }
 .order-card.right .num { background: var(--ok); border-color: var(--ok); color: #fff; }
 .order-card.missed { border-color: var(--terracotta); }
 .order-card:disabled { cursor: default; }
+body.quiz .q-card .btn.undo { display: block; margin: .8rem auto 0; min-width: 12rem; min-height: 2.9rem; color: var(--terracotta-text); border-color: var(--gold-line); background: #fffaf0; font-weight: bold; }
+body.quiz .q-card .btn.undo:disabled { opacity: .45; cursor: default; }
+body.quiz .q-card .btn.view-toggle { display: block; margin: 0 auto .7rem; min-height: 2.75rem; color: var(--terracotta-text); border-color: var(--gold-line); background: #fffaf0; font-weight: bold; }
+body.quiz .q-card .btn.view-toggle[aria-pressed="true"] { background: var(--parchment-dark); }
+.order-map { max-width: 40rem; margin: 0 auto; }
+.order-map .map { border-radius: .6rem; border: 1px solid #b59a5c; }
+.map .city.picked .dot { fill: var(--terracotta); }
+.map .order-badge { fill: #fff; font-weight: bold; pointer-events: none; font-family: var(--serif); }
 .q-card .note { color: var(--ink-soft); font-size: .9rem; margin: -.4rem 0 .6rem; }
 .q-card .link-btn { color: var(--terracotta-text); }
 
@@ -210,7 +218,7 @@ body.quiz .btn.ghost:hover { background: rgba(214,178,94,.1); }
 .stars-line { color: #b58a2a; font-size: 1.5rem; letter-spacing: .2em; margin: .2rem 0 .8rem; }
 .end-map { margin: 0 0 .9rem; }
 .teaser { font-style: italic; font-size: 1.1rem; margin: .4rem auto .6rem; max-width: 30rem; }
-.end-card .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
+body.quiz .end-card .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
 .end-secondary { margin-top: .5rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1rem; align-items: center; }
 .end-secondary .link-btn { color: var(--terracotta-text); }
 .share-note { font-size: .9rem; color: var(--ok); }
@@ -291,7 +299,8 @@ dialog.sheet::backdrop { background: rgba(10,14,34,.7); }
 .menu-group { border: 1px solid var(--parchment-dark); border-radius: .6rem; margin: 0 0 .8rem; display: grid; gap: .3rem; }
 .menu-group legend { font-variant: small-caps; color: var(--ink-soft); padding: 0 .3rem; }
 .menu-toggle { display: block; margin: 0 0 .8rem; }
-.menu-links .btn.ghost, .sheet .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
+body.quiz .sheet .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
+body.quiz .sheet .btn.ghost:hover, body.quiz .end-card .btn.ghost:hover { background: rgba(156,122,50,.12); }
 
 /* ---------- wider screens */
 @media (min-width: 48rem) {

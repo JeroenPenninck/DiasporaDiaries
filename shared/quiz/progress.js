@@ -5,18 +5,28 @@ const KEY = 'dd.quiz.v1';
 const EMPTY = {
   discoveries: [], // question ids whose reveal the player has seen, in order
   opened: [], // question ids whose "Tell me more" was opened
-  stars: 0,
+  answers: {}, // question id -> was the latest answer right?
+  stars: 0, // questions whose latest answer was right (kept in step with answers)
   chapters: {}, // id -> { rounds, bestStars }
   introSeen: false,
   level: 1,
   opening: null, // developer mode: an opening (OPENINGS in data/questions.js) to use instead of a random one
   dev: false, // developer mode: shows the opening picker in the menu
   scholar: false,
+  orderOnMap: false, // order questions: the player prefers the map view
 };
+
+function countStars(answers) {
+  return Object.values(answers).filter(Boolean).length;
+}
 
 function read() {
   try {
-    return { ...EMPTY, ...(JSON.parse(localStorage.getItem(KEY)) || {}) };
+    const p = { ...EMPTY, ...(JSON.parse(localStorage.getItem(KEY)) || {}) };
+    // Older saves added a star for every right answer, repeats included; recount from answers.
+    p.answers = p.answers || {};
+    p.stars = countStars(p.answers);
+    return p;
   } catch {
     return { ...EMPTY };
   }
@@ -38,7 +48,9 @@ export function update(fn) {
 export function addDiscovery(id, correct) {
   return update((p) => {
     if (!p.discoveries.includes(id)) p.discoveries.push(id);
-    if (correct) p.stars += 1;
+    // Only the latest answer to a question counts, so ★ never exceeds the discoveries.
+    p.answers[id] = Boolean(correct);
+    p.stars = countStars(p.answers);
   });
 }
 
@@ -58,5 +70,5 @@ export function finishRound(chapterId, stars, level) {
 
 export function resetProgress() {
   const keep = read();
-  write({ ...EMPTY, opening: keep.opening, dev: keep.dev, scholar: keep.scholar });
+  write({ ...EMPTY, answers: {}, opening: keep.opening, dev: keep.dev, scholar: keep.scholar, orderOnMap: keep.orderOnMap });
 }
