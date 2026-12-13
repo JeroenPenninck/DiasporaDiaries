@@ -25,6 +25,24 @@ const COLUMBUS_JOURNAL = { label: 'Journal of Columbus, first voyage (Las Casas 
 export const QUESTIONS = [
   // ---------------------------------------------------------------- Highlights
   {
+    id: 'h-doors',
+    chapter: 'highlights',
+    format: 'doors',
+    difficulty: 1,
+    emblem: 'arch',
+    hook: 'Three doors, three famous names.',
+    prompt: 'Which one has a Sephardi story?',
+    doors: [
+      { id: 'h-spinoza', emblem: 'quill', label: 'A philosopher' },
+      { id: 'h-lazarus', emblem: 'torch', label: 'A famous poem' },
+      { id: 'h-pissarro', emblem: 'palette', label: 'A painter' },
+    ],
+    reveal: 'Good eye. In fact, they all do: Baruch Spinoza, Emma Lazarus and Camille Pissarro.',
+    more: 'Spinoza grew up in Amsterdam\'s Portuguese-Jewish community, founded by conversos who could live openly as Jews again there. Emma Lazarus, who wrote the poem on the Statue of Liberty, belonged to a Sephardi family of New York\'s Shearith Israel, the congregation founded by refugees who arrived in 1654. Camille Pissarro, the Impressionist painter, came from a Sephardi family whose roots ran from Portugal via Bordeaux to the Caribbean.',
+    route: [],
+    source: [SEP_SPINOZA, { label: 'Jewish Women\'s Archive, "Emma Lazarus"' }, { label: 'Encyclopaedia Britannica, "Camille Pissarro"', url: 'https://www.britannica.com/biography/Camille-Pissarro' }],
+  },
+  {
     id: 'h-sepharad',
     chapter: 'highlights',
     format: 'choice',
@@ -774,12 +792,8 @@ export function questionsFor(chapter) {
   return QUESTIONS.filter((q) => q.chapter === chapter);
 }
 
-// The three "doors" of the opening: every one of them hides a Sephardi story.
-export const DOORS = [
-  { id: 'h-spinoza', emblem: 'quill', label: 'A philosopher' },
-  { id: 'h-lazarus', emblem: 'torch', label: 'A famous poem' },
-  { id: 'h-pissarro', emblem: 'palette', label: 'A painter' },
-];
+// The question that opens the "pick a door" variant: three doors, each hiding a Sephardi story.
+export const DOORS_OPENER = 'h-doors';
 
 // The question that opens the "easy first question" variant.
 export const EASY_OPENER = 'h-sepharad';
@@ -798,4 +812,4 @@ export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER, EISENKOT_OPENER];
 export const OPENINGS = ['door', 'easy', 'seinfeld', 'eisenkot'];
 
 // The question that opens each single-question opening.
-export const OPENERS = { easy: EASY_OPENER, seinfeld: SEINFELD_OPENER, eisenkot: EISENKOT_OPENER };
+export const OPENERS = { door: DOORS_OPENER, easy: EASY_OPENER, seinfeld: SEINFELD_OPENER, eisenkot: EISENKOT_OPENER };

@@ -1,6 +1,9 @@
 // Invisible adaptive difficulty and round assembly. Pure functions, no DOM.
 
 export const ROUND_SIZE = 5;
+
+/** Formats that count as multiple choice when a round's mix of formats is checked. */
+const choiceLike = (q) => q.format === 'choice' || q.format === 'doors';
 export const DYK_AFTER = 3; // the "Did you know?" card follows this question number
 
 /** New level after an answer: two right in a row step up, a miss steps down. */
@@ -26,7 +29,7 @@ export function pickNext({ pool, used = [], seen = [], level = 1, lastFormat, ne
   const fresh = open.filter((q) => !seen.includes(q.id));
   let cands = fresh.length ? fresh : open;
   if (needVariety) {
-    const varied = cands.filter((q) => q.format !== 'choice');
+    const varied = cands.filter((q) => !choiceLike(q));
     if (varied.length) cands = varied;
   }
   const notSame = cands.filter((q) => q.format !== lastFormat);
@@ -38,7 +41,7 @@ export function pickNext({ pool, used = [], seen = [], level = 1, lastFormat, ne
 
 /** Does the round so far still need a non-choice format to reach the end with some variety? */
 export function needsVariety(asked, total = ROUND_SIZE) {
-  const hasOther = asked.some((q) => q.format !== 'choice');
+  const hasOther = asked.some((q) => !choiceLike(q));
   return !hasOther && asked.length >= total - 2;
 }
 

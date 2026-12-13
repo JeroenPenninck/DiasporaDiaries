@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { QUESTIONS, DOORS, EASY_OPENER, OPENERS, OPENINGS, FIRST_ROUND, questionById, questionsFor } from '../shared/quiz/data/questions.js';
+import { QUESTIONS, EASY_OPENER, OPENERS, OPENINGS, FIRST_ROUND, questionById, questionsFor } from '../shared/quiz/data/questions.js';
 import { CHAPTERS } from '../shared/quiz/data/chapters.js';
 import { DID_YOU_KNOW } from '../shared/quiz/data/didyouknow.js';
 import { EMBLEM_NAMES } from '../shared/quiz/emblems.js';
@@ -44,6 +44,9 @@ test('each format carries what it needs', () => {
         assert.ok(c.text && c.year, q.id);
         assert.doesNotMatch(c.text, /\b(born|dies|died|death|birth)\b/i, `${q.id}: no birth or death cards`);
       });
+    } else if (q.format === 'doors') {
+      assert.equal(q.doors.length, 3, q.id);
+      q.doors.forEach((d) => assert.ok(questionById(d.id) && d.label && EMBLEM_NAMES.includes(d.emblem), `${q.id} door ${d.id}`));
     } else {
       assert.fail(`${q.id} unknown format ${q.format}`);
     }
@@ -61,13 +64,13 @@ test('ready chapters have enough questions for a round, with every format in the
 });
 
 test('openings start with an easy question', () => {
-  DOORS.map((d) => d.id).concat(Object.values(OPENERS)).forEach((id) => {
+  Object.values(OPENERS).forEach((id) => {
     const q = questionById(id);
     assert.ok(q, `missing ${id}`);
     assert.equal(q.chapter, 'highlights');
     assert.equal(q.difficulty, 1, `${id} should be easy`);
   });
-  assert.equal(DOORS.length, 3);
+  assert.equal(questionById('h-doors').doors.length, 3);
   assert.deepEqual(OPENINGS, ['door', 'easy', 'seinfeld', 'eisenkot']);
   Object.keys(OPENERS).forEach((o) => assert.ok(OPENINGS.includes(o), `opener for unknown opening ${o}`));
   assert.equal(EASY_OPENER, OPENERS.easy);
@@ -79,7 +82,7 @@ test('the first round always holds the easy, Seinfeld and Eisenkot questions, wh
   assert.deepEqual(forcedSlots(1), [2]);
   assert.deepEqual(forcedSlots(2), [1, 3]);
   assert.deepEqual(forcedSlots(0), []);
-  const openers = DOORS.map((d) => d.id).concat(Object.values(OPENERS));
+  const openers = Object.values(OPENERS);
   for (const first of openers) {
     const forced = FIRST_ROUND.filter((id) => id !== first);
     const slots = forcedSlots(forced.length);
@@ -107,7 +110,7 @@ test('the first round always holds the easy, Seinfeld and Eisenkot questions, wh
         }));
       }
       assert.equal(new Set(asked.map((q) => q.id)).size, ROUND_SIZE, `${first}: a question twice`);
-      assert.ok(asked.some((q) => q.format !== 'choice'), `${first}: a first round of only multiple choice`);
+      assert.ok(asked.some((q) => !['choice', 'doors'].includes(q.format)), `${first}: a first round of only multiple choice`);
     }
   }
 });

@@ -7,7 +7,7 @@ import { esc, startTimer } from '../ui.js';
 import { createMap } from '../map.js';
 import { emblem, rosette } from './emblems.js';
 import { CHAPTERS, HIGHLIGHTS, chapterById, EXPLORE_LINKS } from './data/chapters.js';
-import { questionById, questionsFor, DOORS, OPENINGS, OPENERS, FIRST_ROUND } from './data/questions.js';
+import { questionById, questionsFor, OPENINGS, OPENERS, FIRST_ROUND } from './data/questions.js';
 import { DID_YOU_KNOW } from './data/didyouknow.js';
 import { imageFor, cardImageFor } from './data/images.js';
 import { classificationFor } from './data/classifications.js';
@@ -17,9 +17,10 @@ import { renderChoice } from './formats/choice.js';
 import { renderMyth } from './formats/myth.js';
 import { renderMap } from './formats/map.js';
 import { renderOrder } from './formats/order.js';
+import { renderDoors } from './formats/doors.js';
 
 const Q = S.quiz;
-const FORMATS = { choice: renderChoice, myth: renderMyth, map: renderMap, order: renderOrder };
+const FORMATS = { choice: renderChoice, myth: renderMyth, map: renderMap, order: renderOrder, doors: renderDoors };
 const SCHOLAR_SECONDS = 20;
 
 const params = new URLSearchParams(location.search);
@@ -118,37 +119,7 @@ function wireMenu(root) {
 
 function startOpening() {
   const variant = openingVariant();
-  if (OPENERS[variant]) {
-    playRound('highlights', { firstId: OPENERS[variant], kicker: Q.easyKicker, mustInclude: FIRST_ROUND });
-  } else {
-    showDoors(DOORS, Q.doorPrompt, Q.doorWin);
-  }
-}
-
-/** Three tiles, all correct: the pick is praised, then the round starts with it. */
-function showDoors(doors, prompt, winLine) {
-  const root = show(`
-    <div class="hud">${menuButton()}</div>
-    <div class="door-stage">
-      <p class="brand">${esc(Q.title)}</p>
-      <h1 class="door-prompt" data-autofocus>${esc(prompt)}</h1>
-      <div class="doors">${doors.map((d) => `
-        <button type="button" class="door" data-id="${d.id}">
-          <span class="door-arch">${archImage(imageFor(questionById(d.id)), emblem(d.emblem), true)}</span>
-          <span class="door-label">${esc(d.label)}</span>
-        </button>`).join('')}</div>
-    </div>`, 'opening');
-  wireMenu(root);
-  root.querySelectorAll('.door').forEach((b) => b.addEventListener('click', () => {
-    root.querySelectorAll('.door').forEach((d) => { d.disabled = true; d.classList.add(d === b ? 'chosen' : 'also'); });
-    const win = document.createElement('div');
-    win.className = 'door-win';
-    win.innerHTML = `<p>${esc(winLine)}</p><button type="button" class="btn primary">${esc(Q.doorStart)}</button>`;
-    root.querySelector('.door-stage').append(win);
-    const go = win.querySelector('button');
-    go.focus();
-    go.addEventListener('click', () => playRound('highlights', { firstId: b.dataset.id, mustInclude: FIRST_ROUND }));
-  }));
+  playRound('highlights', { firstId: OPENERS[variant], kicker: Q.easyKicker, mustInclude: FIRST_ROUND });
 }
 
 // ------------------------------------------------------------------ one question
@@ -567,7 +538,7 @@ function home() {
 }
 
 // Make sure every question id used by the doors exists (a typo would break the opening).
-if (DOORS.some((d) => !questionById(d.id)) || !Object.values(OPENERS).every(questionById)) {
+if (!Object.values(OPENERS).every(questionById)) {
   console.error('Quiz data: a door or opener question is missing.');
 }
 

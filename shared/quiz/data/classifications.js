@@ -19,6 +19,7 @@ export const CLASSIFICATIONS = [
 
 export const QUESTION_CLASSIFICATION = {
   // Highlights
+  'h-doors': { label: 'Western Sephardi' }, // Spinoza, Lazarus and Pissarro, all three Western
   'h-lazarus': { label: 'Western Sephardi', archive: 133 },
   'h-spinoza': { label: 'Western Sephardi' }, // Amsterdam's Portuguese-Jewish community
   'h-ottoman': { label: 'Eastern Sephardi' }, // the exiles in the Ottoman Empire
