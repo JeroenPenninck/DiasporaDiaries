@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { QUESTIONS, DOORS, EASY_OPENER, questionById, questionsFor } from '../shared/quiz/data/questions.js';
+import { QUESTIONS, DOORS, EASY_OPENER, SEINFELD_OPENER, GAME_DOORS, OPENINGS, FIRST_ROUND, questionById, questionsFor } from '../shared/quiz/data/questions.js';
 import { CHAPTERS } from '../shared/quiz/data/chapters.js';
 import { DID_YOU_KNOW } from '../shared/quiz/data/didyouknow.js';
 import { EMBLEM_NAMES } from '../shared/quiz/emblems.js';
 import { PLACES } from '../shared/data/places.js';
-import { nextLevel, pickNext, needsVariety, ROUND_SIZE } from '../shared/quiz/adaptive.js';
+import { nextLevel, pickNext, needsVariety, forcedSlots, ROUND_SIZE } from '../shared/quiz/adaptive.js';
 
 const seq = (...values) => { let i = 0; return () => values[i++ % values.length]; };
 
@@ -61,13 +61,37 @@ test('ready chapters have enough questions for a round, with every format in the
 });
 
 test('openings start with an easy question', () => {
-  [...DOORS.map((d) => d.id), EASY_OPENER].forEach((id) => {
+  [...DOORS, ...GAME_DOORS].map((d) => d.id).concat(EASY_OPENER, SEINFELD_OPENER).forEach((id) => {
     const q = questionById(id);
     assert.ok(q, `missing ${id}`);
     assert.equal(q.chapter, 'highlights');
     assert.equal(q.difficulty, 1, `${id} should be easy`);
   });
   assert.equal(DOORS.length, 3);
+  assert.equal(GAME_DOORS.length, 3);
+  const formats = GAME_DOORS.map((d) => questionById(d.id).format);
+  assert.equal(new Set(formats).size, 3, 'each game tile shows a different format');
+  assert.ok(!formats.includes('choice'), 'the game tiles show the formats other than multiple choice');
+  assert.deepEqual(OPENINGS, ['door', 'easy', 'seinfeld', 'games']);
+});
+
+test('the first round always holds the Seinfeld and the easy question, whatever the opening', () => {
+  assert.deepEqual(FIRST_ROUND, ['h-sepharad', 'h-seinfeld']);
+  assert.deepEqual(forcedSlots(1), [2]);
+  assert.deepEqual(forcedSlots(2), [1, 3]);
+  assert.deepEqual(forcedSlots(0), []);
+  const openers = [...DOORS, ...GAME_DOORS].map((d) => d.id).concat(EASY_OPENER, SEINFELD_OPENER);
+  for (const first of openers) {
+    const forced = FIRST_ROUND.filter((id) => id !== first);
+    const slots = forcedSlots(forced.length);
+    const round = [first];
+    for (let n = 1; n < ROUND_SIZE; n++) {
+      const s = slots.indexOf(n);
+      round.push(s >= 0 ? forced[s] : `picked-${n}`);
+    }
+    FIRST_ROUND.forEach((id) => assert.ok(round.includes(id), `${first}: round lacks ${id}`));
+    assert.equal(new Set(round).size, ROUND_SIZE, `${first}: a question twice`);
+  }
 });
 
 test('did-you-know cards have sources', () => {
@@ -115,9 +139,9 @@ test('a simulated round of each ready chapter has 5 different questions and some
 });
 
 test('every image is licensed for reuse, credited, linked to its source and present on disk', async () => {
-  const { IMAGES, QUESTION_IMAGES, IMAGE_DIR, PENDING } = await import('../shared/quiz/data/images.js');
+  const { IMAGES, QUESTION_IMAGES, CARD_IMAGES, IMAGE_DIR, PENDING } = await import('../shared/quiz/data/images.js');
   const { existsSync } = await import('node:fs');
-  const OK = ['Public domain', 'CC0', 'Attribution', 'CC BY 4.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'CC BY 2.0'];
+  const OK = ['Public domain', 'CC0', 'Attribution', 'CC BY 4.0', 'CC BY 3.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'CC BY 2.0'];
   for (const [key, img] of Object.entries(IMAGES)) {
     assert.ok(OK.includes(img.license), `${key}: license ${img.license} not on the allowed list`);
     for (const k of ['alt', 'caption', 'credit', 'page']) assert.ok(img[k], `${key} lacks ${k}`);
@@ -125,7 +149,7 @@ test('every image is licensed for reuse, credited, linked to its source and pres
     if (!PENDING.includes(key)) assert.ok(existsSync(new URL(`../${IMAGE_DIR}${key}.jpg`, import.meta.url)), `${key}.jpg missing`);
   }
   PENDING.forEach((key) => assert.ok(IMAGES[key], `pending image ${key} has no entry`));
-  for (const [qid, key] of Object.entries(QUESTION_IMAGES)) {
+  for (const [qid, key] of Object.entries({ ...QUESTION_IMAGES, ...CARD_IMAGES })) {
     assert.ok(questionById(qid), `image mapped to unknown question ${qid}`);
     assert.ok(IMAGES[key], `${qid} -> unknown image ${key}`);
   }
