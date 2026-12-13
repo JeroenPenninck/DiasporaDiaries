@@ -272,8 +272,8 @@ export const QUESTIONS = [
     prompt: 'Gadi Eisenkot became Israel\'s prime minister in December 2026. Where did his parents come from?',
     options: ['Germany', 'Morocco', 'Poland'],
     answer: 1,
-    reveal: 'Morocco. His father was born in Marrakesh and his mother in Casablanca; they came to Israel from the town of Safi.',
-    more: 'Eisenkot was born in Tiberias in 1960 and grew up in Eilat, where his father worked in the Timna copper mines. His surname sounds German, but it comes from the Moroccan Jewish name Azencot (also Azenkot), from a Berber word for "gazelle"; a clerk is thought to have changed it when his father immigrated. He was the army\'s 21st chief of staff (2015–2019) and was sworn in as prime minister on 10 December 2026, the first of Moroccan Sephardi heritage.',
+    reveal: 'Morocco. His parents came to Israel from the town of Safi, and the family name was originally Azenkot.',
+    more: 'His father was born in Marrakesh and his mother in Casablanca. Their son was born in Tiberias in 1960 and grew up in Eilat, where his father worked in the Timna copper mines. The surname sounds German, but the family name was originally Azenkot (also spelled Azencot or Azankot), a Moroccan Jewish name from a Berber word for "gazelle"; a clerk is thought to have changed it to Eisenkot when his father immigrated. He was the army\'s 21st chief of staff (2015–2019) and was sworn in as prime minister on 10 December 2026, the first of Moroccan Sephardi heritage.',
     route: ['safi', 'tiberias', 'eilat'],
     source: [
       { label: 'Sephardi Spaces Archive, "Gadi Eisenkot"', url: 'https://sepharad.miami.edu/character/320/' },
