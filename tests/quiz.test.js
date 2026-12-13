@@ -73,8 +73,9 @@ test('openings start with an easy question', () => {
   assert.equal(EASY_OPENER, OPENERS.easy);
 });
 
-test('the first round always holds the Seinfeld and the easy question, whatever the opening', () => {
-  assert.deepEqual(FIRST_ROUND, ['h-sepharad', 'h-seinfeld']);
+test('the first round always holds the easy, Seinfeld and Eisenkot questions, whatever the opening', () => {
+  assert.deepEqual(FIRST_ROUND, ['h-sepharad', 'h-seinfeld', 'h-eisenkot']);
+  assert.deepEqual(forcedSlots(3), [1, 3, 4]);
   assert.deepEqual(forcedSlots(1), [2]);
   assert.deepEqual(forcedSlots(2), [1, 3]);
   assert.deepEqual(forcedSlots(0), []);
@@ -89,6 +90,25 @@ test('the first round always holds the Seinfeld and the easy question, whatever 
     }
     FIRST_ROUND.forEach((id) => assert.ok(round.includes(id), `${first}: round lacks ${id}`));
     assert.equal(new Set(round).size, ROUND_SIZE, `${first}: a question twice`);
+  }
+  // Played as main.js does: the free slots still bring a format other than multiple choice.
+  const pool = questionsFor('highlights');
+  for (const first of openers) {
+    for (let run = 0; run < 20; run++) {
+      const forced = FIRST_ROUND.filter((id) => id !== first);
+      const slots = forcedSlots(forced.length);
+      const asked = [questionById(first)];
+      for (let n = 1; n < ROUND_SIZE; n++) {
+        const s = slots.indexOf(n);
+        const pending = forced.filter((id) => !asked.some((q) => q.id === id)).map(questionById);
+        asked.push(s >= 0 ? questionById(forced[s]) : pickNext({
+          pool, used: [...asked.map((q) => q.id), ...forced, first], level: 1,
+          lastFormat: asked.at(-1).format, needVariety: needsVariety([...asked, ...pending]),
+        }));
+      }
+      assert.equal(new Set(asked.map((q) => q.id)).size, ROUND_SIZE, `${first}: a question twice`);
+      assert.ok(asked.some((q) => q.format !== 'choice'), `${first}: a first round of only multiple choice`);
+    }
   }
 });
 

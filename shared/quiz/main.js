@@ -360,7 +360,7 @@ async function playRound(chapterId, { firstId, kicker, mustInclude = [] } = {}) 
       ? questionById(firstId)
       : slot >= 0
         ? questionById(forced[slot])
-        : pickNext({ pool, used: [...asked.map((a) => a.id), ...forced, firstId].filter(Boolean), seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety(asked, total) });
+        : pickNext({ pool, used: [...asked.map((a) => a.id), ...forced, firstId].filter(Boolean), seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety([...asked, ...forced.filter((id) => !asked.some((a) => a.id === id)).map(questionById)], total) });
     if (!q) break;
     asked.push(q);
     const { correct } = await askQuestion(q, n, total, chapter, { kicker: n === 0 ? kicker : undefined });

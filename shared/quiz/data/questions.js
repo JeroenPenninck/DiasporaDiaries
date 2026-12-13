@@ -791,7 +791,7 @@ export const SEINFELD_OPENER = 'h-seinfeld';
 export const EISENKOT_OPENER = 'h-eisenkot';
 
 // Questions that are always in the player's first round, whatever the opening (user, 2026-12-13).
-export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER];
+export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER, EISENKOT_OPENER];
 
 // The openings drawn at random at every start (nothing is counted). To test one: ?open=<id>, or
 // developer mode in the menu.

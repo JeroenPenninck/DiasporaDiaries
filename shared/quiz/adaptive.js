@@ -44,11 +44,13 @@ export function needsVariety(asked, total = ROUND_SIZE) {
 
 /**
  * Where questions that must be in the round go (0 is the opening question), spread out so the
- * picked questions sit between them: one goes third, two go second and fourth.
+ * picked questions sit between them: one goes third, two go second and fourth, three go second,
+ * fourth and fifth.
  */
 export function forcedSlots(count, total = ROUND_SIZE) {
   if (count === 1) return [Math.min(2, total - 1)];
   if (count === 2 && total >= 4) return [1, 3];
+  if (count === 3 && total >= 5) return [1, 3, 4];
   return Array.from({ length: count }, (_, i) => i + 1).filter((n) => n < total);
 }
 
