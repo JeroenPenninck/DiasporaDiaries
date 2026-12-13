@@ -9,7 +9,7 @@ import { emblem, rosette } from './emblems.js';
 import { CHAPTERS, HIGHLIGHTS, chapterById, EXPLORE_LINKS } from './data/chapters.js';
 import { questionById, questionsFor, DOORS, EASY_OPENER, SEINFELD_OPENER, GAME_DOORS, OPENINGS, FIRST_ROUND } from './data/questions.js';
 import { DID_YOU_KNOW } from './data/didyouknow.js';
-import { imageFor } from './data/images.js';
+import { imageFor, cardImageFor } from './data/images.js';
 import { classificationFor } from './data/classifications.js';
 import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, startLevel, forcedSlots } from './adaptive.js';
 import { getProgress, update, addDiscovery, markOpened, finishRound, resetProgress } from './progress.js';
@@ -63,9 +63,9 @@ document.addEventListener('error', (e) => {
   (img.closest('.arch-figure') || img.closest('.arch-window')).remove();
 }, true);
 
-/** A photo on the question card itself, before answering (questions with `portrait: true`). */
+/** A photo on the question card itself, before answering (see CARD_IMAGES in data/images.js). */
 function portrait(q) {
-  const img = q.portrait && imageFor(q);
+  const img = cardImageFor(q);
   if (!img) return '';
   return `<figure class="q-portrait">${archImage(img)}<figcaption>${esc(img.credit)}</figcaption></figure>`;
 }

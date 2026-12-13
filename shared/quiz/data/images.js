@@ -179,7 +179,14 @@ export const IMAGES = {
     license: 'CC0',
     page: `${COMMONS}File:Juan_Luis_Vives_philosophus.jpg`,
   },
-  seinfeld: {
+  'seinfeld-2010': {
+    alt: 'Jerry Seinfeld, smiling, in glasses, a grey suit and a dotted tie',
+    caption: 'Jerry Seinfeld at the Tribeca Film Festival, New York, April 2010.',
+    credit: 'Photo: David Shankbone, 2010. CC BY 3.0.',
+    license: 'CC BY 3.0',
+    page: `${COMMONS}File:Jerry_Seinfeld_Shankbone_2010_NYC.jpg`,
+  },
+  'seinfeld-1997': {
     alt: 'Jerry Seinfeld, smiling, in a tuxedo and bow tie',
     caption: 'Jerry Seinfeld at the Emmy Awards, 14 September 1997, while Seinfeld was still on the air.',
     credit: 'Photo: Alan Light, 1997. Cropped. CC BY 2.0.',
@@ -200,7 +207,7 @@ export const QUESTION_IMAGES = {
   'h-columbus': 'columbus-piombo',
   'h-ladino': 'avanti-1912',
   'h-disraeli': 'disraeli',
-  'h-seinfeld': 'seinfeld',
+  'h-seinfeld': 'seinfeld-2010',
   'd-amsterdam': 'esnoga-de-witte',
   'd-press': 'menasseh-1642',
   'd-humble': 'rembrandt-1636',
@@ -219,14 +226,25 @@ export const QUESTION_IMAGES = {
   'n-charleston': 'beth-elohim',
 };
 
+// A photo on the question card itself, before answering, where it differs from the one above.
+// Used for questions that can be the very first one a player sees.
+export const CARD_IMAGES = {
+  'h-seinfeld': 'seinfeld-1997',
+};
+
 export const IMAGE_DIR = 'assets/quiz/';
 
 // Images chosen and license-checked whose file is not yet in assets/quiz/: the game shows the line
 // emblem instead. Save the file as assets/quiz/<key>.jpg (at most 900 px) and remove its key here.
 export const PENDING = [];
 
-export function imageFor(q) {
-  const key = q && QUESTION_IMAGES[q.id];
+export function imageFor(q, map = QUESTION_IMAGES) {
+  const key = q && map[q.id];
   const img = key && !PENDING.includes(key) && IMAGES[key];
   return img ? { ...img, key, src: `${IMAGE_DIR}${key}.jpg` } : null;
+}
+
+/** The photo shown on the question card before answering, if the question has one. */
+export function cardImageFor(q) {
+  return imageFor(q, CARD_IMAGES);
 }
