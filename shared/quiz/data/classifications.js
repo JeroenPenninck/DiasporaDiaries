@@ -29,6 +29,7 @@ export const QUESTION_CLASSIFICATION = {
   'h-ladino': { label: 'Eastern Sephardi' }, // Ladino of the Ottoman Sephardim
   'h-disraeli': { label: 'Western Sephardi', archive: 403 },
   'h-torres': { label: 'Crypto-Sephardi (Converso Legacy)' }, // a converso
+  'h-seinfeld': { label: 'Mizrahi Sephardi' }, // mother's family from Aleppo; the user's decision (2026-12-13)
   // The Dutch Jerusalem
   'd-amsterdam': { label: 'Western Sephardi' },
   'd-antwerp': { label: 'Crypto-Sephardi (Converso Legacy)' }, // New Christian merchants

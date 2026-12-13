@@ -242,6 +242,46 @@ export const QUESTIONS = [
     route: ['ferrara', 'london'],
     source: [{ label: 'Dictionary of National Biography, "D\'Israeli, Isaac"', url: 'https://en.wikisource.org/wiki/Dictionary_of_National_Biography,_1885-1900/D%27Israeli,_Isaac' }],
   },
+  {
+    id: 'h-seinfeld',
+    chapter: 'highlights',
+    format: 'choice',
+    difficulty: 1,
+    emblem: 'mic',
+    hook: 'A comedian you know.',
+    prompt: 'Jerry Seinfeld grew up in New York. Where did his mother\'s family come from?',
+    options: ['Warsaw, in Poland', 'Aleppo, in Syria', 'Odessa, in Ukraine'],
+    answer: 1,
+    reveal: 'Aleppo, in Syria. His mother, Betty, and her parents were Syrian Jews from Aleppo.',
+    more: 'His grandparents Selim and Salha Hosni came to New York in 1917. Their papers gave their nationality as Turkish, because Syria was then part of the Ottoman Empire. Jews had lived in Aleppo since antiquity; after 1492, exiles from Spain joined the community and soon took a leading place in it, which is why it is described as both Sephardi and Mizrahi. His father, Kalmen Seinfeld, was a sign painter from Brooklyn.',
+    route: ['aleppo', 'newyork'],
+    source: [
+      { label: 'The New York Times, "The Paper Trail of Jerry Seinfeld Leads Back to Ellis Island and Beyond" (24 April 2009)', url: 'https://www.nytimes.com/2009/04/24/nyregion/24records.html' },
+      { label: 'The New York Times, City Room, "Seinfeld\'s Back Story, About Something" (23 April 2009)', url: 'https://cityroom.blogs.nytimes.com/2009/04/23/seinfelds-back-story-about-something/' },
+      { label: 'Wikipedia, "Syrian Jews"', url: 'https://en.wikipedia.org/wiki/Syrian_Jews' },
+    ],
+  },
+  {
+    id: 'h-timeline',
+    chapter: 'highlights',
+    format: 'order',
+    difficulty: 1,
+    emblem: 'key',
+    hook: 'Five centuries in three steps.',
+    prompt: 'Put these moments in order.',
+    cards: [
+      { text: 'Spain expels its Jews', year: '1492' },
+      { text: 'Portugal forces its Jews to convert', year: '1497' },
+      { text: 'Spain and Portugal offer citizenship to descendants of the exiles', year: '2015' },
+    ],
+    reveal: '1492, 1497, 2015: an expulsion, a forced conversion, and an invitation back more than five centuries later.',
+    more: 'The Alhambra Decree of March 1492 gave Spain\'s Jews until the end of July to convert or leave. Many crossed into Portugal, where in 1497 they were forced to convert. In 2015 both countries passed laws inviting descendants of the Sephardi Jews to apply for citizenship: Spain\'s Law 12/2015 and Portugal\'s Decree-Law 30-A/2015.',
+    route: ['seville', 'lisbon'],
+    source: [
+      { label: 'Encyclopaedia Britannica, "Alhambra Decree" / expulsion of the Jews from Spain' },
+      { label: 'Spain, Ley 12/2015 (BOE); Portugal, Decreto-Lei 30-A/2015' },
+    ],
+  },
 
   // ---------------------------------------------------------------- The Dutch Jerusalem
   {
@@ -724,3 +764,17 @@ export const DOORS = [
 
 // The question that opens the "easy first question" variant.
 export const EASY_OPENER = 'h-sepharad';
+
+// The question that opens the "Seinfeld" variant: a famous face with a surprise family story.
+export const SEINFELD_OPENER = 'h-seinfeld';
+
+// The "pick a game" variant: three tiles, one per format other than multiple choice.
+export const GAME_DOORS = [
+  { id: 'h-1492', emblem: 'ship', label: 'Myth or fact' },
+  { id: 'h-ottoman', emblem: 'arch', label: 'Tap the map' },
+  { id: 'h-timeline', emblem: 'key', label: 'Put in order' },
+];
+
+// The openings that the random split chooses between, for playtests (nothing is counted).
+// A player keeps the opening they were given; ?open=<id> or the menu can set it.
+export const OPENINGS = ['door', 'easy', 'seinfeld', 'games'];

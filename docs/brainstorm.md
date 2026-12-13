@@ -125,7 +125,7 @@ After a meeting with Dr. Shai Cohen: players have a short attention span and kno
 |---|---|
 | Core loop | Familiar → reveal, in a mix of formats |
 | Hooks | Famous names with hidden roots, big moments, everyday things, Sephardi basics, pitched at what an average player really knows |
-| First tap | No intro slide. Two openings to test: "pick a door" (3 tiles, all correct) and "easy first question" |
+| First tap | No intro slide. Four openings to test (see "Opening test" below): "pick a door" (3 tiles, all correct), "easy first question", "Seinfeld first" and "pick a game" |
 | Rounds | 5 questions (~2 min) per migration chapter; round 1 is a Highlights round, then a 3-card migration intro, then a chapter map in free order (chronological path suggested) |
 | Chapters | Sepharad before 1492 · Convert or leave · The Dutch Jerusalem · The Ottoman refuge · New World · North Africa & the Middle East · The 20th-century moves |
 | Reveal | One line + route always; "Tell me more" stays in the game (overlay) and goes to a Discoveries journal. External links only in the journal and on round-end screens |
@@ -162,6 +162,8 @@ Dates fact-checked on 2026-12-12. Rule for uncertain numbers: give the lowest do
 - *Joseph Karo*, author of the Shulchan Aruch: born in Iberia, expelled as a child, later in the Ottoman Empire and Safed. For "The Ottoman refuge".
 - *Jerry Seinfeld*: his mother's family were Syrian Jews from Aleppo, his father's side Ashkenazi. Word with care (Syrian Jews are counted as Sephardi or Mizrahi). For "North Africa & the Middle East" or "The 20th-century moves".
 Added on 2026-12-10: Luis de Torres (Highlights) and Juan Luis Vives (The Dutch Jerusalem).
+
+**Opening test (2026-12-13):** a new player gets one of four openings at random and keeps it; nothing is counted or sent (user's choice: playtests, watching people play, instead of analytics). The four: *pick a door* (Spinoza, Lazarus, Pissarro; all correct), *easy first question* (the name Sepharad), *Seinfeld first* (where his mother's family came from: Aleppo; labelled Mizrahi Sephardi, sourced to The New York Times, April 2009) and *pick a game* (three tiles, one per format: myth or fact on 1492, the map question on Constantinople, and a new easy order question: 1492, 1497, 2015). For a playtest, `?open=door|easy|seinfeld|games` forces an opening; the menu shows which one a player got and can switch it.
 
 **Open, for Dr. Cohen:** review of the 34 draft questions and 6 "Did you know?" cards; which opening works better after testing; which chapters to write next; image rights (Atlas images, archival portraits); how Sephardi Spaces will embed the game (iframe or link).
 

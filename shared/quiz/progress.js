@@ -9,7 +9,7 @@ const EMPTY = {
   chapters: {}, // id -> { rounds, bestStars }
   introSeen: false,
   level: 1,
-  opening: null, // 'door' | 'easy' (test switch)
+  opening: null, // one of OPENINGS in data/questions.js, drawn at random on the first visit
   scholar: false,
 };
 

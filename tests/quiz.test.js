@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { QUESTIONS, DOORS, EASY_OPENER, questionById, questionsFor } from '../shared/quiz/data/questions.js';
+import { QUESTIONS, DOORS, EASY_OPENER, SEINFELD_OPENER, GAME_DOORS, OPENINGS, questionById, questionsFor } from '../shared/quiz/data/questions.js';
 import { CHAPTERS } from '../shared/quiz/data/chapters.js';
 import { DID_YOU_KNOW } from '../shared/quiz/data/didyouknow.js';
 import { EMBLEM_NAMES } from '../shared/quiz/emblems.js';
@@ -61,13 +61,18 @@ test('ready chapters have enough questions for a round, with every format in the
 });
 
 test('openings start with an easy question', () => {
-  [...DOORS.map((d) => d.id), EASY_OPENER].forEach((id) => {
+  [...DOORS, ...GAME_DOORS].map((d) => d.id).concat(EASY_OPENER, SEINFELD_OPENER).forEach((id) => {
     const q = questionById(id);
     assert.ok(q, `missing ${id}`);
     assert.equal(q.chapter, 'highlights');
     assert.equal(q.difficulty, 1, `${id} should be easy`);
   });
   assert.equal(DOORS.length, 3);
+  assert.equal(GAME_DOORS.length, 3);
+  const formats = GAME_DOORS.map((d) => questionById(d.id).format);
+  assert.equal(new Set(formats).size, 3, 'each game tile shows a different format');
+  assert.ok(!formats.includes('choice'), 'the game tiles show the formats other than multiple choice');
+  assert.deepEqual(OPENINGS, ['door', 'easy', 'seinfeld', 'games']);
 });
 
 test('did-you-know cards have sources', () => {
