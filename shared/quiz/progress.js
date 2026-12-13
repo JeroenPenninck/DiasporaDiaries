@@ -9,7 +9,8 @@ const EMPTY = {
   chapters: {}, // id -> { rounds, bestStars }
   introSeen: false,
   level: 1,
-  opening: null, // one of OPENINGS in data/questions.js, drawn at random on the first visit
+  opening: null, // developer mode: an opening (OPENINGS in data/questions.js) to use instead of a random one
+  dev: false, // developer mode: shows the opening picker in the menu
   scholar: false,
 };
 
@@ -57,5 +58,5 @@ export function finishRound(chapterId, stars, level) {
 
 export function resetProgress() {
   const keep = read();
-  write({ ...EMPTY, opening: keep.opening, scholar: keep.scholar });
+  write({ ...EMPTY, opening: keep.opening, dev: keep.dev, scholar: keep.scholar });
 }
