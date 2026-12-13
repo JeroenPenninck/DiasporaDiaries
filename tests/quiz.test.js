@@ -78,11 +78,19 @@ test('openings start with an easy question', () => {
 
 test('the first round: the fixed questions, then the doors and the question behind the picked door', () => {
   assert.deepEqual(FIRST_ROUND, ['h-sepharad', 'h-seinfeld', 'h-eisenkot', 'h-doors']);
-  const plan = (first) => planRound(first, FIRST_ROUND, 'h-doors');
-  assert.deepEqual(plan('h-sepharad'), ['h-sepharad', 'h-seinfeld', 'h-eisenkot', 'h-doors', FOLLOW]);
-  assert.deepEqual(plan('h-seinfeld'), ['h-seinfeld', 'h-sepharad', 'h-eisenkot', 'h-doors', FOLLOW]);
-  assert.deepEqual(plan('h-eisenkot'), ['h-eisenkot', 'h-sepharad', 'h-seinfeld', 'h-doors', FOLLOW]);
-  assert.deepEqual(plan('h-doors'), ['h-doors', FOLLOW, 'h-sepharad', 'h-seinfeld', 'h-eisenkot']);
+  const plan = (first, rand) => planRound(first, FIRST_ROUND, 'h-doors', ROUND_SIZE, rand);
+  const sorted = (ids) => [...ids].sort();
+  for (let run = 0; run < 30; run++) {
+    const p1 = plan('h-sepharad');
+    assert.deepEqual([p1[0], ...p1.slice(3)], ['h-sepharad', 'h-doors', FOLLOW]);
+    assert.deepEqual(sorted(p1.slice(1, 3)), ['h-eisenkot', 'h-seinfeld']);
+    const p2 = plan('h-doors');
+    assert.deepEqual(p2.slice(0, 2), ['h-doors', FOLLOW]);
+    assert.deepEqual(sorted(p2.slice(2)), ['h-eisenkot', 'h-seinfeld', 'h-sepharad']);
+  }
+  // The order of the other fixed questions is shuffled: both orders occur.
+  assert.deepEqual(plan('h-sepharad', () => 0.9).slice(1, 3), ['h-seinfeld', 'h-eisenkot']);
+  assert.deepEqual(plan('h-sepharad', () => 0).slice(1, 3), ['h-eisenkot', 'h-seinfeld']);
   assert.deepEqual(planRound(undefined), [null, null, null, null, null], 'later rounds are picked freely');
   Object.values(OPENERS).forEach((first) => {
     const p = plan(first);
