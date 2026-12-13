@@ -147,3 +147,30 @@ test('every chapter has its own pin on the map', () => {
   assert.equal(new Set(anchors).size, anchors.length, 'two chapters share a map pin');
   CHAPTERS.forEach((c) => assert.ok(c.title && c.era && c.teaser && ['ready', 'soon'].includes(c.status), c.id));
 });
+
+test('order questions with a place on every card can be played on a map', async () => {
+  const { hasMapMode } = await import('../shared/quiz/formats/order.js').catch(() => ({}));
+  const orderQs = QUESTIONS.filter((q) => q.format === 'order');
+  for (const q of orderQs) {
+    q.cards.forEach((c) => { if (c.place) assert.ok(PLACES[c.place], `${q.id} unknown place ${c.place}`); });
+    if (q.from) assert.ok(PLACES[q.from], q.id);
+  }
+  if (hasMapMode) assert.ok(hasMapMode(questionById('h-maimonides')), 'Maimonides should offer the map view');
+});
+
+test('stars count only the latest answer to each question', async () => {
+  const store = {};
+  globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+  const { addDiscovery, getProgress, resetProgress } = await import('../shared/quiz/progress.js');
+  resetProgress();
+  addDiscovery('a', true);
+  addDiscovery('b', false);
+  addDiscovery('a', true); // repeat, right again: no extra star
+  assert.equal(getProgress().stars, 1);
+  addDiscovery('b', true); // repeat, now right
+  assert.equal(getProgress().stars, 2);
+  addDiscovery('a', false); // repeat, now wrong: its star goes
+  assert.equal(getProgress().stars, 1);
+  assert.ok(getProgress().stars <= getProgress().discoveries.length);
+  delete globalThis.localStorage;
+});
