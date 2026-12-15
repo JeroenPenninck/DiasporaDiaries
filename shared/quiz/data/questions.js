@@ -34,7 +34,7 @@ export const QUESTIONS = [
     prompt: 'Which one has a Sephardi story?',
     doors: [
       { id: 'h-spinoza', emblem: 'quill', label: 'A philosopher' },
-      { id: 'h-lazarus', emblem: 'torch', label: 'A famous poem' },
+      { id: 'h-lazarus', emblem: 'torch', label: 'A famous poet' },
       { id: 'h-pissarro', emblem: 'palette', label: 'A painter' },
     ],
     reveal: 'Good eye. In fact, they all do. Next: the story behind the door you picked.',
