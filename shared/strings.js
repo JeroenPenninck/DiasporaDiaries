@@ -249,6 +249,7 @@ export const S = {
     openingEasy: 'Easy first question',
     openingSeinfeld: 'Seinfeld first',
     openingEisenkot: 'Eisenkot first',
+    openingStew: 'Stew first',
     scholar: 'Scholar mode: 20-second timer, no hints',
     restart: 'Start over',
     restartConfirm: 'Start over? Your discoveries and stars in this game will be erased from this browser.',

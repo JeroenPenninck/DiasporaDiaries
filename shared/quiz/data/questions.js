@@ -809,7 +809,7 @@ export function questionsFor(chapter) {
 // The doors: three doors, each hiding a Sephardi story. The fixed opener of the second round.
 export const DOORS_OPENER = 'h-doors';
 
-// The Sabbath stew question, fixed in the first round (user, 2026-12-15).
+// The Sabbath stew question, fixed in the first round and also an opener (user, 2026-12-15).
 export const STEW_QUESTION = 'h-stew';
 
 // The question that opens the "easy first question" variant.
@@ -827,7 +827,7 @@ export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER, EISENKOT_OPENER, STEW_
 
 // The openings drawn at random at every start (nothing is counted). To test one: ?open=<id>, or
 // developer mode in the menu.
-export const OPENINGS = ['easy', 'seinfeld', 'eisenkot'];
+export const OPENINGS = ['easy', 'seinfeld', 'eisenkot', 'stew'];
 
 // The question that opens each single-question opening.
-export const OPENERS = { easy: EASY_OPENER, seinfeld: SEINFELD_OPENER, eisenkot: EISENKOT_OPENER };
+export const OPENERS = { easy: EASY_OPENER, seinfeld: SEINFELD_OPENER, eisenkot: EISENKOT_OPENER, stew: STEW_QUESTION };

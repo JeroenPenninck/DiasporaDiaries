@@ -76,7 +76,7 @@ test('openings start with an easy question', () => {
     assert.equal(q.difficulty, 1, `${id} should be easy`);
   });
   assert.equal(questionById('h-doors').doors.length, 3);
-  assert.deepEqual(OPENINGS, ['easy', 'seinfeld', 'eisenkot']);
+  assert.deepEqual(OPENINGS, ['easy', 'seinfeld', 'eisenkot', 'stew']);
   Object.keys(OPENERS).forEach((o) => assert.ok(OPENINGS.includes(o), `opener for unknown opening ${o}`));
   assert.equal(EASY_OPENER, OPENERS.easy);
 });

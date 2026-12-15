@@ -1,5 +1,5 @@
 // "More Than You Know": the Sephardi migration trivia game.
-// Flow: opening (easy first question | Seinfeld first | Eisenkot first; drawn at random) →
+// Flow: opening (easy first question | Seinfeld first | Eisenkot first | stew first; at random) →
 // Highlights round 1 → journey slides → Highlights round 2, opened by the doors → migration intro →
 // chapter map → chapter rounds of 5 → round end → … ; a journal keeps every discovery.
 import { S, t } from '../strings.js';
@@ -274,7 +274,7 @@ function openMore(q) {
   d.scrollTop = 0;
 }
 
-const OPENING_LABELS = { random: Q.openingRandom, easy: Q.openingEasy, seinfeld: Q.openingSeinfeld, eisenkot: Q.openingEisenkot };
+const OPENING_LABELS = { random: Q.openingRandom, easy: Q.openingEasy, seinfeld: Q.openingSeinfeld, eisenkot: Q.openingEisenkot, stew: Q.openingStew };
 
 function openMenu() {
   const p = getProgress();

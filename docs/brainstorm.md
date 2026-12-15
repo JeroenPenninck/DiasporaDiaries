@@ -125,7 +125,7 @@ After a meeting with Dr. Shai Cohen: players have a short attention span and kno
 |---|---|
 | Core loop | Familiar → reveal, in a mix of formats |
 | Hooks | Famous names with hidden roots, big moments, everyday things, Sephardi basics, pitched at what an average player really knows |
-| First tap | No intro slide. Three openings, drawn at random (see "Opening test" below): "easy first question", "Seinfeld first" and "Eisenkot first"; "pick a door" now opens round 2 |
+| First tap | No intro slide. Four openings, drawn at random (see "Opening test" below): "easy first question", "Seinfeld first", "Eisenkot first" and "Stew first"; "pick a door" now opens round 2 |
 | Rounds | 5 questions (~2 min) per migration chapter; round 1 is a Highlights round, then a 3-card migration intro, then a chapter map in free order (chronological path suggested) |
 | Chapters | Sepharad before 1492 · Convert or leave · The Dutch Jerusalem · The Ottoman refuge · New World · North Africa & the Middle East · The 20th-century moves |
 | Reveal | One line + route always; "Tell me more" stays in the game (overlay) and goes to a Discoveries journal. External links only in the journal and on round-end screens |
@@ -167,7 +167,7 @@ Added on 2026-12-10: Luis de Torres (Highlights) and Juan Luis Vives (The Dutch 
 
 **Two opening rounds (2026-12-15, user's decision):** the game starts with two Highlights rounds: the fixed opening round (questions 1–5), the three journey slides, then a second round picked freely from the remaining Highlights questions (6–10, adaptive level carried over). There is no score screen after the first round; the round-end screen comes after the second and covers all ten. Progress is saved after round 1, so a player who leaves returns to the slides or to round 2. Replaying Highlights from the chapter map is still a single free round.
 
-**Opening rounds reworked (2026-12-15, user's decision):** round 1 = the opener (Sepharad, Seinfeld or Eisenkot), then the other three of the fixed four (Sepharad, Seinfeld, Eisenkot, the Sabbath stew) and one free question, in random order on Q2–Q5; the free question is never multiple choice, since the fixed four are. Round 2 = the doors (Q6), the question behind the picked door (Q7), then three free questions (Q8–Q10). "Pick a door" is no longer an opening. The order question 1492–1497–2015 (`h-timeline`) was removed.
+**Opening rounds reworked (2026-12-15, user's decision):** round 1 = the opener (Sepharad, Seinfeld, Eisenkot or the Sabbath stew; the stew became an opener the same day), then the other three of the fixed four (Sepharad, Seinfeld, Eisenkot, the Sabbath stew) and one free question, in random order on Q2–Q5; the free question is never multiple choice, since the fixed four are. Round 2 = the doors (Q6), the question behind the picked door (Q7), then three free questions (Q8–Q10). "Pick a door" is no longer an opening. The order question 1492–1497–2015 (`h-timeline`) was removed.
 
 **Open, for Dr. Cohen:** review of the 34 draft questions and 6 "Did you know?" cards; which opening works better after testing; which chapters to write next; image rights (Atlas images, archival portraits); how Sephardi Spaces will embed the game (iframe or link).
 
