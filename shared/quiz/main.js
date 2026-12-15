@@ -9,7 +9,7 @@ import { emblem, rosette } from './emblems.js';
 import { CHAPTERS, HIGHLIGHTS, chapterById, EXPLORE_LINKS } from './data/chapters.js';
 import { questionById, questionsFor, OPENINGS, OPENERS, FIRST_ROUND, DOORS_OPENER } from './data/questions.js';
 import { DID_YOU_KNOW } from './data/didyouknow.js';
-import { imageFor, cardImageFor } from './data/images.js';
+import { imageFor, cardImageFor, imageByKey } from './data/images.js';
 import { classificationFor } from './data/classifications.js';
 import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, startLevel, planRound, FOLLOW } from './adaptive.js';
 import { getProgress, update, addDiscovery, markOpened, finishRound, resetProgress } from './progress.js';
@@ -69,6 +69,21 @@ function portrait(q) {
   const img = cardImageFor(q);
   if (!img) return '';
   return `<figure class="q-portrait">${archImage(img)}<figcaption>${esc(img.credit)}</figcaption></figure>`;
+}
+
+/** Photos that are part of the question itself (`photos`: image keys, `photoNames`: their names),
+ *  a 2x2 grid for four. Shown in every mode; the names appear only once the player has answered. */
+function photoGrid(q) {
+  if (!q.photos) return '';
+  const imgs = q.photos.map(imageByKey);
+  // Credits without the names, so they give nothing away before the answer.
+  const credits = imgs.filter(Boolean).map((img) => img.credit.replace(/^Photo: /, ''));
+  return `<div class="q-photos">${imgs.map((img, i) => `
+      <figure class="q-photo">
+        ${img ? `<img src="${esc(img.src)}" alt="${esc(img.alt)}" loading="lazy" decoding="async">` : `<span class="pic-placeholder">${esc(Q.photoPending)}</span>`}
+        <figcaption class="q-photo-name" hidden>${esc(q.photoNames[i])}</figcaption>
+      </figure>`).join('')}
+    </div>${credits.length ? `<p class="pic-credits">${esc(Q.photosCredit)} ${esc(credits.join(' · '))}</p>` : ''}`;
 }
 
 function figure(img, cls, withLinks) {
@@ -160,7 +175,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       </div>
       <article class="q-card fmt-${q.format}">
         ${q.status === 'draft' ? draftStamp() : ''}
-        ${(!scholar && cardPhoto) || `<div class="q-emblem">${emblem(q.emblem)}</div>`}
+        ${photoGrid(q) || (!scholar && cardPhoto) || `<div class="q-emblem">${emblem(q.emblem)}</div>`}
         <p class="kicker" ${scholar ? 'hidden' : ''}>${esc(opts.kicker || q.hook)}</p>
         ${classLabel(q)}
         <h1 class="prompt">${esc(q.prompt)}</h1>
@@ -193,13 +208,13 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       }
       reveal.hidden = false;
       root.querySelector('.q-card').classList.add('answered');
-      // The verdict takes the emblem's place, or sits as a badge on the portrait.
+      // Scholar mode: the portrait shows only now, in the drawing's place.
       if (scholar && cardPhoto) root.querySelector('.q-emblem').outerHTML = cardPhoto;
+      // The verdict takes the line drawing's place. Photos get no mark (user, 2026-12-15): the
+      // tick on the right answer says enough.
       const emblemSlot = root.querySelector('.q-emblem');
-      const photo = root.querySelector('.q-portrait .arch-window');
       if (emblemSlot) emblemSlot.innerHTML = verdictMark(correct, 'big');
-      else if (photo) photo.insertAdjacentHTML('beforeend', verdictMark(correct, 'big on-portrait'));
-      else root.querySelector('.kicker').insertAdjacentHTML('beforebegin', `<div class="q-emblem">${verdictMark(correct, 'big')}</div>`);
+      root.querySelectorAll('.q-photo-name').forEach((name) => { name.hidden = false; });
       root.classList.add('answered'); // desktop: question and answer side by side
       const label = root.querySelector('.q-class');
       if (label) label.hidden = false; // Scholar mode keeps these back until now
@@ -229,7 +244,7 @@ function storyBody(q, withLinks) {
     <div class="story-head">${emblem(q.emblem)}<p class="kicker">${esc(q.hook)}</p></div>
     ${figure(imageFor(q), 'plate', withLinks)}
     <p class="reveal-text">${esc(q.reveal)}</p>
-    <p class="more-text">${esc(q.more)}</p>
+    ${q.more.split('\n').map((line) => `<p class="more-text">${esc(line)}</p>`).join('')}
     ${q.quote ? `<blockquote class="doc-quote">“${esc(q.quote.text)}”<cite>${esc(q.quote.cite)}</cite></blockquote>` : ''}
     <div class="story-map"></div>
     <p class="label">${esc(Q.sourcesLabel)}</p>

@@ -125,6 +125,14 @@ body.quiz .btn.ghost:hover { background: rgba(214,178,94,.1); }
 .answers { display: grid; gap: .6rem; max-width: 30rem; margin: 0 auto; }
 .answers.two { grid-template-columns: 1fr 1fr; }
 .answers.place-list { grid-template-columns: 1fr 1fr; margin-top: .7rem; }
+/* Photos that are part of the question (the Sabbath stew): a 2x2 grid, names shown after answering. */
+.q-photos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; max-width: 24rem; margin: -.4rem auto .3rem; }
+.q-photo { margin: 0; }
+.q-photos { position: relative; }
+.q-photo img, .q-photo .pic-placeholder { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .5rem; border: 1.5px solid var(--gold-line); background: var(--parchment-dark); }
+.pic-placeholder { display: grid; place-items: center; color: var(--ink-soft); font-size: .8rem; font-style: italic; }
+.q-photo-name { text-align: center; font-weight: bold; color: var(--ink); margin-top: .25rem; animation: rise .3s ease-out; }
+.pic-credits { color: var(--ink-soft); font-size: .7rem; text-align: center; margin: 0 auto .4rem; max-width: 24rem; }
 .answer {
   font: inherit; font-size: 1.08rem; color: var(--ink); cursor: pointer;
   background: #fffaf0; border: 1.5px solid var(--gold-line); border-radius: .7rem;
@@ -472,16 +480,12 @@ body.quiz .label { text-transform: none; letter-spacing: 0; font-style: italic; 
 .verdict svg { width: 70%; height: 70%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .verdict.good { background: var(--ok); box-shadow: 0 0 0 2px #e4efdf; }
 .verdict.bad { background: var(--terracotta); box-shadow: 0 0 0 2px #f6e6dc; }
-.q-portrait .verdict.on-portrait { position: absolute; width: 26%; height: 26%; left: 85.4%; top: 85.4%; transform: translate(-50%, -50%); }
-.verdict.big.on-portrait { box-shadow: 0 0 0 4px var(--parchment), 0 0 0 6px var(--gold); animation: verdict-pop-c .4s ease-out; }
-.verdict.big.on-portrait svg path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: verdict-draw .35s .15s ease-out forwards; }
-@keyframes verdict-pop-c { from { transform: translate(-50%, -50%) scale(.4); opacity: 0; } 70% { transform: translate(-50%, -50%) scale(1.12); } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 .q-emblem .verdict.big { width: 100%; height: 100%; box-shadow: 0 0 0 4px var(--parchment), 0 0 0 6px var(--gold); animation: verdict-pop .4s ease-out; }
 .q-emblem .verdict.big svg path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: verdict-draw .35s .15s ease-out forwards; }
 @keyframes verdict-pop { from { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.12); } to { transform: scale(1); opacity: 1; } }
 @keyframes verdict-draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .q-emblem .verdict.big, .verdict.big.on-portrait { animation: none; }
+  .q-emblem .verdict.big { animation: none; }
   .verdict.big svg path { animation: none !important; stroke-dashoffset: 0 !important; }
 }
 /* Small marks on the answer buttons and order cards. */

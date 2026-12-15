@@ -191,6 +191,8 @@ export const S = {
     subtitle: 'Sephardi lives, ideas and journeys',
     easyKicker: 'Quick one to begin',
     roundTwoKicker: 'Round two',
+    photoPending: 'Photo coming',
+    photosCredit: 'Photos:',
     questionOf: 'Question {n} of {total}',
     myth: 'Myth',
     fact: 'Fact',

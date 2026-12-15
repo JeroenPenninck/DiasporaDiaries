@@ -29,8 +29,9 @@ test('every question is complete, sourced and marked as draft', () => {
 test('each format carries what it needs', () => {
   for (const q of QUESTIONS) {
     if (q.format === 'choice') {
-      assert.equal(q.options.length, 3, q.id);
-      assert.ok(q.answer >= 0 && q.answer < 3, q.id);
+      // Three options, or four; one right answer or a list of them (a trick question).
+      assert.ok([3, 4].includes(q.options.length), q.id);
+      [].concat(q.answer).forEach((a) => assert.ok(Number.isInteger(a) && a >= 0 && a < q.options.length, q.id));
     } else if (q.format === 'myth') {
       assert.ok(['myth', 'fact'].includes(q.answer), q.id);
     } else if (q.format === 'map') {
@@ -49,6 +50,10 @@ test('each format carries what it needs', () => {
       q.doors.forEach((d) => assert.ok(questionById(d.id) && d.label && EMBLEM_NAMES.includes(d.emblem), `${q.id} door ${d.id}`));
     } else {
       assert.fail(`${q.id} unknown format ${q.format}`);
+    }
+    if (q.photos) {
+      assert.equal(q.photos.length, 4, `${q.id}: photos come as a 2x2 grid`);
+      assert.equal(q.photoNames?.length, q.photos.length, `${q.id}: a name per photo`);
     }
   }
 });
