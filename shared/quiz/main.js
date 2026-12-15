@@ -9,7 +9,7 @@ import { emblem, rosette } from './emblems.js';
 import { CHAPTERS, HIGHLIGHTS, chapterById, EXPLORE_LINKS } from './data/chapters.js';
 import { questionById, questionsFor, OPENINGS, OPENERS, FIRST_ROUND, DOORS_OPENER } from './data/questions.js';
 import { DID_YOU_KNOW } from './data/didyouknow.js';
-import { imageFor, cardImageFor } from './data/images.js';
+import { imageFor, cardImageFor, imageByKey } from './data/images.js';
 import { classificationFor } from './data/classifications.js';
 import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, startLevel, planRound, FOLLOW } from './adaptive.js';
 import { getProgress, update, addDiscovery, markOpened, finishRound, resetProgress } from './progress.js';
@@ -71,6 +71,21 @@ function portrait(q) {
   return `<figure class="q-portrait">${archImage(img)}<figcaption>${esc(img.credit)}</figcaption></figure>`;
 }
 
+/** Photos that are part of the question itself (`photos`: image keys, `photoNames`: their names),
+ *  a 2x2 grid for four. Shown in every mode; the names appear only once the player has answered. */
+function photoGrid(q) {
+  if (!q.photos) return '';
+  const imgs = q.photos.map(imageByKey);
+  // Credits without the names, so they give nothing away before the answer.
+  const credits = imgs.filter(Boolean).map((img) => img.credit.replace(/^Photo: /, ''));
+  return `<div class="q-photos">${imgs.map((img, i) => `
+      <figure class="q-photo">
+        ${img ? `<img src="${esc(img.src)}" alt="${esc(img.alt)}" loading="lazy" decoding="async">` : `<span class="pic-placeholder">${esc(Q.photoPending)}</span>`}
+        <figcaption class="q-photo-name" hidden>${esc(q.photoNames[i])}</figcaption>
+      </figure>`).join('')}
+    </div>${credits.length ? `<p class="pic-credits">${esc(Q.photosCredit)} ${esc(credits.join(' · '))}</p>` : ''}`;
+}
+
 function figure(img, cls, withLinks) {
   if (!img) return '';
   const credit = withLinks && img.page
@@ -119,7 +134,7 @@ function wireMenu(root) {
 
 function startOpening() {
   const variant = openingVariant();
-  playRound('highlights', { firstId: OPENERS[variant], kicker: Q.easyKicker, mustInclude: FIRST_ROUND });
+  playRound('highlights', { firstId: OPENERS[variant], kicker: Q.easyKicker, mustInclude: FIRST_ROUND, firstHalf: true });
 }
 
 // ------------------------------------------------------------------ one question
@@ -160,7 +175,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       </div>
       <article class="q-card fmt-${q.format}">
         ${q.status === 'draft' ? draftStamp() : ''}
-        ${(!scholar && cardPhoto) || `<div class="q-emblem">${emblem(q.emblem)}</div>`}
+        ${photoGrid(q) || (!scholar && cardPhoto) || `<div class="q-emblem">${emblem(q.emblem)}</div>`}
         <p class="kicker" ${scholar ? 'hidden' : ''}>${esc(opts.kicker || q.hook)}</p>
         ${classLabel(q)}
         <h1 class="prompt">${esc(q.prompt)}</h1>
@@ -193,13 +208,13 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       }
       reveal.hidden = false;
       root.querySelector('.q-card').classList.add('answered');
-      // The verdict takes the emblem's place, or sits as a badge on the portrait.
+      // Scholar mode: the portrait shows only now, in the drawing's place.
       if (scholar && cardPhoto) root.querySelector('.q-emblem').outerHTML = cardPhoto;
+      // The verdict takes the line drawing's place. Photos get no mark (user, 2026-12-15): the
+      // tick on the right answer says enough.
       const emblemSlot = root.querySelector('.q-emblem');
-      const photo = root.querySelector('.q-portrait .arch-window');
       if (emblemSlot) emblemSlot.innerHTML = verdictMark(correct, 'big');
-      else if (photo) photo.insertAdjacentHTML('beforeend', verdictMark(correct, 'big on-portrait'));
-      else root.querySelector('.kicker').insertAdjacentHTML('beforebegin', `<div class="q-emblem">${verdictMark(correct, 'big')}</div>`);
+      root.querySelectorAll('.q-photo-name').forEach((name) => { name.hidden = false; });
       root.classList.add('answered'); // desktop: question and answer side by side
       const label = root.querySelector('.q-class');
       if (label) label.hidden = false; // Scholar mode keeps these back until now
@@ -229,7 +244,7 @@ function storyBody(q, withLinks) {
     <div class="story-head">${emblem(q.emblem)}<p class="kicker">${esc(q.hook)}</p></div>
     ${figure(imageFor(q), 'plate', withLinks)}
     <p class="reveal-text">${esc(q.reveal)}</p>
-    <p class="more-text">${esc(q.more)}</p>
+    ${q.more.split('\n').map((line) => `<p class="more-text">${esc(line)}</p>`).join('')}
     ${q.quote ? `<blockquote class="doc-quote">“${esc(q.quote.text)}”<cite>${esc(q.quote.cite)}</cite></blockquote>` : ''}
     <div class="story-map"></div>
     <p class="label">${esc(Q.sourcesLabel)}</p>
@@ -318,16 +333,26 @@ function showDidYouKnow(chapterId, shown) {
 
 // ------------------------------------------------------------------ rounds
 
-async function playRound(chapterId, { firstId, kicker, mustInclude = [] } = {}) {
+// The game starts with two Highlights rounds (user, 2026-12-15): the fixed opening round, the
+// journey slides, then a second round picked freely. The score comes only after both.
+function playSecondRound() {
+  playRound('highlights', { carry: getProgress().firstRound, kicker: Q.roundTwoKicker });
+}
+
+async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHalf = false, carry = null } = {}) {
   const chapter = chapterById(chapterId);
   const pool = questionsFor(chapterId);
   const seen = getProgress().discoveries;
-  let level = startLevel(chapterId, getProgress().level);
-  let streak = 0;
+  let level = carry ? carry.level : startLevel(chapterId, getProgress().level);
+  let streak = carry ? carry.streak : 0;
+  const before = carry ? carry.asked.map(questionById).filter(Boolean) : [];
   const asked = [];
   const results = [];
-  const dykShown = new Set();
-  const total = Math.min(ROUND_SIZE, pool.length);
+  const dykShown = new Set(carry ? carry.dyk : []);
+  const total = Math.min(ROUND_SIZE, pool.length - before.length);
+  // Question numbers run on across the two opening rounds (1–5, then 6–10).
+  const offset = before.length;
+  const shownTotal = firstHalf ? 2 * total : offset + total;
   // The first round's fixed questions (see planRound); the doors only ever come in that round.
   const plan = planRound(firstId, mustInclude.filter(questionById), DOORS_OPENER, total);
   const planned = plan.filter((id) => id && id !== FOLLOW);
@@ -339,18 +364,25 @@ async function playRound(chapterId, { firstId, kicker, mustInclude = [] } = {}) 
       ? questionById(doorPick || pick(questionById(DOORS_OPENER).doors).id)
       : step
         ? questionById(step)
-        : pickNext({ pool: free, used: [...asked.map((a) => a.id), ...planned], seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety(asked, total) });
+        : pickNext({ pool: free, used: [...before, ...asked].map((a) => a.id).concat(planned), seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety(asked, total) });
     if (!q) break;
     asked.push(q);
-    const { correct, picked } = await askQuestion(q, n, total, chapter, { kicker: n === 0 ? kicker : undefined });
+    const { correct, picked } = await askQuestion(q, offset + n, shownTotal, chapter, { kicker: n === 0 ? kicker : undefined });
     if (q.format === 'doors') doorPick = picked;
     results.push(correct);
     ({ level, streak } = nextLevel(level, streak, correct));
     if (n + 1 === DYK_AFTER && n + 1 < total) await showDidYouKnow(chapterId, dykShown);
   }
-  const stars = results.filter(Boolean).length;
+  if (firstHalf) {
+    update((p) => { p.firstRound = { asked: asked.map((q) => q.id), results, level, streak, dyk: [...dykShown] }; });
+    showIntro();
+    return;
+  }
+  const all = [...before, ...asked];
+  const stars = [...(carry ? carry.results : []), ...results].filter(Boolean).length;
   finishRound(chapterId, stars, level);
-  showRoundEnd(chapter, asked, stars);
+  if (carry) update((p) => { p.firstRound = null; });
+  showRoundEnd(chapter, all, stars);
 }
 
 function nextReadyChapter(after) {
@@ -443,13 +475,14 @@ const INTRO_STEPS = [
 function showIntro(step = 0) {
   const card = Q.intro[step];
   const last = step === Q.intro.length - 1;
+  const toRoundTwo = Boolean(getProgress().firstRound);
   const root = show(`
     <div class="intro-map"></div>
     <article class="intro-card">
       <p class="intro-step" aria-hidden="true">${Q.intro.map((_, i) => `<span class="${i === step ? 'now' : ''}"></span>`).join('')}</p>
       <h1 data-autofocus>${esc(card.title)}</h1>
       <p>${esc(card.text)}</p>
-      <button type="button" class="btn primary">${esc(last ? Q.introDone : Q.introNext)}</button>
+      <button type="button" class="btn primary">${esc(last ? (toRoundTwo ? Q.introToRoundTwo : Q.introDone) : Q.introNext)}</button>
     </article>`, 'intro');
   const all = [...new Set(INTRO_STEPS.flatMap((s) => s.lit))];
   const map = quiet(createMap({ places: all, labels: true, title: Q.mapHeading }));
@@ -459,7 +492,9 @@ function showIntro(step = 0) {
   map.el.querySelectorAll('.route').forEach((r) => r.classList.add('drawn'));
   root.querySelector('.intro-map').append(map.el);
   const go = () => {
-    if (last) { update((p) => { p.introSeen = true; }); showChapterMap(); } else showIntro(step + 1);
+    if (!last) { showIntro(step + 1); return; }
+    update((p) => { p.introSeen = true; });
+    if (toRoundTwo) playSecondRound(); else showChapterMap();
   };
   root.querySelector('.intro-card button').addEventListener('click', go);
   // Swipe left to go on.
@@ -541,8 +576,11 @@ function showJournal() {
 
 function home() {
   const p = getProgress();
-  if (!p.chapters.highlights) startOpening();
-  else if (!p.introSeen) showIntro();
+  if (!p.chapters.highlights) {
+    if (!p.firstRound) startOpening();
+    else if (!p.introSeen) showIntro();
+    else playSecondRound();
+  } else if (!p.introSeen) showIntro();
   else showChapterMap();
 }
 

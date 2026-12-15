@@ -1,9 +1,12 @@
-// Multiple choice: three large buttons in random order.
+// Multiple choice: large buttons in random order (three, or four in two columns). `answer` is the
+// index of the right option, or a list of indexes when more than one is right (a trick question
+// where every pick counts).
 import { esc, shuffle } from '../../ui.js';
 
 export function renderChoice(q, slot, onAnswer) {
+  const right = [].concat(q.answer);
   const order = shuffle(q.options.map((text, i) => ({ text, i })));
-  slot.innerHTML = `<div class="answers">${order
+  slot.innerHTML = `<div class="answers${q.options.length === 4 ? ' two' : ''}">${order
     .map((o) => `<button type="button" class="answer" data-i="${o.i}">${esc(o.text)}</button>`)
     .join('')}</div>`;
   const buttons = [...slot.querySelectorAll('.answer')];
@@ -14,10 +17,10 @@ export function renderChoice(q, slot, onAnswer) {
     buttons.forEach((b) => {
       b.disabled = true;
       const i = Number(b.dataset.i);
-      if (i === q.answer) b.classList.add('right');
+      if (right.includes(i)) b.classList.add('right');
       else if (i === picked) b.classList.add('missed');
     });
-    onAnswer({ correct: picked === q.answer });
+    onAnswer({ correct: right.includes(picked) });
   };
   buttons.forEach((b) => b.addEventListener('click', () => finish(Number(b.dataset.i))));
   return { lock: () => finish(-1) };

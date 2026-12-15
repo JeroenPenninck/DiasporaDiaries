@@ -200,6 +200,36 @@ export const IMAGES = {
     license: 'GODL-India',
     page: `${COMMONS}File:Admiral_Sunil_Lanba,_Chief_of_Naval_Staff,_and_Gadi_Eizenkot,_IDF_Chief_of_General_Staff.jpg`,
   },
+  // The Sabbath stew question (h-stew): one photo per name, shown in a 2x2 grid.
+  hamin: {
+    alt: 'Close-up of hamin: whole potatoes browned overnight, with wheat and meat',
+    caption: 'Hamin.',
+    credit: 'Photo: AlexMilkis, 2006. Public domain.',
+    license: 'Public domain',
+    page: `${COMMONS}File:Chamin.jpg`,
+  },
+  dafina: {
+    alt: 'A Moroccan-style Sabbath stew: meat, chickpeas, potatoes and sweet potato, with wheat and rice',
+    caption: 'Dafina: a Moroccan-style hamin.',
+    credit: 'Photo: Liat Portal, 2020. CC BY-SA 4.0.',
+    license: 'CC BY-SA 4.0',
+    page: `${COMMONS}File:Liat_Portal_for_Foodie_Disorder_-_Moroccan_Chamin.jpg`,
+  },
+  skhina: {
+    alt: 'A Moroccan Sabbath stew of wheat, beans and chickpeas with rice cooked with herbs',
+    caption: 'Skhina: a Moroccan-style hamin.',
+    credit: 'Photo: Liat Portal, 2025. CC BY-SA 4.0.',
+    license: 'CC BY-SA 4.0',
+    page: `${COMMONS}File:Liat_Portal_for_Foodie_Disorder_-_Moroccan_Hamin_(Cholent).jpg`,
+  },
+  // Chosen by the user for the tfina slot (2026-12-15); no openly licensed tfina photo was found.
+  tfina: {
+    alt: 'A bowl of Sabbath stew with beans, wheat and pieces of meat',
+    caption: 'A Sabbath stew of beans, wheat and meat, cooked overnight.',
+    credit: 'Photo: Liat Portal, 2026. CC BY-SA 4.0.',
+    license: 'CC BY-SA 4.0',
+    page: `${COMMONS}File:Liat_Portal_for_Foodie_Disorder_-_Hamin_(Cholent)_cooked_overnight_for_Shabbat.jpg`,
+  },
   'seinfeld-2010': {
     alt: 'Jerry Seinfeld, smiling, in glasses, a grey suit and a dotted tie',
     caption: 'Jerry Seinfeld at the Tribeca Film Festival, New York, April 2010.',
@@ -254,10 +284,14 @@ export const IMAGE_DIR = 'assets/quiz/';
 // emblem instead. Save the file as assets/quiz/<key>.jpg (at most 900 px) and remove its key here.
 export const PENDING = [];
 
-export function imageFor(q, map = QUESTION_IMAGES) {
-  const key = q && map[q.id];
+/** An image by its key, or null while it is pending or has no entry yet (the game shows a placeholder). */
+export function imageByKey(key) {
   const img = key && !PENDING.includes(key) && IMAGES[key];
   return img ? { ...img, key, src: `${IMAGE_DIR}${key}.jpg` } : null;
+}
+
+export function imageFor(q, map = QUESTION_IMAGES) {
+  return imageByKey(q && map[q.id]);
 }
 
 /** The photo shown on the question card before answering, if the question has one. */
