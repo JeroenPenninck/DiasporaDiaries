@@ -246,7 +246,6 @@ export const S = {
     devMode: 'Developer mode',
     devOpeningNote: 'Takes effect on Start over.',
     openingRandom: 'Random',
-    openingDoor: 'Pick a door',
     openingEasy: 'Easy first question',
     openingSeinfeld: 'Seinfeld first',
     openingEisenkot: 'Eisenkot first',

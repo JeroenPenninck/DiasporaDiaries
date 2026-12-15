@@ -50,22 +50,27 @@ export const FOLLOW = 'follow';
 
 /**
  * The plan of a round: per slot a question id, FOLLOW (the question behind the picked door, right
- * after the doors) or null (picked freely). The first round (user, 2026-12-13): the opening, then
- * the other fixed questions in random order, then the doors and the question behind the picked door;
- * when the doors open the round, their follow-up comes second and the fixed questions after it.
+ * after the doors) or null (picked freely).
+ * - Opening with the doors (the second Highlights round): the doors, their follow-up, then the
+ *   other fixed questions in random order, then free slots.
+ * - Any other opening (the first round): the opener, then the other fixed questions and the free
+ *   slots together in random order; doors among the fixed questions go last, with their follow-up.
  */
 export function planRound(first, mustInclude = [], doorsId = null, total = ROUND_SIZE, rand = Math.random) {
-  const plan = [];
-  if (first) {
-    const rest = mustInclude.filter((id) => id !== first && id !== doorsId);
-    for (let i = rest.length - 1; i > 0; i--) {
+  const shuffle = (list) => {
+    for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(rand() * (i + 1));
-      [rest[i], rest[j]] = [rest[j], rest[i]];
+      [list[i], list[j]] = [list[j], list[i]];
     }
-    if (first === doorsId) plan.push(first, FOLLOW, ...rest);
-    else plan.push(first, ...rest, ...(doorsId && mustInclude.includes(doorsId) ? [doorsId, FOLLOW] : []));
-  }
-  return [...plan, ...Array(total).fill(null)].slice(0, total);
+    return list;
+  };
+  const pad = (plan) => [...plan, ...Array(total).fill(null)].slice(0, total);
+  if (!first) return pad([]);
+  const rest = mustInclude.filter((id) => id !== first && id !== doorsId);
+  if (first === doorsId) return pad([first, FOLLOW, ...shuffle(rest)]);
+  const tail = doorsId && mustInclude.includes(doorsId) ? [doorsId, FOLLOW] : [];
+  const free = Math.max(0, total - 1 - rest.length - tail.length);
+  return pad([first, ...shuffle([...rest, ...Array(free).fill(null)]), ...tail]);
 }
 
 /** Level to start a round with: highlights stay easy; later rounds start from the saved level. */

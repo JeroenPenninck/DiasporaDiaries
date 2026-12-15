@@ -1,6 +1,6 @@
 // "More Than You Know": the Sephardi migration trivia game.
-// Flow: opening (pick a door | easy first question | Seinfeld first | pick a game; drawn at random
-// for playtests) → Highlights round → migration intro →
+// Flow: opening (easy first question | Seinfeld first | Eisenkot first; drawn at random) →
+// Highlights round 1 → journey slides → Highlights round 2, opened by the doors → migration intro →
 // chapter map → chapter rounds of 5 → round end → … ; a journal keeps every discovery.
 import { S, t } from '../strings.js';
 import { esc, startTimer } from '../ui.js';
@@ -274,7 +274,7 @@ function openMore(q) {
   d.scrollTop = 0;
 }
 
-const OPENING_LABELS = { random: Q.openingRandom, door: Q.openingDoor, easy: Q.openingEasy, seinfeld: Q.openingSeinfeld, eisenkot: Q.openingEisenkot };
+const OPENING_LABELS = { random: Q.openingRandom, easy: Q.openingEasy, seinfeld: Q.openingSeinfeld, eisenkot: Q.openingEisenkot };
 
 function openMenu() {
   const p = getProgress();
@@ -336,7 +336,7 @@ function showDidYouKnow(chapterId, shown) {
 // The game starts with two Highlights rounds (user, 2026-12-15): the fixed opening round, the
 // journey slides, then a second round picked freely. The score comes only after both.
 function playSecondRound() {
-  playRound('highlights', { carry: getProgress().firstRound, kicker: Q.roundTwoKicker });
+  playRound('highlights', { carry: getProgress().firstRound, kicker: Q.roundTwoKicker, firstId: DOORS_OPENER });
 }
 
 async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHalf = false, carry = null } = {}) {
@@ -354,7 +354,7 @@ async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHa
   // tracker grows to 10 when the second begins (1–5 done, then 6–10).
   const offset = before.length;
   const shownTotal = offset + total;
-  // The first round's fixed questions (see planRound); the doors only ever come in that round.
+  // The fixed questions of the two opening rounds (see planRound); the doors only open round 2.
   const plan = planRound(firstId, mustInclude.filter(questionById), DOORS_OPENER, total);
   const planned = plan.filter((id) => id && id !== FOLLOW);
   const free = pool.filter((q) => q.format !== 'doors');
@@ -365,7 +365,7 @@ async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHa
       ? questionById(doorPick || pick(questionById(DOORS_OPENER).doors).id)
       : step
         ? questionById(step)
-        : pickNext({ pool: free, used: [...before, ...asked].map((a) => a.id).concat(planned), seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety(asked, total) });
+        : pickNext({ pool: free, used: [...before, ...asked].map((a) => a.id).concat(planned), seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety([...asked, ...plan.slice(n + 1).filter((id) => id && id !== FOLLOW).map(questionById)], total) });
     if (!q) break;
     asked.push(q);
     const { correct, picked } = await askQuestion(q, offset + n, shownTotal, chapter, { kicker: n === 0 ? kicker : undefined, moreToCome: firstHalf });
@@ -585,8 +585,8 @@ function home() {
   else showChapterMap();
 }
 
-// Make sure every question id used by the doors exists (a typo would break the opening).
-if (!Object.values(OPENERS).every(questionById)) {
+// Make sure every fixed question exists (a typo would break the opening).
+if (![...Object.values(OPENERS), ...FIRST_ROUND, DOORS_OPENER].every(questionById)) {
   console.error('Quiz data: a door or opener question is missing.');
 }
 
