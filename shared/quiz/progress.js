@@ -9,6 +9,7 @@ const EMPTY = {
   stars: 0, // questions whose latest answer was right (kept in step with answers)
   chapters: {}, // id -> { rounds, bestStars }
   introSeen: false,
+  firstRound: null, // the first Highlights round, played but not scored yet: { asked, results, level, streak, dyk }
   level: 1,
   opening: null, // developer mode: an opening (OPENINGS in data/questions.js) to use instead of a random one
   dev: false, // developer mode: shows the opening picker in the menu

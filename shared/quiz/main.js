@@ -119,7 +119,7 @@ function wireMenu(root) {
 
 function startOpening() {
   const variant = openingVariant();
-  playRound('highlights', { firstId: OPENERS[variant], kicker: Q.easyKicker, mustInclude: FIRST_ROUND });
+  playRound('highlights', { firstId: OPENERS[variant], kicker: Q.easyKicker, mustInclude: FIRST_ROUND, firstHalf: true });
 }
 
 // ------------------------------------------------------------------ one question
@@ -318,16 +318,26 @@ function showDidYouKnow(chapterId, shown) {
 
 // ------------------------------------------------------------------ rounds
 
-async function playRound(chapterId, { firstId, kicker, mustInclude = [] } = {}) {
+// The game starts with two Highlights rounds (user, 2026-12-15): the fixed opening round, the
+// journey slides, then a second round picked freely. The score comes only after both.
+function playSecondRound() {
+  playRound('highlights', { carry: getProgress().firstRound, kicker: Q.roundTwoKicker });
+}
+
+async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHalf = false, carry = null } = {}) {
   const chapter = chapterById(chapterId);
   const pool = questionsFor(chapterId);
   const seen = getProgress().discoveries;
-  let level = startLevel(chapterId, getProgress().level);
-  let streak = 0;
+  let level = carry ? carry.level : startLevel(chapterId, getProgress().level);
+  let streak = carry ? carry.streak : 0;
+  const before = carry ? carry.asked.map(questionById).filter(Boolean) : [];
   const asked = [];
   const results = [];
-  const dykShown = new Set();
-  const total = Math.min(ROUND_SIZE, pool.length);
+  const dykShown = new Set(carry ? carry.dyk : []);
+  const total = Math.min(ROUND_SIZE, pool.length - before.length);
+  // Question numbers run on across the two opening rounds (1–5, then 6–10).
+  const offset = before.length;
+  const shownTotal = firstHalf ? 2 * total : offset + total;
   // The first round's fixed questions (see planRound); the doors only ever come in that round.
   const plan = planRound(firstId, mustInclude.filter(questionById), DOORS_OPENER, total);
   const planned = plan.filter((id) => id && id !== FOLLOW);
@@ -339,18 +349,25 @@ async function playRound(chapterId, { firstId, kicker, mustInclude = [] } = {}) 
       ? questionById(doorPick || pick(questionById(DOORS_OPENER).doors).id)
       : step
         ? questionById(step)
-        : pickNext({ pool: free, used: [...asked.map((a) => a.id), ...planned], seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety(asked, total) });
+        : pickNext({ pool: free, used: [...before, ...asked].map((a) => a.id).concat(planned), seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety(asked, total) });
     if (!q) break;
     asked.push(q);
-    const { correct, picked } = await askQuestion(q, n, total, chapter, { kicker: n === 0 ? kicker : undefined });
+    const { correct, picked } = await askQuestion(q, offset + n, shownTotal, chapter, { kicker: n === 0 ? kicker : undefined });
     if (q.format === 'doors') doorPick = picked;
     results.push(correct);
     ({ level, streak } = nextLevel(level, streak, correct));
     if (n + 1 === DYK_AFTER && n + 1 < total) await showDidYouKnow(chapterId, dykShown);
   }
-  const stars = results.filter(Boolean).length;
+  if (firstHalf) {
+    update((p) => { p.firstRound = { asked: asked.map((q) => q.id), results, level, streak, dyk: [...dykShown] }; });
+    showIntro();
+    return;
+  }
+  const all = [...before, ...asked];
+  const stars = [...(carry ? carry.results : []), ...results].filter(Boolean).length;
   finishRound(chapterId, stars, level);
-  showRoundEnd(chapter, asked, stars);
+  if (carry) update((p) => { p.firstRound = null; });
+  showRoundEnd(chapter, all, stars);
 }
 
 function nextReadyChapter(after) {
@@ -443,13 +460,14 @@ const INTRO_STEPS = [
 function showIntro(step = 0) {
   const card = Q.intro[step];
   const last = step === Q.intro.length - 1;
+  const toRoundTwo = Boolean(getProgress().firstRound);
   const root = show(`
     <div class="intro-map"></div>
     <article class="intro-card">
       <p class="intro-step" aria-hidden="true">${Q.intro.map((_, i) => `<span class="${i === step ? 'now' : ''}"></span>`).join('')}</p>
       <h1 data-autofocus>${esc(card.title)}</h1>
       <p>${esc(card.text)}</p>
-      <button type="button" class="btn primary">${esc(last ? Q.introDone : Q.introNext)}</button>
+      <button type="button" class="btn primary">${esc(last ? (toRoundTwo ? Q.introToRoundTwo : Q.introDone) : Q.introNext)}</button>
     </article>`, 'intro');
   const all = [...new Set(INTRO_STEPS.flatMap((s) => s.lit))];
   const map = quiet(createMap({ places: all, labels: true, title: Q.mapHeading }));
@@ -459,7 +477,9 @@ function showIntro(step = 0) {
   map.el.querySelectorAll('.route').forEach((r) => r.classList.add('drawn'));
   root.querySelector('.intro-map').append(map.el);
   const go = () => {
-    if (last) { update((p) => { p.introSeen = true; }); showChapterMap(); } else showIntro(step + 1);
+    if (!last) { showIntro(step + 1); return; }
+    update((p) => { p.introSeen = true; });
+    if (toRoundTwo) playSecondRound(); else showChapterMap();
   };
   root.querySelector('.intro-card button').addEventListener('click', go);
   // Swipe left to go on.
@@ -541,8 +561,11 @@ function showJournal() {
 
 function home() {
   const p = getProgress();
-  if (!p.chapters.highlights) startOpening();
-  else if (!p.introSeen) showIntro();
+  if (!p.chapters.highlights) {
+    if (!p.firstRound) startOpening();
+    else if (!p.introSeen) showIntro();
+    else playSecondRound();
+  } else if (!p.introSeen) showIntro();
   else showChapterMap();
 }
 
