@@ -76,35 +76,47 @@ test('openings start with an easy question', () => {
     assert.equal(q.difficulty, 1, `${id} should be easy`);
   });
   assert.equal(questionById('h-doors').doors.length, 3);
-  assert.deepEqual(OPENINGS, ['door', 'easy', 'seinfeld', 'eisenkot']);
+  assert.deepEqual(OPENINGS, ['easy', 'seinfeld', 'eisenkot', 'stew']);
   Object.keys(OPENERS).forEach((o) => assert.ok(OPENINGS.includes(o), `opener for unknown opening ${o}`));
   assert.equal(EASY_OPENER, OPENERS.easy);
 });
 
-test('the first round: the fixed questions, then the doors and the question behind the picked door', () => {
-  assert.deepEqual(FIRST_ROUND, ['h-sepharad', 'h-seinfeld', 'h-eisenkot', 'h-doors']);
-  const plan = (first, rand) => planRound(first, FIRST_ROUND, 'h-doors', ROUND_SIZE, rand);
+test('opening rounds: round 1 holds the fixed questions and one free slot, round 2 opens with the doors', () => {
+  assert.deepEqual(FIRST_ROUND, ['h-sepharad', 'h-seinfeld', 'h-eisenkot', 'h-stew']);
+  assert.equal(questionById('h-timeline'), undefined, 'the 1492-1497-2015 order question was removed');
   const sorted = (ids) => [...ids].sort();
-  for (let run = 0; run < 30; run++) {
-    const p1 = plan('h-sepharad');
-    assert.deepEqual([p1[0], ...p1.slice(3)], ['h-sepharad', 'h-doors', FOLLOW]);
-    assert.deepEqual(sorted(p1.slice(1, 3)), ['h-eisenkot', 'h-seinfeld']);
-    const p2 = plan('h-doors');
-    assert.deepEqual(p2.slice(0, 2), ['h-doors', FOLLOW]);
-    assert.deepEqual(sorted(p2.slice(2)), ['h-eisenkot', 'h-seinfeld', 'h-sepharad']);
+  const seenFree = new Set();
+  for (const first of Object.values(OPENERS)) {
+    for (let run = 0; run < 40; run++) {
+      const p = planRound(first, FIRST_ROUND, 'h-doors');
+      assert.equal(p[0], first);
+      assert.equal(p.length, ROUND_SIZE);
+      assert.ok(!p.includes('h-doors') && !p.includes(FOLLOW), 'no doors in round 1');
+      assert.deepEqual(sorted(p.filter(Boolean)), sorted(FIRST_ROUND), `${first}: round 1 holds the four fixed questions`);
+      seenFree.add(p.indexOf(null));
+    }
   }
-  // The order of the other fixed questions is shuffled: both orders occur.
-  assert.deepEqual(plan('h-sepharad', () => 0.9).slice(1, 3), ['h-seinfeld', 'h-eisenkot']);
-  assert.deepEqual(plan('h-sepharad', () => 0).slice(1, 3), ['h-eisenkot', 'h-seinfeld']);
-  assert.deepEqual(planRound(undefined), [null, null, null, null, null], 'later rounds are picked freely');
-  Object.values(OPENERS).forEach((first) => {
-    const p = plan(first);
-    assert.equal(p.length, ROUND_SIZE);
-    FIRST_ROUND.forEach((id) => assert.ok(p.includes(id), `${first}: round lacks ${id}`));
-    assert.equal(p[p.indexOf('h-doors') + 1], FOLLOW, `${first}: the door's question follows the doors`);
-  });
-  // The questions behind the doors are not in the first round otherwise.
-  questionById('h-doors').doors.forEach((d) => assert.ok(!FIRST_ROUND.includes(d.id), d.id));
+  assert.deepEqual([...seenFree].sort(), [1, 2, 3, 4], 'the free slot can be any of Q2 to Q5');
+  // Round 2: the doors, then the question behind the picked door, then free picks.
+  assert.deepEqual(planRound('h-doors', [], 'h-doors'), ['h-doors', FOLLOW, null, null, null]);
+  assert.deepEqual(planRound(undefined), [null, null, null, null, null], 'other rounds are picked freely');
+  // Played as main.js does, round 1's free slot is never multiple choice (the fixed four are).
+  const pool = questionsFor('highlights').filter((q) => q.format !== 'doors');
+  for (const first of Object.values(OPENERS)) {
+    for (let run = 0; run < 20; run++) {
+      const plan = planRound(first, FIRST_ROUND, 'h-doors');
+      const asked = [];
+      plan.forEach((step, n) => {
+        const pending = plan.slice(n + 1).filter(Boolean).map(questionById);
+        asked.push(step ? questionById(step) : pickNext({
+          pool, used: [...asked.map((q) => q.id), ...FIRST_ROUND], level: 1,
+          lastFormat: asked.at(-1)?.format, needVariety: needsVariety([...asked, ...pending]),
+        }));
+      });
+      assert.equal(new Set(asked.map((q) => q.id)).size, ROUND_SIZE);
+      assert.ok(asked.some((q) => q.format !== 'choice'), `${first}: round 1 of only multiple choice`);
+    }
+  }
 });
 
 test('did-you-know cards have sources', () => {

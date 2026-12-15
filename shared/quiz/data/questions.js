@@ -333,27 +333,6 @@ export const QUESTIONS = [
       { label: 'Wikipedia, "Cholent"', url: 'https://en.wikipedia.org/wiki/Cholent' },
     ],
   },
-  {
-    id: 'h-timeline',
-    chapter: 'highlights',
-    format: 'order',
-    difficulty: 1,
-    emblem: 'key',
-    hook: 'Five centuries in three steps.',
-    prompt: 'Put these moments in order.',
-    cards: [
-      { text: 'Spain expels its Jews', year: '1492' },
-      { text: 'Portugal forces its Jews to convert', year: '1497' },
-      { text: 'Spain and Portugal offer citizenship to descendants of the exiles', year: '2015' },
-    ],
-    reveal: '1492, 1497, 2015: an expulsion, a forced conversion, and an invitation back more than five centuries later.',
-    more: 'The Alhambra Decree of March 1492 gave Spain\'s Jews until the end of July to convert or leave. Many crossed into Portugal, where in 1497 they were forced to convert. In 2015 both countries passed laws inviting descendants of the Sephardi Jews to apply for citizenship: Spain\'s Law 12/2015 and Portugal\'s Decree-Law 30-A/2015.',
-    route: ['seville', 'lisbon'],
-    source: [
-      { label: 'Encyclopaedia Britannica, "Alhambra Decree" / expulsion of the Jews from Spain' },
-      { label: 'Spain, Ley 12/2015 (BOE); Portugal, Decreto-Lei 30-A/2015' },
-    ],
-  },
 
   // ---------------------------------------------------------------- The Dutch Jerusalem
   {
@@ -827,8 +806,11 @@ export function questionsFor(chapter) {
   return QUESTIONS.filter((q) => q.chapter === chapter);
 }
 
-// The question that opens the "pick a door" variant: three doors, each hiding a Sephardi story.
+// The doors: three doors, each hiding a Sephardi story. The fixed opener of the second round.
 export const DOORS_OPENER = 'h-doors';
+
+// The Sabbath stew question, fixed in the first round and also an opener (user, 2026-12-15).
+export const STEW_QUESTION = 'h-stew';
 
 // The question that opens the "easy first question" variant.
 export const EASY_OPENER = 'h-sepharad';
@@ -839,12 +821,13 @@ export const SEINFELD_OPENER = 'h-seinfeld';
 // The question that opens the "Eisenkot" variant: Israel's prime minister since December 2026.
 export const EISENKOT_OPENER = 'h-eisenkot';
 
-// Questions that are always in the player's first round, whatever the opening (user, 2026-12-13).
-export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER, EISENKOT_OPENER, DOORS_OPENER];
+// Questions that are always in the player's first round, whatever the opening (user, 2026-12-13
+// and 2026-12-15). The second round opens with the doors (DOORS_OPENER).
+export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER, EISENKOT_OPENER, STEW_QUESTION];
 
 // The openings drawn at random at every start (nothing is counted). To test one: ?open=<id>, or
 // developer mode in the menu.
-export const OPENINGS = ['door', 'easy', 'seinfeld', 'eisenkot'];
+export const OPENINGS = ['easy', 'seinfeld', 'eisenkot', 'stew'];
 
 // The question that opens each single-question opening.
-export const OPENERS = { door: DOORS_OPENER, easy: EASY_OPENER, seinfeld: SEINFELD_OPENER, eisenkot: EISENKOT_OPENER };
+export const OPENERS = { easy: EASY_OPENER, seinfeld: SEINFELD_OPENER, eisenkot: EISENKOT_OPENER, stew: STEW_QUESTION };
