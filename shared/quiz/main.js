@@ -200,7 +200,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
         <div class="reveal-map"></div>
         <div class="reveal-actions">
           <button type="button" class="btn ghost more-btn">${esc(Q.more)}</button>
-          <button type="button" class="btn primary next-btn">${esc(n + 1 === total ? Q.seeRound : Q.next)}</button>
+          <button type="button" class="btn primary next-btn">${esc(n + 1 === total && !opts.moreToCome ? Q.seeRound : Q.next)}</button>
         </div>`;
       if (q.format !== 'map') {
         const m = routeMap(q.route);
@@ -350,9 +350,10 @@ async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHa
   const results = [];
   const dykShown = new Set(carry ? carry.dyk : []);
   const total = Math.min(ROUND_SIZE, pool.length - before.length);
-  // Question numbers run on across the two opening rounds (1–5, then 6–10).
+  // Question numbers run on across the two opening rounds: the first shows 5 stops, and the
+  // tracker grows to 10 when the second begins (1–5 done, then 6–10).
   const offset = before.length;
-  const shownTotal = firstHalf ? 2 * total : offset + total;
+  const shownTotal = offset + total;
   // The first round's fixed questions (see planRound); the doors only ever come in that round.
   const plan = planRound(firstId, mustInclude.filter(questionById), DOORS_OPENER, total);
   const planned = plan.filter((id) => id && id !== FOLLOW);
@@ -367,7 +368,7 @@ async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHa
         : pickNext({ pool: free, used: [...before, ...asked].map((a) => a.id).concat(planned), seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety(asked, total) });
     if (!q) break;
     asked.push(q);
-    const { correct, picked } = await askQuestion(q, offset + n, shownTotal, chapter, { kicker: n === 0 ? kicker : undefined });
+    const { correct, picked } = await askQuestion(q, offset + n, shownTotal, chapter, { kicker: n === 0 ? kicker : undefined, moreToCome: firstHalf });
     if (q.format === 'doors') doorPick = picked;
     results.push(correct);
     ({ level, streak } = nextLevel(level, streak, correct));
