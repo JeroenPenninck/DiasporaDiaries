@@ -149,45 +149,60 @@ function showPuzzle() {
 
 // ------------------------------------------------------------------ 3. a sound
 
-// "La cantiga del fuego", a Ladino song about the Great Fire of Salonica (Sephardica, 2018,
-// CC BY 3.0; the recording Sephardi Spaces uses in Ondas de Sefarad). No published lyrics of this
-// version exist, so "Read it" gives the opening line and what the song tells, as Sephardi Spaces
-// describes it, for players who can't hear it.
+// "Los guisados de la berenjena", a traditional Ladino song (Sephardica, Seville 2019, CC BY 3.0;
+// the recording Sephardi Spaces uses in Ondas de Sefarad). "Read the lyrics" shows the words as
+// published in Gerard Edery's Ladino Song Project, so players who can't hear it can take part.
+const BERENJENA_LADINO = [
+  ['Siete modos de guisados se guisa la merenjena', 'La primera que la guisa es la vava de Elena', 'Ya la hace bocadicos y la mete en una cena', 'Esta comida la llaman comida de merenjena'],
+  ['A mi tio Cerasi que le agrada bever vino', 'Con el vino, vino, vino, muncho y bien a el le vino'],
+  ['La segunda que la guisa es la mujer del Shamas', 'La cavaca por arientro y la hinchi d\u2019aromat', 'Esta comida la llaman la comida la dolma'],
+  ['La tracera que la guisa es mi prima Ester di Chiote', 'La cavaca por arientro y la hinchi d\u2019arroz moti', 'Esta comida la llaman la comida l\u2019almondrote'],
+  ['En las mesas de las fiestas siempre brilla el jandrajo', 'Ya l\u2019hacemos pastelicos ellos brillan en los platos', 'Asperando ser servidos con los guevos jaminados'],
+];
+const BERENJENA_ENGLISH = [
+  ['There are seven ways to cook eggplant', 'The first to cook it is the widow Ellen', 'She makes little morsels for the table', 'They call this eggplant food'],
+  ['My uncle Cerasi likes to drink wine', 'With the wine much good has come to him'],
+  ['Second to cook it is the Shamas\u2019 wife', 'The meat inside with aromatic spices', 'They call this stuffed food'],
+  ['Third to cook it is my cousin Ester di Chiote', 'The meat inside with spiced rice', 'They call this an eggplant meal'],
+  ['The tablecloth sparkles on the banquet tables', 'Making little pastels that shine on the plates', 'Waiting to be served with the raw eggs', 'This joy brings good fortune', 'Blessed is He who brought us to see this day'],
+];
+const verses = (list) => list.map((v) => `<p>${v.map(esc).join('<br>')}</p>`).join('');
+
 function showSound() {
   const root = screen({
-    hook: 'Listen first, or read it.',
-    prompt: 'This Ladino song follows a disaster street by street. Which one?',
+    hook: 'Listen first, or read along.',
+    prompt: 'This Ladino song lists one way after another to cook a single vegetable. Which one?',
     top: `<div class="sound-box">
-      <audio controls preload="none" src="assets/openers/salonica-fuego.mp3"></audio>
-      <button type="button" class="btn ghost read-btn" aria-expanded="false" aria-controls="spoken-text">Read it</button>
-      <div class="spoken-text" id="spoken-text" hidden>
-        <p>It begins: <strong>«Día de Shabat la tadre…»</strong>, "On the Sabbath day, in the afternoon…"</p>
-        <p class="spoken-note">Sung by Ángeles Núñez with Sephardica (Seville, 2018). The verses follow a fire from street to street and tell of families left homeless.</p>
+      <audio controls preload="none" src="assets/openers/berenjena.mp3"></audio>
+      <button type="button" class="btn ghost read-btn" aria-expanded="false" aria-controls="lyrics">Read the lyrics</button>
+      <div class="lyrics" id="lyrics" hidden>
+        <div lang="lad"><h3>Ladino</h3>${verses(BERENJENA_LADINO)}</div>
+        <div lang="en"><h3>English</h3>${verses(BERENJENA_ENGLISH)}</div>
+        <p class="lyrics-credit">Lyrics and translation: Gerard Edery, The Ladino Song Project.</p>
       </div>
     </div>`,
   });
   const read = root.querySelector('.read-btn');
   read.addEventListener('click', () => {
-    const text = root.querySelector('.spoken-text');
+    const text = root.querySelector('.lyrics');
     text.hidden = !text.hidden;
     read.setAttribute('aria-expanded', String(!text.hidden));
-    read.textContent = text.hidden ? 'Read it' : 'Hide the text';
+    read.textContent = text.hidden ? 'Read the lyrics' : 'Hide the lyrics';
   });
-  const q = {
-    options: ['The Great Fire of London, 1666', 'The Great Fire of Salonica, 1917', 'The San Francisco earthquake, 1906'],
-    answer: 1,
-  };
+  const q = { options: ['Artichoke', 'Eggplant', 'Potato'], answer: 1 };
   renderChoice(q, root.querySelector('.fmt'), ({ correct }) => showReveal(root, {
     correct,
-    text: 'The Great Fire of Salonica, on 18 August 1917. It began on a Saturday afternoon and burned most of the Jewish quarters.',
-    more: 'The song is a copla, and many versions exist; Salonican emigrants were already recording it in the United States in 1924. This one is sung by Ángeles Núñez with Sephardica (Emilio Villalba, lute; Sara Marina, darbuka), Seville 2018.',
+    text: 'Eggplant: "merenjena", the favourite vegetable of Ottoman Sephardi kitchens. The song promises seven ways to cook it.',
+    more: 'Nobody knows who wrote these coplas or where; Elena Romero included the song in her 1988 anthology of Sephardi coplas. One of the dishes it names, the almodrote, an eggplant and cheese bake, is in La Meza de Oy, the Sephardi Spaces recipe almanac. Sung here by Ángeles Núñez with Sephardica (Emilio Villalba, Renaissance guitar; Sara Marina, square frame drum), Seville 2019.',
     sources: [
-      { label: 'Sephardi Spaces, Ondas de Sefarad: "La cantiga del fuego"', url: 'https://sepharad.miami.edu/music/' },
-      { label: 'Wikimedia Commons, "La cantiga de fuego. Música sefardí. Emilio Villalba & Sephardica" (CC BY)', url: `${COMMONS}File:La_cantiga_de_fuego._M%C3%BAsica_sefard%C3%AD._Emilio_Villalba_%26_Sephardica.webm` },
+      { label: 'Sephardi Spaces, Ondas de Sefarad: "Los guisados de la berenjena"', url: 'https://sepharad.miami.edu/music/' },
+      { label: 'Gerard Edery, The Ladino Song Project (lyrics and translation)', url: 'https://www.gerardedery.com/the-ladino-song-project' },
+      { label: 'Wikimedia Commons, "Los guisados de la berengena. Música sefardí. Emilio Villalba & Sephardica" (CC BY)', url: `${COMMONS}File:Los_guisados_de_la_berengena._M%C3%BAsica_sefard%C3%AD._Emilio_Villalba_%26_Sephardica.webm` },
     ],
     again: showSound,
   }));
 }
+
 
 // "Sihu Leimi", a High Holy Days hymn sung in Judeo-Spanish by Bella Bachar (a version from
 // Bulgaria; recorded by Shoshana Weich-Shahak in Jaffa, 1978; National Library of Israel, CC BY-SA
