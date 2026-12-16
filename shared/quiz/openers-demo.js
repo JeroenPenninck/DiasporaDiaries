@@ -211,38 +211,44 @@ const verses = (list) => list.map((v) => `<p>${v.map(esc).join('<br>')}</p>`).jo
 function showSound() {
   const root = screen({
     hook: 'Listen first, or read along.',
-    prompt: 'This Ladino song lists one way after another to cook a single vegetable. Which one?',
+    prompt: 'A song from a Sephardi kitchen. Which language is it in?',
     top: `<div class="sound-box">
       <audio controls preload="none" src="assets/openers/berenjena.mp3"></audio>
       <button type="button" class="btn ghost read-btn" aria-expanded="false" aria-controls="lyrics">Read the lyrics</button>
       <div class="lyrics" id="lyrics" hidden>
-        <div lang="lad"><h3>Ladino</h3>${verses(BERENJENA_LADINO)}</div>
-        <div lang="en"><h3>English</h3>${verses(BERENJENA_ENGLISH)}</div>
+        <div class="lyrics-original" lang="lad"><h3>The lyrics</h3>${verses(BERENJENA_LADINO)}</div>
+        <div class="lyrics-english" lang="en" hidden><h3>In English</h3>${verses(BERENJENA_ENGLISH)}</div>
         <p class="lyrics-credit">Lyrics and translation: Gerard Edery, The Ladino Song Project.</p>
       </div>
     </div>`,
   });
   const read = root.querySelector('.read-btn');
+  const lyrics = root.querySelector('.lyrics');
   read.addEventListener('click', () => {
-    const text = root.querySelector('.lyrics');
-    text.hidden = !text.hidden;
-    read.setAttribute('aria-expanded', String(!text.hidden));
-    read.textContent = text.hidden ? 'Read the lyrics' : 'Hide the lyrics';
+    lyrics.hidden = !lyrics.hidden;
+    read.setAttribute('aria-expanded', String(!lyrics.hidden));
+    read.textContent = lyrics.hidden ? 'Read the lyrics' : 'Hide the lyrics';
   });
-  const q = { options: ['Artichoke', 'Eggplant', 'Potato'], answer: 1 };
-  renderChoice(q, root.querySelector('.fmt'), ({ correct }) => showReveal(root, {
-    correct,
-    text: 'Eggplant: "merenjena", the favourite vegetable of Ottoman Sephardi kitchens. The song promises seven ways to cook it.',
-    more: 'Nobody knows who wrote these coplas or where; Elena Romero included the song in her 1988 anthology of Sephardi coplas. One of the dishes it names, the almodrote, an eggplant and cheese bake, is in La Meza de Oy, the Sephardi Spaces recipe almanac. Sung here by Ángeles Núñez with Sephardica (Emilio Villalba, Renaissance guitar; Sara Marina, square frame drum), Seville 2019.',
-    sources: [
-      { label: 'Sephardi Spaces, Ondas de Sefarad: "Los guisados de la berenjena"', url: 'https://sepharad.miami.edu/music/' },
-      { label: 'Gerard Edery, The Ladino Song Project (lyrics and translation)', url: 'https://www.gerardedery.com/the-ladino-song-project' },
-      { label: 'Wikimedia Commons, "Los guisados de la berengena. Música sefardí. Emilio Villalba & Sephardica" (CC BY)', url: `${COMMONS}File:Los_guisados_de_la_berengena._M%C3%BAsica_sefard%C3%AD._Emilio_Villalba_%26_Sephardica.webm` },
-    ],
-    again: showSound,
-  }));
+  const q = { options: ['Spanish', 'Portuguese', 'Ladino'], answer: 2 };
+  renderChoice(q, root.querySelector('.fmt'), ({ correct }) => {
+    // After the guess: name the language and show the English translation beside the lyrics.
+    root.querySelector('.lyrics-original h3').textContent = 'Ladino';
+    root.querySelector('.lyrics-english').hidden = false;
+    lyrics.classList.add('with-english');
+    if (lyrics.hidden) read.click();
+    showReveal(root, {
+      correct,
+      text: 'Ladino, the Spanish of the Sephardi exiles. The song lists seven ways to cook eggplant, "merenjena", the favourite vegetable of Ottoman Sephardi kitchens.',
+      more: 'Nobody knows who wrote these coplas or where; Elena Romero included the song in her 1988 anthology of Sephardi coplas. One of the dishes it names, the almodrote, an eggplant and cheese bake, is in La Meza de Oy, the Sephardi Spaces recipe almanac. Sung here by Ángeles Núñez with Sephardica (Emilio Villalba, Renaissance guitar; Sara Marina, square frame drum), Seville 2019. The English translation is now shown beside the lyrics.',
+      sources: [
+        { label: 'Sephardi Spaces, Ondas de Sefarad: "Los guisados de la berenjena"', url: 'https://sepharad.miami.edu/music/' },
+        { label: 'Gerard Edery, The Ladino Song Project (lyrics and translation)', url: 'https://www.gerardedery.com/the-ladino-song-project' },
+        { label: 'Wikimedia Commons, "Los guisados de la berengena. Música sefardí. Emilio Villalba & Sephardica" (CC BY)', url: `${COMMONS}File:Los_guisados_de_la_berengena._M%C3%BAsica_sefard%C3%AD._Emilio_Villalba_%26_Sephardica.webm` },
+      ],
+      again: showSound,
+    });
+  });
 }
-
 
 // "Sihu Leimi", a High Holy Days hymn sung in Judeo-Spanish by Bella Bachar (a version from
 // Bulgaria; recorded by Shoshana Weich-Shahak in Jaffa, 1978; National Library of Israel, CC BY-SA
