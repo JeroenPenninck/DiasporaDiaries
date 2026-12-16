@@ -199,12 +199,17 @@ const BERENJENA_LADINO = [
   ['La tracera que la guisa es mi prima Ester di Chiote', 'La cavaca por arientro y la hinchi d\u2019arroz moti', 'Esta comida la llaman la comida l\u2019almondrote'],
   ['En las mesas de las fiestas siempre brilla el jandrajo', 'Ya l\u2019hacemos pastelicos ellos brillan en los platos', 'Asperando ser servidos con los guevos jaminados'],
 ];
+// After Gerard Edery's translation, corrected where it strays from the Ladino (fact-checked
+// 2026-12-16): vava = grandmother; "la cavaca ... y la hinchi" = hollows it out and fills it (no
+// meat); dolma and almodrote are named dishes; handrajo = eggplant pastry filling, not a
+// tablecloth; pastelicos = little pies; guevos jaminados = slow-cooked eggs, not raw; two English
+// lines without a Ladino original are dropped. "Moti" (in "arroz moti") is left untranslated.
 const BERENJENA_ENGLISH = [
-  ['There are seven ways to cook eggplant', 'The first to cook it is the widow Ellen', 'She makes little morsels for the table', 'They call this eggplant food'],
+  ['There are seven ways to cook eggplant', 'The first to cook it is Elena\u2019s grandmother', 'She makes little morsels and puts them in a meal', 'They call this eggplant food'],
   ['My uncle Cerasi likes to drink wine', 'With the wine much good has come to him'],
-  ['Second to cook it is the Shamas\u2019 wife', 'The meat inside with aromatic spices', 'They call this stuffed food'],
-  ['Third to cook it is my cousin Ester di Chiote', 'The meat inside with spiced rice', 'They call this an eggplant meal'],
-  ['The tablecloth sparkles on the banquet tables', 'Making little pastels that shine on the plates', 'Waiting to be served with the raw eggs', 'This joy brings good fortune', 'Blessed is He who brought us to see this day'],
+  ['Second to cook it is the Shamas\u2019 wife', 'She hollows it out inside and fills it with aromatics', 'They call this dish dolma, \u201cstuffed\u201d'],
+  ['Third to cook it is my cousin Ester di Chiote', 'She hollows it out inside and fills it with rice (moti)', 'They call this dish almodrote'],
+  ['On festive tables the handrajo always shines', 'We make it into little pies that shine on the plates', 'Waiting to be served with haminados, eggs slow-cooked for hours'],
 ];
 const verses = (list) => list.map((v) => `<p>${v.map(esc).join('<br>')}</p>`).join('');
 
@@ -218,7 +223,7 @@ function showSound() {
       <div class="lyrics" id="lyrics" hidden>
         <div class="lyrics-original" lang="lad"><h3>The lyrics</h3>${verses(BERENJENA_LADINO)}</div>
         <div class="lyrics-english" lang="en" hidden><h3>In English</h3>${verses(BERENJENA_ENGLISH)}</div>
-        <p class="lyrics-credit">Lyrics and translation: Gerard Edery, The Ladino Song Project.</p>
+        <p class="lyrics-credit">Lyrics: Gerard Edery, The Ladino Song Project. Translation after Edery, with corrections.</p>
       </div>
     </div>`,
   });
@@ -243,6 +248,7 @@ function showSound() {
       sources: [
         { label: 'Sephardi Spaces, Ondas de Sefarad: "Los guisados de la berenjena"', url: 'https://sepharad.miami.edu/music/' },
         { label: 'Gerard Edery, The Ladino Song Project (lyrics and translation)', url: 'https://www.gerardedery.com/the-ladino-song-project' },
+      { label: 'Wiktionary, "bava" (grandma), "handrajo" (eggplant pastry filling), "almodrote"; Wikipedia, "Haminados" and "Dolma" (corrections to the translation)', url: 'https://en.wiktionary.org/wiki/handrajo' },
         { label: 'Wikimedia Commons, "Los guisados de la berengena. Música sefardí. Emilio Villalba & Sephardica" (CC BY)', url: `${COMMONS}File:Los_guisados_de_la_berengena._M%C3%BAsica_sefard%C3%AD._Emilio_Villalba_%26_Sephardica.webm` },
       ],
       again: showSound,
