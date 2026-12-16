@@ -298,7 +298,7 @@ function showSoundLanguage() {
     read.setAttribute('aria-expanded', String(!words.hidden));
     read.textContent = words.hidden ? 'Read the words' : 'Hide the words';
   });
-  const q = { options: ['Ladino', 'Haketia', 'Hebrew', 'Spanish'], answer: 0 };
+  const q = { options: ['Ladino', 'Haketia', 'Hebrew', 'Aramaic'], answer: 0 };
   renderChoice(q, root.querySelector('.fmt'), ({ correct }) => {
     // After the guess: name the language and show the English beside the words.
     root.querySelector('.lyrics-original h3').textContent = 'Ladino';
@@ -308,13 +308,14 @@ function showSoundLanguage() {
     showReveal(root, {
       correct,
       text: 'Ladino, the language of the Sephardim, still written and read today. This is the start of a dream story from El Amaneser, a Ladino newspaper published in Istanbul.',
-      more: 'In the story the dream goes on: the narrator finds the actor on a stage in Milan, shorter than she imagined and not so handsome, until a chorus urges her to give him her hand. Years later, in Israel, she meets the man who becomes her husband and calls him "my Paul Newman". Ladino is severely endangered, and it is now mainly written in Latin letters, as here, where k stands for the hard c sound (ke, kon), though for centuries it was printed in Hebrew letters. Haketia is the other famous Sephardi language: the Judeo-Spanish of northern Morocco, spoken in cities such as Tétouan and Tangier, with many elements of Moroccan Arabic. Hebrew would sound completely different.',
+      more: 'In the story the dream goes on: the narrator finds the actor on a stage in Milan, shorter than she imagined and not so handsome, until a chorus urges her to give him her hand. Years later, in Israel, she meets the man who becomes her husband and calls him "my Paul Newman". Ladino is severely endangered, and it is now mainly written in Latin letters, as here, where k stands for the hard c sound (ke, kon), though for centuries it was printed in Hebrew letters. Haketia is the other famous Sephardi language: the Judeo-Spanish of northern Morocco, spoken in cities such as Tétouan and Tangier, with many elements of Moroccan Arabic. Hebrew and Aramaic are both Semitic languages and would sound completely different; Aramaic is the language of the Talmud and of the Kol Nidre prayer that opens Yom Kippur.',
       sources: [
         { label: 'Col\u00b7lectivaT and Sephardic Center of Istanbul, Ladino TTS corpus (CC BY-NC 4.0): text and recording', url: 'https://huggingface.co/datasets/collectivat/ladino-karen-TTS' },
         { label: '"Preparing an Endangered Language for the Digital Age: The Case of Judeo-Spanish" (the corpus paper, EURALI 2022)', url: 'https://aclanthology.org/2022.eurali-1.18/' },
         { label: 'Wikipedia, "El Amaneser"', url: 'https://en.wikipedia.org/wiki/El_Amaneser' },
         { label: 'Wikipedia, "Judaeo-Spanish"', url: 'https://en.wikipedia.org/wiki/Judaeo-Spanish' },
         { label: 'Wikipedia, "Haketia"', url: 'https://en.wikipedia.org/wiki/Haketia' },
+        { label: 'Wikipedia, "Aramaic" and "Kol Nidre"', url: 'https://en.wikipedia.org/wiki/Kol_Nidre' },
       ],
       again: showSoundLanguage,
     });
