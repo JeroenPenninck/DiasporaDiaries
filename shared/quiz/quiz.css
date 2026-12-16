@@ -494,3 +494,28 @@ body.quiz .label { text-transform: none; letter-spacing: 0; font-style: italic; 
 .answer.right::after, .order-card.right .year::after { content: "✓"; background: var(--ok); }
 .answer.missed::after, .order-card.missed .year::after { content: "✗"; background: var(--terracotta); }
 .order-card .year::after { margin-left: .5rem; }
+
+/* Pictures (tiles), pie charts and sound boxes on the question card */
+.tiles { display: grid; grid-template-columns: 1fr; gap: .7rem; max-width: 34rem; margin: 0 auto; }
+.tile { font: inherit; cursor: pointer; padding: .4rem; border-radius: .7rem; border: 2px solid var(--gold-line); background: #fffaf0; color: var(--ink); display: flex; flex-direction: column; gap: .35rem; align-items: center; }
+.tile img { width: 100%; aspect-ratio: 2.4 / 1; object-fit: cover; border-radius: .4rem; background: var(--parchment-dark); }
+.tile .tile-caption { font-size: .8rem; color: var(--ink-soft); line-height: 1.3; }
+.tile.right { border-color: var(--ok); box-shadow: 0 0 0 2px var(--ok); }
+.tile.missed { border-color: var(--terracotta); }
+.tile:disabled { cursor: default; }
+.answers.pies { grid-template-columns: repeat(3, 1fr); }
+.pie-answer { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .7rem .4rem; }
+.pie { width: 4.2rem; height: 4.2rem; }
+.pie-rest { fill: none; stroke: var(--parchment-dark); stroke-width: 31.83; }
+.pie-part { fill: none; stroke: var(--terracotta); stroke-width: 31.83; }
+.pie-ring { fill: none; stroke: var(--gold-line); stroke-width: 1.5; }
+.pie-label { font-size: 1.5rem; font-weight: 600; }
+.sound-box { display: flex; flex-direction: column; align-items: center; gap: .4rem; margin: 0 auto 1rem; max-width: 30rem; }
+.sound-box audio { width: 100%; }
+.sound-box .note { margin: 0; }
+.sound-box .btn.ghost.read-btn { color: var(--ink); border-color: var(--gold-line); }
+.lyrics { width: 100%; display: grid; grid-template-columns: 1fr; gap: .2rem 1.2rem; text-align: left; color: var(--ink); margin-top: .3rem; }
+@media (min-width: 40rem) { .lyrics.with-english { grid-template-columns: 1fr 1fr; } }
+.lyrics h3 { margin: .2rem 0; font-size: .95rem; font-variant: small-caps; color: var(--ink-soft); }
+.lyrics p { margin: 0 0 .6rem; font-size: .95rem; line-height: 1.4; }
+.lyrics .lyrics-credit { grid-column: 1 / -1; font-size: .8rem; color: var(--ink-soft); }

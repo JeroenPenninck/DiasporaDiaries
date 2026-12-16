@@ -48,6 +48,8 @@ test('each format carries what it needs', () => {
     } else if (q.format === 'doors') {
       assert.equal(q.doors.length, 3, q.id);
       q.doors.forEach((d) => assert.ok(questionById(d.id) && d.label && EMBLEM_NAMES.includes(d.emblem), `${q.id} door ${d.id}`));
+    } else if (q.format === 'pictures' || q.format === 'pies') {
+      assert.ok(Number.isInteger(q.answer), q.id); // checked in detail by the pictures, pies and sound test
     } else {
       assert.fail(`${q.id} unknown format ${q.format}`);
     }
@@ -76,13 +78,14 @@ test('openings start with an easy question', () => {
     assert.equal(q.difficulty, 1, `${id} should be easy`);
   });
   assert.equal(questionById('h-doors').doors.length, 3);
-  assert.deepEqual(OPENINGS, ['easy', 'seinfeld', 'eisenkot', 'stew']);
+  assert.deepEqual(OPENINGS, ['easy', 'seinfeld', 'eisenkot', 'stew', 'puzzle']);
   Object.keys(OPENERS).forEach((o) => assert.ok(OPENINGS.includes(o), `opener for unknown opening ${o}`));
   assert.equal(EASY_OPENER, OPENERS.easy);
 });
 
-test('opening rounds: round 1 holds the fixed questions and one free slot, round 2 opens with the doors', () => {
-  assert.deepEqual(FIRST_ROUND, ['h-sepharad', 'h-seinfeld', 'h-eisenkot', 'h-stew']);
+test('opening rounds: round 1 holds the five fixed questions, round 2 opens with the doors', () => {
+  assert.deepEqual(FIRST_ROUND, ['h-sepharad', 'h-seinfeld', 'h-eisenkot', 'h-stew', 'h-books']);
+  assert.equal(FIRST_ROUND.length, ROUND_SIZE, 'the fixed questions fill round 1');
   assert.equal(questionById('h-timeline'), undefined, 'the 1492-1497-2015 order question was removed');
   const sorted = (ids) => [...ids].sort();
   const seenFree = new Set();
@@ -92,15 +95,15 @@ test('opening rounds: round 1 holds the fixed questions and one free slot, round
       assert.equal(p[0], first);
       assert.equal(p.length, ROUND_SIZE);
       assert.ok(!p.includes('h-doors') && !p.includes(FOLLOW), 'no doors in round 1');
-      assert.deepEqual(sorted(p.filter(Boolean)), sorted(FIRST_ROUND), `${first}: round 1 holds the four fixed questions`);
-      seenFree.add(p.indexOf(null));
+      assert.deepEqual(sorted(p.filter(Boolean)), sorted(FIRST_ROUND), `${first}: round 1 holds the five fixed questions`);
+      seenFree.add(p.indexOf(first) === 0 ? p.slice(1).join() : '');
     }
   }
-  assert.deepEqual([...seenFree].sort(), [1, 2, 3, 4], 'the free slot can be any of Q2 to Q5');
+  assert.ok(seenFree.size > 3, 'the fixed questions after the opener are shuffled');
   // Round 2: the doors, then the question behind the picked door, then free picks.
   assert.deepEqual(planRound('h-doors', [], 'h-doors'), ['h-doors', FOLLOW, null, null, null]);
   assert.deepEqual(planRound(undefined), [null, null, null, null, null], 'other rounds are picked freely');
-  // Played as main.js does, round 1's free slot is never multiple choice (the fixed four are).
+  // Round 1 is not only multiple choice (the puzzle is pictures).
   const pool = questionsFor('highlights').filter((q) => q.format !== 'doors');
   for (const first of Object.values(OPENERS)) {
     for (let run = 0; run < 20; run++) {
@@ -119,7 +122,7 @@ test('opening rounds: round 1 holds the fixed questions and one free slot, round
   }
 });
 
-test('Cardozo, Disraeli and fish and chips always come in round 1 or round 2, at random', () => {
+test('Cardozo, Disraeli and fish and chips always come in round 1 or round 2 (round 2 once round 1 is full)', () => {
   assert.deepEqual(EARLY_QUESTIONS, ['h-cardozo', 'h-disraeli', 'h-fish']);
   EARLY_QUESTIONS.forEach((id) => assert.equal(questionById(id)?.chapter, 'highlights', id));
   const pool = questionsFor('highlights').filter((q) => q.format !== 'doors');
@@ -139,7 +142,7 @@ test('Cardozo, Disraeli and fish and chips always come in round 1 or round 2, at
     return asked.map((q) => q.id);
   };
   for (const first of Object.values(OPENERS)) {
-    for (const early of [...EARLY_QUESTIONS, null]) {
+    for (const early of [null]) {
       for (let run = 0; run < 10; run++) {
         const one = play(planRound(first, [...FIRST_ROUND, early].filter(Boolean), 'h-doors'), []);
         const left = EARLY_QUESTIONS.filter((id) => !one.includes(id));
@@ -154,7 +157,8 @@ test('Cardozo, Disraeli and fish and chips always come in round 1 or round 2, at
       }
     }
   }
-  EARLY_QUESTIONS.forEach((id) => assert.ok(inRoundOne[id] > 0, `${id} can also come in round 1`));
+  // The five fixed questions fill round 1, so these three come in round 2.
+  EARLY_QUESTIONS.forEach((id) => assert.equal(inRoundOne[id], 0, `${id} cannot fit in a full round 1`));
 });
 
 test('did-you-know cards have sources', () => {
@@ -260,4 +264,28 @@ test('stars count only the latest answer to each question', async () => {
   assert.equal(getProgress().stars, 1);
   assert.ok(getProgress().stars <= getProgress().discoveries.length);
   delete globalThis.localStorage;
+});
+
+test('pictures, pies and sound questions are well formed', () => {
+  for (const q of QUESTIONS.filter((x) => x.format === 'pictures')) {
+    assert.equal(q.pictures.length, 3);
+    assert.ok(q.pictures[q.answer], `${q.id} answer`);
+    q.pictures.forEach((pic) => assert.ok(pic.alt && pic.caption && pic.src, `${q.id} picture`));
+  }
+  for (const q of QUESTIONS.filter((x) => x.format === 'pies')) {
+    assert.ok(q.options.every((n) => n >= 0 && n <= 100), `${q.id} percentages`);
+    assert.ok(q.options[q.answer] !== undefined, `${q.id} answer`);
+  }
+  for (const q of QUESTIONS.filter((x) => x.audio)) {
+    assert.ok(q.words?.original?.length && q.words.credit, `${q.id} needs its words written out`);
+    assert.ok(q.words.button && q.words.hide && q.words.heading, `${q.id} labels`);
+  }
+});
+
+test('every asset a question points to exists', async () => {
+  const { existsSync } = await import('node:fs');
+  for (const q of QUESTIONS) {
+    const files = [q.audio?.src, ...(q.pictures || []).map((p) => p.src)].filter(Boolean);
+    files.forEach((f) => assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), `${q.id}: ${f} missing`));
+  }
 });
