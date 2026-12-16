@@ -7,7 +7,7 @@ import { esc, startTimer } from '../ui.js';
 import { createMap } from '../map.js';
 import { emblem, rosette } from './emblems.js';
 import { CHAPTERS, HIGHLIGHTS, chapterById, EXPLORE_LINKS } from './data/chapters.js';
-import { questionById, questionsFor, OPENINGS, OPENERS, FIRST_ROUND, DOORS_OPENER } from './data/questions.js';
+import { questionById, questionsFor, OPENINGS, OPENERS, FIRST_ROUND, DOORS_OPENER, EARLY_QUESTIONS } from './data/questions.js';
 import { DID_YOU_KNOW } from './data/didyouknow.js';
 import { imageFor, cardImageFor, imageByKey } from './data/images.js';
 import { classificationFor } from './data/classifications.js';
@@ -134,7 +134,10 @@ function wireMenu(root) {
 
 function startOpening() {
   const variant = openingVariant();
-  playRound('highlights', { firstId: OPENERS[variant], kicker: Q.easyKicker, mustInclude: FIRST_ROUND, firstHalf: true });
+  // Round 1's free slot goes to one of the early questions, or stays free (each 1 in 4); the early
+  // questions not asked in round 1 are fixed in round 2 (see playSecondRound).
+  const early = pick([...EARLY_QUESTIONS, null]);
+  playRound('highlights', { firstId: OPENERS[variant], kicker: Q.easyKicker, mustInclude: [...FIRST_ROUND, early].filter(Boolean), firstHalf: true });
 }
 
 // ------------------------------------------------------------------ one question
@@ -336,7 +339,9 @@ function showDidYouKnow(chapterId, shown) {
 // The game starts with two Highlights rounds (user, 2026-12-15): the fixed opening round, the
 // journey slides, then a second round picked freely. The score comes only after both.
 function playSecondRound() {
-  playRound('highlights', { carry: getProgress().firstRound, kicker: Q.roundTwoKicker, firstId: DOORS_OPENER });
+  const carry = getProgress().firstRound;
+  const early = EARLY_QUESTIONS.filter((id) => !(carry?.asked || []).includes(id));
+  playRound('highlights', { carry, kicker: Q.roundTwoKicker, firstId: DOORS_OPENER, mustInclude: early });
 }
 
 async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHalf = false, carry = null } = {}) {

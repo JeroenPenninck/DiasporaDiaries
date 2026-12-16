@@ -67,7 +67,7 @@ export function planRound(first, mustInclude = [], doorsId = null, total = ROUND
   const pad = (plan) => [...plan, ...Array(total).fill(null)].slice(0, total);
   if (!first) return pad([]);
   const rest = mustInclude.filter((id) => id !== first && id !== doorsId);
-  if (first === doorsId) return pad([first, FOLLOW, ...shuffle(rest)]);
+  if (first === doorsId) return pad([first, FOLLOW, ...shuffle([...rest, ...Array(Math.max(0, total - 2 - rest.length)).fill(null)])]);
   const tail = doorsId && mustInclude.includes(doorsId) ? [doorsId, FOLLOW] : [];
   const free = Math.max(0, total - 1 - rest.length - tail.length);
   return pad([first, ...shuffle([...rest, ...Array(free).fill(null)]), ...tail]);

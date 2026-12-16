@@ -334,6 +334,44 @@ export const QUESTIONS = [
     ],
   },
 
+  {
+    id: 'h-salonica',
+    chapter: 'highlights',
+    format: 'choice',
+    difficulty: 1,
+    emblem: 'ship',
+    hook: 'A port with its own day of rest.',
+    prompt: 'For centuries, in which great Mediterranean port did shipping and business stop on Saturdays?',
+    options: ['Venice', 'Salonica (today Thessaloniki)', 'Marseille'],
+    answer: 1,
+    reveal: 'Salonica, today Thessaloniki in Greece. Sephardi exiles made it a city with a Jewish majority, and its port kept the Jewish Sabbath.',
+    more: 'After the expulsions from Spain and Portugal, so many Sephardi Jews settled in Ottoman Salonica that by 1519 they were 56% of its people, and by 1613 68%. They led the city\'s trade, and shipping and business stopped on Saturday, the Jewish Sabbath. That world ended in the Holocaust: from March 1943 the Germans deported most of the city\'s Jews, mainly to Auschwitz, where nearly all were murdered. The Sabbath still shapes business in some places today: in Antwerp\'s diamond district, where many dealers are Orthodox Jews, much of the trade stops on Saturdays.',
+    route: ['seville', 'salonica'],
+    source: [
+      { label: 'Wikipedia, "History of the Jews in Thessaloniki" (citing Gilles Veinstein, Salonique 1850–1918)', url: 'https://en.wikipedia.org/wiki/History_of_the_Jews_in_Thessaloniki' },
+      { label: 'Wikipedia, "Antwerp diamond district"', url: 'https://en.wikipedia.org/wiki/Antwerp_diamond_district' },
+    ],
+  },
+
+  {
+    id: 'h-hamilton',
+    chapter: 'highlights',
+    format: 'myth',
+    difficulty: 2,
+    emblem: 'quill',
+    hook: 'Before the musical, before the ten-dollar bill.',
+    prompt: 'As a boy in the Caribbean, Alexander Hamilton learned the Ten Commandments in Hebrew.',
+    answer: 'fact',
+    reveal: 'Fact. On Nevis, the island where he was born, he went to a school run by a Jewish woman, and the island\'s Jewish community was Sephardi.',
+    more: 'His son John C. Hamilton wrote that, as a small boy, his father was "taught to repeat the Decalogue in Hebrew" at "the school of a Jewess", standing on a table beside her. The Jews of Nevis were Sephardim: Portuguese Jews who came to the island in the 1670s. Their cemetery in Charlestown has gravestones from 1679 to 1768, inscribed in Hebrew, English and Portuguese. The teacher\'s name is not known. One historian, Andrew Porwancher, has even argued that Hamilton may have been born Jewish; that remains unproven.',
+    route: ['nevis'],
+    source: [
+      { label: 'Adam Kirsch, "Ten Duel Commandments", Jewish Review of Books (2021), quoting John C. Hamilton', url: 'https://jewishreviewofbooks.com/american-jewry/11581/ten-duel-commandments/' },
+      { label: 'Jewish Virtual Library, "St. Kitts & Nevis Virtual Jewish History Tour"', url: 'https://www.jewishvirtuallibrary.org/st-kitts-and-nevis-virtual-jewish-history-tour' },
+      { label: 'Andrew Porwancher, The Jewish World of Alexander Hamilton (Princeton University Press, 2021)' },
+    ],
+  },
+
   // ---------------------------------------------------------------- The Dutch Jerusalem
   {
     id: 'd-amsterdam',
@@ -824,6 +862,11 @@ export const EISENKOT_OPENER = 'h-eisenkot';
 // Questions that are always in the player's first round, whatever the opening (user, 2026-12-13
 // and 2026-12-15). The second round opens with the doors (DOORS_OPENER).
 export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER, EISENKOT_OPENER, STEW_QUESTION];
+
+// Questions that are always in one of the two opening rounds, at random (user, 2026-12-15): they
+// fit no chapter well. Round 1 has one free slot, so at most one of them goes there; the others are
+// fixed in round 2, after the doors and the question behind the picked door.
+export const EARLY_QUESTIONS = ['h-cardozo', 'h-disraeli', 'h-fish'];
 
 // The openings drawn at random at every start (nothing is counted). To test one: ?open=<id>, or
 // developer mode in the menu.
