@@ -263,7 +263,7 @@ export const S = {
     ],
     introNext: 'Next',
     introDone: 'Open the map',
-    introToRoundTwo: 'On to round two',
+    introToRoundTwo: 'Next',
   },
 };
 
