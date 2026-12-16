@@ -111,10 +111,6 @@ function verdictMark(correct, cls = '') {
   return `<span class="verdict ${correct ? 'good' : 'bad'} ${cls}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${path}"/></svg></span>`;
 }
 
-function draftStamp() {
-  return `<span class="q-stamp" title="${esc(Q.draftLong)}">${esc(Q.draft)}</span>`;
-}
-
 function counters() {
   const p = getProgress();
   return `<span class="counter" title="${esc(t(Q.discoveries, { n: p.discoveries.length }))}">${rosette()}<span>${p.discoveries.length}</span></span>
@@ -177,7 +173,6 @@ function askQuestion(q, n, total, chapter, opts = {}) {
         <span class="hud-right">${counters()}${menuButton()}</span>
       </div>
       <article class="q-card fmt-${q.format}">
-        ${q.status === 'draft' ? draftStamp() : ''}
         ${photoGrid(q) || (!scholar && cardPhoto) || `<div class="q-emblem">${emblem(q.emblem)}</div>`}
         <p class="kicker" ${scholar ? 'hidden' : ''}>${esc(opts.kicker || q.hook)}</p>
         ${classLabel(q)}
@@ -251,8 +246,7 @@ function storyBody(q, withLinks) {
     ${q.quote ? `<blockquote class="doc-quote">“${esc(q.quote.text)}”<cite>${esc(q.quote.cite)}</cite></blockquote>` : ''}
     <div class="story-map"></div>
     <p class="label">${esc(Q.sourcesLabel)}</p>
-    ${sourcesList(q.source, withLinks)}
-    ${q.status === 'draft' ? `<p class="note">${esc(Q.draftLong)}</p>` : ''}`;
+    ${sourcesList(q.source, withLinks)}`;
 }
 
 function dialog(inner, cls = '') {
@@ -321,7 +315,6 @@ function showDidYouKnow(chapterId, shown) {
     shown.add(card.id);
     const root = show(`
       <article class="dyk-card">
-        ${card.status === 'draft' ? draftStamp() : ''}
         <div class="dyk-rosette">${rosette()}</div>
         <p class="dyk-label" data-autofocus>${esc(Q.dykLabel)}</p>
         <p class="dyk-text">${esc(card.text)}</p>

@@ -215,8 +215,6 @@ export const S = {
     sourcesLabel: 'Sources',
     likenessNote: 'Likeness uncertain: see Tell me more.',
     classificationLabel: 'Sephardi Spaces classification:',
-    draft: 'Draft',
-    draftLong: 'Draft content, pending review by Sephardi Spaces (University of Miami)',
     dykLabel: 'Did you know?',
     continue: 'Continue',
     discoveries: '{n} discoveries',
