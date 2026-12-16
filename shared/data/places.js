@@ -41,6 +41,7 @@ export const PLACES = {
   kingston: { name: 'Kingston', lat: 17.97, lon: -76.79, country: 'JM', dy: 1 },
   havana: { name: 'Havana', lat: 23.11, lon: -82.37, country: 'CU', dy: 1 },
   stthomas: { name: 'St Thomas', lat: 18.34, lon: -64.93, country: 'VI', dx: 1 },
+  nevis: { name: 'Nevis', lat: 17.14, lon: -62.62, country: 'KN', dx: 1, dy: 1 },
   albany: { name: 'Albany', lat: 42.65, lon: -73.76, country: 'US', sub: 'US-NY', dx: -1, dy: -1 },
   newport: { name: 'Newport', lat: 41.49, lon: -71.31, country: 'US', sub: 'US-RI', dx: 1, dy: 1 },
   leicester: { name: 'Leicester, Mass.', lat: 42.25, lon: -71.91, country: 'US', sub: 'US-MA', dx: 1, dy: -1 },

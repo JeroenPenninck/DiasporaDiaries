@@ -353,6 +353,25 @@ export const QUESTIONS = [
     ],
   },
 
+  {
+    id: 'h-hamilton',
+    chapter: 'highlights',
+    format: 'myth',
+    difficulty: 2,
+    emblem: 'quill',
+    hook: 'Before the musical, before the ten-dollar bill.',
+    prompt: 'As a boy in the Caribbean, Alexander Hamilton learned the Ten Commandments in Hebrew.',
+    answer: 'fact',
+    reveal: 'Fact. On Nevis, the island where he was born, he went to a school run by a Jewish woman, and the island\'s Jewish community was Sephardi.',
+    more: 'His son John C. Hamilton wrote that, as a small boy, his father was "taught to repeat the Decalogue in Hebrew" at "the school of a Jewess", standing on a table beside her. The Jews of Nevis were Sephardim: Portuguese Jews who came to the island in the 1670s. Their cemetery in Charlestown has gravestones from 1679 to 1768, inscribed in Hebrew, English and Portuguese. The teacher\'s name is not known. One historian, Andrew Porwancher, has even argued that Hamilton may have been born Jewish; that remains unproven.',
+    route: ['nevis'],
+    source: [
+      { label: 'Adam Kirsch, "Ten Duel Commandments", Jewish Review of Books (2021), quoting John C. Hamilton', url: 'https://jewishreviewofbooks.com/american-jewry/11581/ten-duel-commandments/' },
+      { label: 'Jewish Virtual Library, "St. Kitts & Nevis Virtual Jewish History Tour"', url: 'https://www.jewishvirtuallibrary.org/st-kitts-and-nevis-virtual-jewish-history-tour' },
+      { label: 'Andrew Porwancher, The Jewish World of Alexander Hamilton (Princeton University Press, 2021)' },
+    ],
+  },
+
   // ---------------------------------------------------------------- The Dutch Jerusalem
   {
     id: 'd-amsterdam',
