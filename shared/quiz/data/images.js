@@ -186,14 +186,6 @@ export const IMAGES = {
     license: 'CC BY-SA 2.0',
     page: `${COMMONS}File:Jerry_Seinfeld_(27193732028).jpg`,
   },
-  nostradamus: {
-    alt: 'Painted portrait of Nostradamus with a long grey beard and a dark cap, in an oval frame',
-    caption: 'Nostradamus, painted by his son César de Nostredame, around 1614.',
-    note: 'César painted this portrait almost fifty years after his father died in 1566, so it may not be a true likeness.',
-    credit: 'Public domain.',
-    license: 'Public domain',
-    page: `${COMMONS}File:Nostradamus_by_Cesar.jpg`,
-  },
   eisenkot: {
     alt: 'Portrait of Gadi Eisenkot in a dark suit and white shirt',
     caption: 'Gadi Eisenkot, June 2026.',
@@ -261,7 +253,6 @@ export const QUESTION_IMAGES = {
   'h-disraeli': 'disraeli',
   'h-seinfeld': 'seinfeld-young',
   'h-eisenkot': 'eisenkot-2017',
-  'h-nostradamus': 'nostradamus',
   'd-amsterdam': 'esnoga-de-witte',
   'd-press': 'menasseh-1642',
   'd-humble': 'rembrandt-1636',
