@@ -268,7 +268,7 @@ export const QUESTIONS = [
     difficulty: 2,
     emblem: 'star',
     hook: 'A famous seer.',
-    prompt: 'Nostradamus, the man of the prophecies, came from a Sephardi family.',
+    prompt: 'Nostradamus, the man of the prophecies, was descended from Sephardi Jews.',
     answer: 'myth',
     verdict: 'Not quite',
     reveal: 'Not quite. His father\'s family was Jewish, but from Provence, not Spain or Portugal: his grandfather converted around 1459–60, decades before the expulsions.',
