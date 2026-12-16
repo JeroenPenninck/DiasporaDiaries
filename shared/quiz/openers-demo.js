@@ -91,21 +91,18 @@ const BOOKS = [
     id: 'polyglot',
     file: 'Complutensian_Polyglot_Bible_-_Genesis_1.1.png',
     alt: 'A printed page in Hebrew letters',
-    label: 'Book 1',
     caption: 'Complutensian Polyglot Bible, Alcalá, 1510s: a Catholic Bible with Hebrew, Greek and Latin side by side.',
   },
   {
     id: 'yusuf',
     file: 'Poema_de_Yusuf.jpg',
     alt: 'A handwritten page in Arabic letters',
-    label: 'Book 2',
     caption: 'Poema de Yuçuf: a Muslim poem in Spanish, written in Arabic letters (aljamiado).',
   },
   {
     id: 'ferrara',
     file: 'Ferrara_Bible.jpg',
     alt: 'A printed title page in Spanish: "Biblia en lengua española"',
-    label: 'Book 3',
     caption: 'Ferrara Bible, 1553: the Hebrew Bible in Spanish, printed for Jews by Abraham Usque and Yom-Tob Athias.',
   },
 ];
@@ -116,12 +113,11 @@ function showPuzzle() {
     prompt: 'Three old books from the Spanish-speaking world. Which one was made for Jews?',
     emblemName: 'book',
   });
-  const books = shuffle(BOOKS).map((b, i) => ({ ...b, label: `Book ${i + 1}` }));
+  const books = shuffle(BOOKS);
   const slot = root.querySelector('.fmt');
   slot.innerHTML = `<div class="tiles">${books.map((b) => `
     <button type="button" class="tile" data-id="${b.id}">
       <img src="assets/openers/${b.id}.jpg" alt="${esc(b.alt)}">
-      <span class="tile-label">${esc(b.label)}</span>
       <span class="tile-caption" hidden>${esc(b.caption)}</span>
     </button>`).join('')}</div>`;
   const tiles = [...slot.querySelectorAll('.tile')];
