@@ -189,12 +189,52 @@ function showSound() {
   }));
 }
 
+// "Sihu Leimi", a High Holy Days hymn sung in Judeo-Spanish by Bella Bachar (a version from
+// Bulgaria; recorded by Shoshana Weich-Shahak in Jaffa, 1978; National Library of Israel, CC BY-SA
+// 3.0; the 76-second clip Sephardi Spaces uses in Ondas de Sefarad). The extra option is Haketia,
+// the Judeo-Spanish of northern Morocco. "Read it" describes the song without naming the language.
+function showSoundLanguage() {
+  const root = screen({
+    hook: 'Listen closely.',
+    prompt: 'A hymn, sung at home. Which language is she singing in?',
+    top: `<div class="sound-box">
+      <audio controls preload="none" src="assets/openers/bulgaria-sihu.mp3"></audio>
+      <p class="note">Bella Bachar, recorded in 1978</p>
+      <button type="button" class="btn ghost read-btn" aria-expanded="false" aria-controls="spoken-text">Read it</button>
+      <div class="spoken-text" id="spoken-text" hidden>
+        <p>A hymn for the High Holy Days, "Sihu Leimi".</p>
+        <p class="spoken-note">It is a translation of a Hebrew prayer, so that people who did not read Hebrew, women above all, could sing it at home and understand every word.</p>
+      </div>
+    </div>`,
+  });
+  const read = root.querySelector('.read-btn');
+  read.addEventListener('click', () => {
+    const text = root.querySelector('.spoken-text');
+    text.hidden = !text.hidden;
+    read.setAttribute('aria-expanded', String(!text.hidden));
+    read.textContent = text.hidden ? 'Read it' : 'Hide the text';
+  });
+  const q = { options: ['Spanish', 'Ladino', 'Haketia'], answer: 1 };
+  renderChoice(q, root.querySelector('.fmt'), ({ correct }) => showReveal(root, {
+    correct,
+    text: 'Ladino: the Judeo-Spanish of the Sephardim in the Balkans, Greece and Turkey. This version of the hymn comes from Bulgaria.',
+    more: 'Haketia is the other famous Sephardi language: the Judeo-Spanish of northern Morocco, spoken in cities such as Tétouan and Tangier, and full of words from Moroccan Arabic. It is sometimes called "Western Ladino". Shoshana Weich-Shahak recorded Bella Bachar singing it in Jaffa in 1978; the recording is kept by the National Library of Israel.',
+    sources: [
+      { label: 'Sephardi Spaces, Ondas de Sefarad: "Sihu Leimi" (Bulgaria)', url: 'https://sepharad.miami.edu/music/' },
+      { label: 'Wikimedia Commons, "Sihu Leimi – Bulgarian version in Ladino" (National Library of Israel; CC BY-SA 3.0)', url: `${COMMONS}File:The_National_Library_of_Israel_-_Sihu_Leimi_-_Bulgarian_version_in_Ladino_-_1765170_BELLA.ogg` },
+      { label: 'Wikipedia, "Haketia"', url: 'https://en.wikipedia.org/wiki/Haketia' },
+    ],
+    again: showSoundLanguage,
+  }));
+}
+
 // ------------------------------------------------------------------ tabs
 
 const TABS = [
   { id: 'number', label: 'A shocking number', show: showNumber },
   { id: 'puzzle', label: 'A puzzle that looks wrong', show: showPuzzle },
-  { id: 'sound', label: 'A sound', show: showSound },
+  { id: 'sound', label: 'A sound: the song', show: showSound },
+  { id: 'language', label: 'A sound: which language?', show: showSoundLanguage },
 ];
 
 const nav = document.querySelector('.demo-tabs');
