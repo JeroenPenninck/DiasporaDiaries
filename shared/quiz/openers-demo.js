@@ -149,6 +149,46 @@ function showPuzzle() {
 
 // ------------------------------------------------------------------ 3. a sound
 
+// "La cantiga del fuego", a Ladino song about the Great Fire of Salonica (Sephardica, 2018,
+// CC BY 3.0; the recording Sephardi Spaces uses in Ondas de Sefarad). No published lyrics of this
+// version exist, so "Read it" gives the opening line and what the song tells, as Sephardi Spaces
+// describes it, for players who can't hear it.
+function showSoundFire() {
+  const root = screen({
+    hook: 'Listen first, or read it.',
+    prompt: 'This Ladino song follows a disaster street by street. Which one?',
+    top: `<div class="sound-box">
+      <audio controls preload="none" src="assets/openers/salonica-fuego.mp3"></audio>
+      <button type="button" class="btn ghost read-btn" aria-expanded="false" aria-controls="spoken-text">Read it</button>
+      <div class="spoken-text" id="spoken-text" hidden>
+        <p>It begins: <strong>«Día de Shabat la tadre…»</strong>, "On the Sabbath day, in the afternoon…"</p>
+        <p class="spoken-note">Sung by Ángeles Núñez with Sephardica (Seville, 2018). The verses follow a fire from street to street and tell of families left homeless.</p>
+      </div>
+    </div>`,
+  });
+  const read = root.querySelector('.read-btn');
+  read.addEventListener('click', () => {
+    const text = root.querySelector('.spoken-text');
+    text.hidden = !text.hidden;
+    read.setAttribute('aria-expanded', String(!text.hidden));
+    read.textContent = text.hidden ? 'Read it' : 'Hide the text';
+  });
+  const q = {
+    options: ['The Great Fire of London, 1666', 'The Great Fire of Salonica, 1917', 'The San Francisco earthquake, 1906'],
+    answer: 1,
+  };
+  renderChoice(q, root.querySelector('.fmt'), ({ correct }) => showReveal(root, {
+    correct,
+    text: 'The Great Fire of Salonica, on 18 August 1917. It began on a Saturday afternoon and burned most of the Jewish quarters.',
+    more: 'The song is a copla, and many versions exist; Salonican emigrants were already recording it in the United States in 1924. This one is sung by Ángeles Núñez with Sephardica (Emilio Villalba, lute; Sara Marina, darbuka), Seville 2018.',
+    sources: [
+      { label: 'Sephardi Spaces, Ondas de Sefarad: "La cantiga del fuego"', url: 'https://sepharad.miami.edu/music/' },
+      { label: 'Wikimedia Commons, "La cantiga de fuego. Música sefardí. Emilio Villalba & Sephardica" (CC BY)', url: `${COMMONS}File:La_cantiga_de_fuego._M%C3%BAsica_sefard%C3%AD._Emilio_Villalba_%26_Sephardica.webm` },
+    ],
+    again: showSoundFire,
+  }));
+}
+
 // "Los guisados de la berenjena", a traditional Ladino song (Sephardica, Seville 2019, CC BY 3.0;
 // the recording Sephardi Spaces uses in Ondas de Sefarad). "Read the lyrics" shows the words as
 // published in Gerard Edery's Ladino Song Project, so players who can't hear it can take part.
@@ -248,7 +288,8 @@ function showSoundLanguage() {
 const TABS = [
   { id: 'number', label: 'A shocking number', show: showNumber },
   { id: 'puzzle', label: 'A puzzle that looks wrong', show: showPuzzle },
-  { id: 'sound', label: 'A sound: the song', show: showSound },
+  { id: 'fire', label: 'A sound: the fire song', show: showSoundFire },
+  { id: 'sound', label: 'A sound: the eggplant song', show: showSound },
   { id: 'language', label: 'A sound: which language?', show: showSoundLanguage },
 ];
 
