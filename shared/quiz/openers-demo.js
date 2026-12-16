@@ -149,28 +149,42 @@ function showPuzzle() {
 
 // ------------------------------------------------------------------ 3. a sound
 
-const BELLA = 'The_National_Library_of_Israel_-_Sihu_Leimi_-_Bulgarian_version_in_Ladino_-_1765170_BELLA.ogg';
-const BELLA_DIR = 'https://upload.wikimedia.org/wikipedia/commons/d/d4/';
-const BELLA_MP3 = `https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d4/${encodeURIComponent(BELLA)}/${encodeURIComponent(BELLA)}.mp3`;
+// "mersi muncho", spoken by a Sephardi man (Manuel Galvez Ibañez, CC BY 4.0). The written words
+// come with the file, so players who can't hear it can read them ("Read it").
+const MERSI = 'Lad-mersi_muncho.ogg';
+const MERSI_OGG = `https://upload.wikimedia.org/wikipedia/commons/6/65/${MERSI}`;
+const MERSI_MP3 = `https://upload.wikimedia.org/wikipedia/commons/transcoded/6/65/${MERSI}/${MERSI}.mp3`;
 
 function showSound() {
   const root = screen({
-    hook: 'Listen first.',
-    prompt: 'Press play. What language is she singing in?',
+    hook: 'Listen first, or read it.',
+    prompt: 'Two words, spoken by a Sephardi man. Which language is this?',
     top: `<div class="sound-box">
       <audio controls preload="none">
-        <source src="${esc(BELLA_MP3)}" type="audio/mpeg">
-        <source src="${esc(BELLA_DIR + encodeURIComponent(BELLA))}" type="audio/ogg">
+        <source src="${esc(MERSI_MP3)}" type="audio/mpeg">
+        <source src="${esc(MERSI_OGG)}" type="audio/ogg">
       </audio>
-      <p class="note">Bella Bachar, recorded in 1978</p>
+      <button type="button" class="btn ghost read-btn" aria-expanded="false" aria-controls="spoken-text">Read it</button>
+      <p class="spoken-text" id="spoken-text" hidden>He says: <strong>«mersi muncho»</strong></p>
     </div>`,
   });
-  const q = { options: ['Spanish', 'Portuguese', 'Ladino'], answer: 2 };
+  const read = root.querySelector('.read-btn');
+  read.addEventListener('click', () => {
+    const text = root.querySelector('.spoken-text');
+    text.hidden = !text.hidden;
+    read.setAttribute('aria-expanded', String(!text.hidden));
+    read.textContent = text.hidden ? 'Read it' : 'Hide the words';
+  });
+  const q = { options: ['French', 'Spanish', 'Ladino'], answer: 2 };
   renderChoice(q, root.querySelector('.fmt'), ({ correct }) => showReveal(root, {
     correct,
-    text: 'Ladino, also called Judeo-Spanish: the Spanish the exiles of 1492 carried with them and kept for more than 500 years.',
-    more: 'This is "Sihu Leimi" in a version from Bulgaria, sung by Bella Bachar and recorded by Shoshana Weich-Shahak in Jaffa in 1978. The recording is kept in the Music Collection and Sound Archive of the National Library of Israel.',
-    sources: [{ label: 'Wikimedia Commons, "Sihu Leimi – Bulgarian version in Ladino" (National Library of Israel; CC BY-SA 3.0)', url: `${COMMONS}File:${BELLA}` }],
+    text: 'Ladino. «Mersi muncho» means "thank you very much": mersi comes from French merci, and muncho from old Spanish mucho.',
+    more: 'Ladino, also called Judeo-Spanish, is the Spanish that the exiles of 1492 took with them. In the 1800s, through the schools of the Alliance Israélite Universelle, it took in many French words.',
+    sources: [
+      { label: 'Wikimedia Commons, "Lad-mersi muncho.ogg" (Manuel Galvez Ibañez; CC BY 4.0)', url: `${COMMONS}File:${MERSI}` },
+      { label: 'Wiktionary, "mersi" and "muncho" (Ladino)', url: 'https://en.wiktionary.org/wiki/mersi#Ladino' },
+      { label: 'Wikipedia, "Judaeo-Spanish"', url: 'https://en.wikipedia.org/wiki/Judaeo-Spanish' },
+    ],
     again: showSound,
   }));
 }
