@@ -36,7 +36,9 @@
     .sound-box audio { width: 100%; }
     .sound-box .note { margin: 0; }
     .sound-box .btn.ghost.read-btn { color: var(--ink); border-color: var(--gold-line); }
-    .spoken-text { font-size: 1.4rem; margin: .2rem 0 0; color: var(--ink); }
+    .spoken-text { margin: .2rem 0 0; color: var(--ink); text-align: center; }
+    .spoken-text p { margin: .2rem 0; font-size: 1.15rem; }
+    .spoken-text .spoken-note { font-size: .95rem; color: var(--ink-soft); }
     .demo-more { font-size: .95rem; line-height: 1.5; margin: 0 0 .7rem; }
     .demo-sources { font-size: .82rem; color: var(--gold-soft); opacity: .85; padding-left: 1.1rem; margin: 0 0 .8rem; }
     .demo-sources a { color: inherit; }
@@ -44,7 +46,7 @@
 </head>
 <body class="quiz">
   <main class="stage">
-    <p class="demo-intro">Opener examples to choose from: three kinds of first question. Draft content; the sound loads from Wikimedia Commons.</p>
+    <p class="demo-intro">Opener examples to choose from: three kinds of first question. Draft content.</p>
     <nav class="demo-tabs" role="tablist" aria-label="Opener examples"></nav>
     <div id="app"></div>
   </main>
