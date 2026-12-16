@@ -16,6 +16,10 @@
 //   myth:   answer ('fact' | 'myth'), verdict (optional label instead of plain Myth/Fact)
 //   map:    clue gives the REASON to go there; places [ids], answer (id), from (id, optional)
 //   order:  cards [{ text, year }] in the right order; never birth or death cards
+//   pictures: pictures [{ id, src, alt, caption }], answer (index); tiles show pictures only
+//   pies:   options [percentages], answer (index); each option is drawn as a pie chart
+//   Any choice question may add a sound: audio { src, note? } and words { lang, button, hide,
+//   heading, headingAfter?, original, english?, credit } (see ../sound.js), so the words can be read
 
 const SEP_SPINOZA = { label: 'Stanford Encyclopedia of Philosophy, "Baruch Spinoza"', url: 'https://plato.stanford.edu/entries/spinoza/' };
 const SEP_MAIMONIDES = { label: 'Stanford Encyclopedia of Philosophy, "Maimonides"', url: 'https://plato.stanford.edu/entries/maimonides/' };
@@ -369,6 +373,167 @@ export const QUESTIONS = [
       { label: 'Adam Kirsch, "Ten Duel Commandments", Jewish Review of Books (2021), quoting John C. Hamilton', url: 'https://jewishreviewofbooks.com/american-jewry/11581/ten-duel-commandments/' },
       { label: 'Jewish Virtual Library, "St. Kitts & Nevis Virtual Jewish History Tour"', url: 'https://www.jewishvirtuallibrary.org/st-kitts-and-nevis-virtual-jewish-history-tour' },
       { label: 'Andrew Porwancher, The Jewish World of Alexander Hamilton (Princeton University Press, 2021)' },
+    ],
+  },
+
+  {
+    id: 'h-books',
+    chapter: 'highlights',
+    format: 'pictures',
+    difficulty: 1,
+    emblem: 'book',
+    hook: 'Look closely.',
+    prompt: 'Three old books from the Spanish-speaking world. Which one was made for Jews?',
+    pictures: [
+      { id: 'polyglot', src: 'assets/quiz/books-polyglot.jpg', alt: 'A printed page in Hebrew letters', caption: 'Complutensian Polyglot Bible, Alcalá, 1510s: a Catholic Bible with Hebrew, Greek and Latin side by side.' },
+      { id: 'yusuf', src: 'assets/quiz/books-yusuf.jpg', alt: 'A handwritten page in Arabic letters', caption: 'Poema de Yuçuf: a Muslim poem in Spanish, written in Arabic letters (aljamiado).' },
+      { id: 'ferrara', src: 'assets/quiz/books-ferrara.jpg', alt: 'A printed title page in Spanish: "Biblia en lengua española"', caption: 'Ferrara Bible, 1553: the Hebrew Bible in Spanish, printed for Jews by Abraham Usque and Yom-Tob Athias.' },
+    ],
+    answer: 2,
+    reveal: 'The one in plain Spanish. The Hebrew-looking page is a Catholic Bible, and the Arabic-looking page is Spanish too, written by Muslims.',
+    more: 'The Ferrara Bible (1553) put the Hebrew Bible into Spanish, word for word, for former conversos returning to Judaism. Its title page even says it was "seen and examined by the office of the Inquisition". The Complutensian Polyglot, a Catholic Bible printed at Alcalá in the 1510s for Cardinal Cisneros, set Hebrew, Greek and Latin side by side. The Poema de Yuçuf is aljamiado: Spanish written in Arabic letters by Muslims in Spain.',
+    route: [],
+    source: [
+      { label: 'Wikimedia Commons, "Ferrara Bible" (Jewish Museum Amsterdam; public domain)', url: 'https://commons.wikimedia.org/wiki/File:Ferrara_Bible.jpg' },
+      { label: 'Wikimedia Commons, "Complutensian Polyglot Bible – Genesis 1.1" (World Digital Library; public domain)', url: 'https://commons.wikimedia.org/wiki/File:Complutensian_Polyglot_Bible_-_Genesis_1.1.png' },
+      { label: 'Wikimedia Commons, "Poema de Yusuf" (aljamiado manuscript; public domain)', url: 'https://commons.wikimedia.org/wiki/File:Poema_de_Yusuf.jpg' },
+    ],
+  },
+
+  {
+    id: 'h-salonica-share',
+    chapter: 'highlights',
+    format: 'pies',
+    difficulty: 2,
+    emblem: 'ship',
+    hook: 'Guess the size.',
+    prompt: 'In 1613, what share of the people of Salonica, today Thessaloniki in Greece, were Jewish?',
+    options: [10, 33, 68],
+    answer: 2,
+    reveal: 'More than two in three: 68%. Most were Sephardi exiles from Spain and Portugal and their descendants.',
+    more: 'The exiles began arriving after 1492. By 1519 Jews were already 56% of the city, and by 1613 68%.',
+    route: ['salonica'],
+    source: [
+      { label: 'Wikipedia, "History of the Jews in Thessaloniki" (citing Gilles Veinstein)', url: 'https://en.wikipedia.org/wiki/History_of_the_Jews_in_Thessaloniki' },
+    ],
+  },
+
+  {
+    id: 'h-fire',
+    chapter: 'highlights',
+    format: 'choice',
+    difficulty: 2,
+    emblem: 'mic',
+    hook: 'Listen first, or read it.',
+    prompt: 'This Ladino song follows a disaster street by street. Which one?',
+    audio: { src: 'assets/quiz/sound-fuego.mp3' },
+    words: {
+      lang: 'en',
+      button: 'Read it',
+      hide: 'Hide the text',
+      heading: 'The song',
+      original: [
+        ['It begins: «Día de Shabat la tadre…», "On the Sabbath day, in the afternoon…"'],
+        ['Sung by Ángeles Núñez with Sephardica (Seville, 2018). The verses follow a fire from street to street and tell of families left homeless.'],
+      ],
+      credit: 'Recording: Sephardica, 2018 (CC BY 3.0). The song as Sephardi Spaces describes it; no published lyrics of this version exist.',
+    },
+    options: ['The Great Fire of London, 1666', 'The Great Fire of Salonica, 1917', 'The San Francisco earthquake, 1906'],
+    answer: 1,
+    reveal: 'The Great Fire of Salonica, on 18 August 1917. It began on a Saturday afternoon and burned most of the Jewish quarters.',
+    more: 'The song is a copla, and many versions exist; Salonican emigrants were already recording it in the United States in 1924. This one is sung by Ángeles Núñez with Sephardica (Emilio Villalba, lute; Sara Marina, darbuka), Seville 2018.',
+    route: ['salonica'],
+    source: [
+      { label: 'Sephardi Spaces, Ondas de Sefarad: "La cantiga del fuego"', url: 'https://sepharad.miami.edu/music/' },
+      { label: 'Wikimedia Commons, "La cantiga de fuego. Música sefardí. Emilio Villalba & Sephardica" (CC BY)', url: 'https://commons.wikimedia.org/wiki/File:La_cantiga_de_fuego._M%C3%BAsica_sefard%C3%AD._Emilio_Villalba_%26_Sephardica.webm' },
+    ],
+  },
+
+  {
+    id: 'h-eggplant',
+    chapter: 'highlights',
+    format: 'choice',
+    difficulty: 2,
+    emblem: 'mic',
+    hook: 'Listen first, or read along.',
+    prompt: 'A song from a Sephardi kitchen. Which language is it in?',
+    audio: { src: 'assets/quiz/sound-berenjena.mp3' },
+    words: {
+      lang: 'lad',
+      button: 'Read the lyrics',
+      hide: 'Hide the lyrics',
+      heading: 'The lyrics',
+      headingAfter: 'Ladino',
+      original: [
+        ['Siete modos de guisados se guisa la merenjena', 'La primera que la guisa es la vava de Elena', 'Ya la hace bocadicos y la mete en una cena', 'Esta comida la llaman comida de merenjena'],
+        ['A mi tio Cerasi que le agrada bever vino', 'Con el vino, vino, vino, muncho y bien a el le vino'],
+        ['La segunda que la guisa es la mujer del Shamas', 'La cavaca por arientro y la hinchi d’aromat', 'Esta comida la llaman la comida la dolma'],
+        ['La tracera que la guisa es mi prima Ester di Chiote', 'La cavaca por arientro y la hinchi d’arroz moti', 'Esta comida la llaman la comida l’almondrote'],
+        ['En las mesas de las fiestas siempre brilla el jandrajo', 'Ya l’hacemos pastelicos ellos brillan en los platos', 'Asperando ser servidos con los guevos jaminados'],
+      ],
+      english: [
+        ['There are seven ways to cook eggplant', 'The first to cook it is Elena’s grandmother', 'She makes little morsels and puts them in a meal', 'They call this eggplant food'],
+        ['My uncle Cerasi likes to drink wine', 'With the wine much good has come to him'],
+        ['Second to cook it is the Shamas’ wife', 'She hollows it out inside and fills it with aromatics', 'They call this dish dolma, “stuffed”'],
+        ['Third to cook it is my cousin Ester di Chiote', 'She hollows it out inside and fills it with rice (moti)', 'They call this dish almodrote'],
+        ['On festive tables the handrajo always shines', 'We make it into little pies that shine on the plates', 'Waiting to be served with haminados, eggs slow-cooked for hours'],
+      ],
+      credit: 'Lyrics: Gerard Edery, The Ladino Song Project. Translation after Edery, with corrections.',
+    },
+    options: ['Spanish', 'Portuguese', 'Ladino'],
+    answer: 2,
+    reveal: 'Ladino, the Spanish of the Sephardi exiles. The song promises seven ways to cook eggplant, "merenjena", a hallmark of Ottoman Sephardi kitchens.',
+    more: 'Elena Romero included the song in her anthology of Sephardi coplas. One of the dishes it names, the almodrote, an eggplant and cheese bake, is in La Meza de Oy, the Sephardi Spaces recipe almanac. Sung here by Ángeles Núñez with Sephardica (Emilio Villalba, Renaissance guitar; Sara Marina, square frame drum), Seville 2019. The English translation is now shown beside the lyrics.',
+    route: [],
+    source: [
+      { label: 'Sephardi Spaces, Ondas de Sefarad: "Los guisados de la berenjena"', url: 'https://sepharad.miami.edu/music/' },
+      { label: 'Gerard Edery, The Ladino Song Project (lyrics and translation)', url: 'https://www.gerardedery.com/the-ladino-song-project' },
+      { label: 'Wiktionary, "bava" (grandma), "handrajo" (eggplant pastry filling), "almodrote"; Wikipedia, "Haminados" and "Dolma" (corrections to the translation)', url: 'https://en.wiktionary.org/wiki/handrajo' },
+      { label: 'Wikimedia Commons, "Los guisados de la berengena. Música sefardí. Emilio Villalba & Sephardica" (CC BY)', url: 'https://commons.wikimedia.org/wiki/File:Los_guisados_de_la_berengena._M%C3%BAsica_sefard%C3%AD._Emilio_Villalba_%26_Sephardica.webm' },
+    ],
+  },
+
+  {
+    id: 'h-language',
+    chapter: 'highlights',
+    format: 'choice',
+    difficulty: 2,
+    emblem: 'mic',
+    hook: 'Listen first, or read the words.',
+    prompt: 'A story about a famous actor, read aloud by a native speaker. Which language is it?',
+    audio: { src: 'assets/quiz/sound-ladino-story.mp3', note: 'Read aloud by a native speaker from Istanbul' },
+    words: {
+      lang: 'lad',
+      button: 'Read the words',
+      hide: 'Hide the words',
+      heading: 'The words',
+      headingAfter: 'Ladino',
+      original: [
+        ['Kuando tinia katorze anyos, me sonyi de mis amigas de la skola ke vinian a dizirme ke el aktor Paul Newman estava en Milano.'],
+        ['Eyas ya savian kuanto me agradava'],
+        ['(i a ken no?)'],
+        ['i ke no pedri dinguno de sus filmos.'],
+      ],
+      english: [
+        ['When I was fourteen, I dreamed that my school friends came to tell me that the actor Paul Newman was in Milan.'],
+        ['They already knew how much I liked him'],
+        ['(and who doesn’t?)'],
+        ['and that I never missed one of his films.'],
+      ],
+      credit: 'Text and recording: Col·lectivaT and the Sephardic Center of Istanbul (CC BY-NC 4.0). English: our own translation.',
+    },
+    options: ['Ladino', 'Haketia', 'Hebrew', 'Aramaic'],
+    answer: 0,
+    reveal: 'Ladino, the language of the Sephardim, still written and read today. This is the start of a dream story from El Amaneser, a Ladino newspaper published in Istanbul.',
+    more: 'In the story the dream goes on: the narrator finds the actor on a stage in Milan, shorter than she imagined and not so handsome, until a chorus urges her to give him her hand. Years later, in Israel, she meets the man who becomes her husband and calls him "my Paul Newman".\nLadino is severely endangered, and it is now mainly written in Latin letters, as here, where k stands for the hard c sound (ke, kon), though for centuries it was printed in Hebrew letters. Haketia is the other famous Sephardi language: the Judeo-Spanish of northern Morocco, spoken in cities such as Tétouan and Tangier, with many elements of Moroccan Arabic. Hebrew and Aramaic are both Semitic languages and would sound completely different; Aramaic is the language of the Talmud and of the Kol Nidre prayer that opens Yom Kippur.',
+    route: ['constantinople'],
+    source: [
+      { label: 'Col·lectivaT and Sephardic Center of Istanbul, Ladino TTS corpus (CC BY-NC 4.0): text and recording', url: 'https://huggingface.co/datasets/collectivat/ladino-karen-TTS' },
+      { label: '"Preparing an Endangered Language for the Digital Age: The Case of Judeo-Spanish" (the corpus paper, EURALI 2022)', url: 'https://aclanthology.org/2022.eurali-1.18/' },
+      { label: 'Wikipedia, "El Amaneser"', url: 'https://en.wikipedia.org/wiki/El_Amaneser' },
+      { label: 'Wikipedia, "Judaeo-Spanish"', url: 'https://en.wikipedia.org/wiki/Judaeo-Spanish' },
+      { label: 'Wikipedia, "Haketia"', url: 'https://en.wikipedia.org/wiki/Haketia' },
+      { label: 'Wikipedia, "Aramaic" and "Kol Nidre"', url: 'https://en.wikipedia.org/wiki/Kol_Nidre' },
     ],
   },
 
@@ -850,6 +1015,9 @@ export const DOORS_OPENER = 'h-doors';
 // The Sabbath stew question, fixed in the first round and also an opener (user, 2026-12-15).
 export const STEW_QUESTION = 'h-stew';
 
+// The "puzzle that looks wrong": three old books, pictures only. Also an opener (user, 2026-12-16).
+export const BOOKS_QUESTION = 'h-books';
+
 // The question that opens the "easy first question" variant.
 export const EASY_OPENER = 'h-sepharad';
 
@@ -861,7 +1029,7 @@ export const EISENKOT_OPENER = 'h-eisenkot';
 
 // Questions that are always in the player's first round, whatever the opening (user, 2026-12-13
 // and 2026-12-15). The second round opens with the doors (DOORS_OPENER).
-export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER, EISENKOT_OPENER, STEW_QUESTION];
+export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER, EISENKOT_OPENER, STEW_QUESTION, BOOKS_QUESTION];
 
 // Questions that are always in one of the two opening rounds, at random (user, 2026-12-15): they
 // fit no chapter well. Round 1 has one free slot, so at most one of them goes there; the others are
@@ -870,7 +1038,7 @@ export const EARLY_QUESTIONS = ['h-cardozo', 'h-disraeli', 'h-fish'];
 
 // The openings drawn at random at every start (nothing is counted). To test one: ?open=<id>, or
 // developer mode in the menu.
-export const OPENINGS = ['easy', 'seinfeld', 'eisenkot', 'stew'];
+export const OPENINGS = ['easy', 'seinfeld', 'eisenkot', 'stew', 'puzzle'];
 
 // The question that opens each single-question opening.
-export const OPENERS = { easy: EASY_OPENER, seinfeld: SEINFELD_OPENER, eisenkot: EISENKOT_OPENER, stew: STEW_QUESTION };
+export const OPENERS = { easy: EASY_OPENER, seinfeld: SEINFELD_OPENER, eisenkot: EISENKOT_OPENER, stew: STEW_QUESTION, puzzle: BOOKS_QUESTION };

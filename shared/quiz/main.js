@@ -1,5 +1,5 @@
 // "More Than You Know": the Sephardi migration trivia game.
-// Flow: opening (easy first question | Seinfeld first | Eisenkot first | stew first; at random) →
+// Flow: opening (easy first question | Seinfeld first | Eisenkot first | stew first | puzzle first; at random) →
 // Highlights round 1 → journey slides → Highlights round 2, opened by the doors → migration intro →
 // chapter map → chapter rounds of 5 → round end → … ; a journal keeps every discovery.
 import { S, t } from '../strings.js';
@@ -18,9 +18,12 @@ import { renderMyth } from './formats/myth.js';
 import { renderMap } from './formats/map.js';
 import { renderOrder } from './formats/order.js';
 import { renderDoors } from './formats/doors.js';
+import { renderPictures } from './formats/pictures.js';
+import { renderPies } from './formats/pies.js';
+import { soundBox, wireSound, revealWords } from './sound.js';
 
 const Q = S.quiz;
-const FORMATS = { choice: renderChoice, myth: renderMyth, map: renderMap, order: renderOrder, doors: renderDoors };
+const FORMATS = { choice: renderChoice, myth: renderMyth, map: renderMap, order: renderOrder, doors: renderDoors, pictures: renderPictures, pies: renderPies };
 const SCHOLAR_SECONDS = 20;
 
 const params = new URLSearchParams(location.search);
@@ -136,7 +139,8 @@ function startOpening() {
   const variant = openingVariant();
   // Round 1's free slot goes to one of the early questions, or stays free (each 1 in 4); the early
   // questions not asked in round 1 are fixed in round 2 (see playSecondRound).
-  const early = pick([...EARLY_QUESTIONS, null]);
+  // With the fixed questions filling the round there is no free slot: all early questions wait for round 2.
+  const early = FIRST_ROUND.length < ROUND_SIZE ? pick([...EARLY_QUESTIONS, null]) : null;
   playRound('highlights', { firstId: OPENERS[variant], kicker: Q.easyKicker, mustInclude: [...FIRST_ROUND, early].filter(Boolean), firstHalf: true });
 }
 
@@ -178,7 +182,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       </div>
       <article class="q-card fmt-${q.format}">
         ${q.status === 'draft' ? draftStamp() : ''}
-        ${photoGrid(q) || (!scholar && cardPhoto) || `<div class="q-emblem">${emblem(q.emblem)}</div>`}
+        ${photoGrid(q) || soundBox(q) || (!scholar && cardPhoto) || `<div class="q-emblem">${emblem(q.emblem)}</div>`}
         <p class="kicker" ${scholar ? 'hidden' : ''}>${esc(opts.kicker || q.hook)}</p>
         ${classLabel(q)}
         <h1 class="prompt">${esc(q.prompt)}</h1>
@@ -187,6 +191,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       </article>
       <div class="reveal" hidden aria-live="polite"></div>`, 'question');
     wireMenu(root);
+    wireSound(root, q);
     let stop = () => {};
     let timedOut = false;
     const handle = FORMATS[q.format](q, root.querySelector('.fmt'), ({ correct, picked }) => {
@@ -218,6 +223,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       const emblemSlot = root.querySelector('.q-emblem');
       if (emblemSlot) emblemSlot.innerHTML = verdictMark(correct, 'big');
       root.querySelectorAll('.q-photo-name').forEach((name) => { name.hidden = false; });
+      revealWords(root, q);
       root.classList.add('answered'); // desktop: question and answer side by side
       const label = root.querySelector('.q-class');
       if (label) label.hidden = false; // Scholar mode keeps these back until now
@@ -277,7 +283,7 @@ function openMore(q) {
   d.scrollTop = 0;
 }
 
-const OPENING_LABELS = { random: Q.openingRandom, easy: Q.openingEasy, seinfeld: Q.openingSeinfeld, eisenkot: Q.openingEisenkot, stew: Q.openingStew };
+const OPENING_LABELS = { random: Q.openingRandom, easy: Q.openingEasy, seinfeld: Q.openingSeinfeld, eisenkot: Q.openingEisenkot, stew: Q.openingStew, puzzle: Q.openingPuzzle };
 
 function openMenu() {
   const p = getProgress();
