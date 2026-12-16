@@ -1,17 +1,11 @@
 // Opener examples (openers.html): four kinds of first question, for the user to choose from.
 // A demo page, not linked from the game. Facts are drafts with their sources; images and sound
-// load from Wikimedia Commons until a chosen example gets its files stored with the game.
+// for the puzzle are crops stored in assets/openers/; the sound still loads from Wikimedia Commons.
 import { esc, shuffle, draftStamp } from '../ui.js';
 import { emblem } from './emblems.js';
-import { normalizeName } from '../matching.js';
-import { questionById } from './data/questions.js';
 import { renderChoice } from './formats/choice.js';
-import { renderMyth } from './formats/myth.js';
-import { renderOrder } from './formats/order.js';
 
-const FORMATS = { choice: renderChoice, myth: renderMyth, order: renderOrder };
 const COMMONS = 'https://commons.wikimedia.org/wiki/';
-const filePath = (file, width = 500) => `${COMMONS}Special:FilePath/${encodeURIComponent(file)}?width=${width}`;
 const app = document.getElementById('app');
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -51,22 +45,42 @@ function showReveal(root, { correct, text, more, sources = [], again }) {
 
 const SALONICA_SOURCE = { label: 'Wikipedia, "History of the Jews in Thessaloniki" (citing Gilles Veinstein)', url: 'https://en.wikipedia.org/wiki/History_of_the_Jews_in_Thessaloniki' };
 
+// A small pie chart for a share (0–100), drawn with one SVG circle.
+function pie(percent) {
+  const r = 15.915; // circumference 100, so the dash length is the percentage
+  return `<svg class="pie" viewBox="0 0 64 64" aria-hidden="true">
+    <circle cx="32" cy="32" r="${r}" class="pie-rest"/>
+    <circle cx="32" cy="32" r="${r}" class="pie-part" stroke-dasharray="${percent} ${100 - percent}" stroke-dashoffset="25"/>
+    <circle cx="32" cy="32" r="31" class="pie-ring"/>
+  </svg>`;
+}
+
 function showNumber() {
-  const q = {
-    options: ['About one in ten', 'About one in three', 'More than two in three'],
-    answer: 2,
-  };
+  const options = shuffle([10, 33, 68]);
+  const answer = 68;
   const root = screen({
     hook: 'Guess the size.',
     prompt: 'In 1613, what share of the people of Salonica, today Thessaloniki in Greece, were Jewish?',
     emblemName: 'ship',
   });
-  renderChoice(q, root.querySelector('.fmt'), ({ correct }) => showReveal(root, {
-    correct,
-    text: 'More than two in three: 68%. Most were Sephardi exiles from Spain and Portugal and their descendants.',
-    more: 'The exiles began arriving after 1492. By 1519 Jews were already 56% of the city, and by 1613 68%. Shipping and business in the port stopped on Saturdays, the Jewish Sabbath.',
-    sources: [SALONICA_SOURCE],
-    again: showNumber,
+  const slot = root.querySelector('.fmt');
+  slot.innerHTML = `<div class="answers pies">${options.map((n) => `
+    <button type="button" class="answer pie-answer" data-n="${n}">${pie(n)}<span class="pie-label">${n}%</span></button>`).join('')}</div>`;
+  const buttons = [...slot.querySelectorAll('.answer')];
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const picked = Number(b.dataset.n);
+    buttons.forEach((x) => {
+      x.disabled = true;
+      if (Number(x.dataset.n) === answer) x.classList.add('right');
+      else if (x === b) x.classList.add('missed');
+    });
+    showReveal(root, {
+      correct: picked === answer,
+      text: 'More than two in three: 68%. Most were Sephardi exiles from Spain and Portugal and their descendants.',
+      more: 'The exiles began arriving after 1492. By 1519 Jews were already 56% of the city, and by 1613 68%. Shipping and business in the port stopped on Saturdays, the Jewish Sabbath.',
+      sources: [SALONICA_SOURCE],
+      again: showNumber,
+    });
   }));
 }
 
@@ -76,18 +90,21 @@ const BOOKS = [
   {
     id: 'polyglot',
     file: 'Complutensian_Polyglot_Bible_-_Genesis_1.1.png',
+    alt: 'A printed page in Hebrew letters',
     label: 'Book 1',
     caption: 'Complutensian Polyglot Bible, Alcalá, 1510s: a Catholic Bible with Hebrew, Greek and Latin side by side.',
   },
   {
     id: 'yusuf',
     file: 'Poema_de_Yusuf.jpg',
+    alt: 'A handwritten page in Arabic letters',
     label: 'Book 2',
     caption: 'Poema de Yuçuf: a Muslim poem in Spanish, written in Arabic letters (aljamiado).',
   },
   {
     id: 'ferrara',
     file: 'Ferrara_Bible.jpg',
+    alt: 'A printed title page in Spanish: "Biblia en lengua española"',
     label: 'Book 3',
     caption: 'Ferrara Bible, 1553: the Hebrew Bible in Spanish, printed for Jews by Abraham Usque and Yom-Tob Athias.',
   },
@@ -103,7 +120,7 @@ function showPuzzle() {
   const slot = root.querySelector('.fmt');
   slot.innerHTML = `<div class="tiles">${books.map((b) => `
     <button type="button" class="tile" data-id="${b.id}">
-      <img src="${esc(filePath(b.file, 400))}" alt="${esc(b.label)}" loading="lazy">
+      <img src="assets/openers/${b.id}.jpg" alt="${esc(b.alt)}">
       <span class="tile-label">${esc(b.label)}</span>
       <span class="tile-caption" hidden>${esc(b.caption)}</span>
     </button>`).join('')}</div>`;
@@ -119,7 +136,7 @@ function showPuzzle() {
     showReveal(root, {
       correct,
       text: 'The one in plain Spanish. The Hebrew-looking page is a Catholic Bible, and the Arabic-looking page is Spanish too, written by Muslims.',
-      more: 'The Ferrara Bible (1553) put the Hebrew Bible into Spanish, word for word, for former conversos returning to Judaism. The Complutensian Polyglot, a Catholic Bible printed at Alcalá in the 1510s for Cardinal Cisneros, set Hebrew, Greek and Latin side by side. The Poema de Yuçuf is aljamiado: Spanish written in Arabic letters by Muslims in Spain.',
+      more: 'The Ferrara Bible (1553) put the Hebrew Bible into Spanish, word for word, for former conversos returning to Judaism. Its title page even says it was "seen and examined by the office of the Inquisition". The Complutensian Polyglot, a Catholic Bible printed at Alcalá in the 1510s for Cardinal Cisneros, set Hebrew, Greek and Latin side by side. The Poema de Yuçuf is aljamiado: Spanish written in Arabic letters by Muslims in Spain.',
       sources: [
         { label: 'Wikimedia Commons, "Ferrara Bible" (Jewish Museum Amsterdam; public domain)', url: `${COMMONS}File:Ferrara_Bible.jpg` },
         { label: 'Wikimedia Commons, "Complutensian Polyglot Bible – Genesis 1.1" (World Digital Library; public domain)', url: `${COMMONS}File:Complutensian_Polyglot_Bible_-_Genesis_1.1.png` },
@@ -158,109 +175,12 @@ function showSound() {
   }));
 }
 
-// ------------------------------------------------------------------ 4. about the player
-
-// Forms of each first name, and the people in the game who carry it. Every fact comes from a
-// question already in the game (its id is given), so nothing new is claimed here.
-const NAMESAKES = [
-  { forms: ['benjamin', 'binyamin', 'benyamin', 'benjamim', 'ben', 'benny'], people: [
-    { name: 'Benjamin N. Cardozo', story: 'He came from an old Sephardi family of New York\'s Shearith Israel and sat on the US Supreme Court from 1932 to 1938.', q: 'h-cardozo' },
-    { name: 'Benjamin Disraeli', story: 'Twice British prime minister, he was born into a family of London\'s Spanish and Portuguese synagogue, Bevis Marks.', q: 'h-disraeli' },
-  ] },
-  { forms: ['emma', 'emmy'], people: [
-    { name: 'Emma Lazarus', story: 'Her family were Sephardi Jews of New York\'s Shearith Israel, the congregation founded by refugees who arrived in 1654.', q: 'h-lazarus' },
-  ] },
-  { forms: ['baruch', 'bento', 'benedict', 'benedetto', 'benito'], people: [
-    { name: 'Baruch Spinoza', story: 'One of the great philosophers grew up in Amsterdam\'s Portuguese-Jewish community; his family were conversos from Portugal.', q: 'h-spinoza' },
-  ] },
-  { forms: ['moses', 'moshe', 'moise', 'moises', 'musa', 'mose'], people: [
-    { name: 'Moses Maimonides', story: 'Born in Córdoba, he lived across three continents; his Guide for the Perplexed was read in Latin by Christian scholars such as Thomas Aquinas.', q: 'h-maimonides' },
-  ] },
-  { forms: ['jerry', 'jerome', 'jeronimo'], people: [
-    { name: 'Jerry Seinfeld', story: 'His mother\'s family were Syrian Jews from Aleppo, a community that Sephardi exiles joined after 1492.', q: 'h-seinfeld' },
-  ] },
-  { forms: ['gad', 'gadi'], people: [
-    { name: 'Gadi Eisenkot', story: 'Israel\'s prime minister since December 2026; his parents came from Morocco, and the family name was originally Azenkot.', q: 'h-eisenkot' },
-  ] },
-  { forms: ['camille', 'camilo', 'camillo'], people: [
-    { name: 'Camille Pissarro', story: 'The Impressionist painter was born on a Caribbean island into a Sephardi family whose roots ran from Portugal via Bordeaux.', q: 'h-pissarro' },
-  ] },
-  { forms: ['luis', 'louis', 'luiz', 'luigi', 'lewis', 'lou'], people: [
-    { name: 'Luis de Torres', story: 'A converso, he sailed with Columbus in 1492 as the interpreter, hired for his Hebrew and Arabic.', q: 'h-torres' },
-  ] },
-  { forms: ['juan'], people: [
-    { name: 'Juan Luis Vives', story: 'From a converso family in Valencia, he wrote a plan in 1526 for how the city of Bruges could organise care for its poor.', q: 'd-vives' },
-  ] },
-  { forms: ['david', 'davide', 'daoud', 'dawud', 'dave'], people: [
-    { name: 'David Ricardo', story: 'The economist of "comparative advantage" grew up in a Sephardi family of Portuguese origin in London.', q: 'd-ricardo' },
-    { name: 'David Levy Yulee', story: 'Born on St Thomas, he became the first Jewish member of the US Senate, for Florida, in 1845.', q: 'n-yulee' },
-  ] },
-  { forms: ['menasseh', 'manasseh', 'menashe'], people: [
-    { name: 'Menasseh ben Israel', story: 'A rabbi of Amsterdam\'s Portuguese community, he founded the city\'s first Hebrew printing press.', q: 'd-press' },
-  ] },
-];
-const ALL_PEOPLE = NAMESAKES.flatMap((n) => n.people);
-
-function findNamesake(first) {
-  const n = normalizeName(first);
-  const group = NAMESAKES.find((g) => g.forms.includes(n));
-  return group ? { match: true, person: pick(group.people) } : { match: false, person: pick(ALL_PEOPLE) };
-}
-
-function showName() {
-  const root = screen({
-    hook: 'Let\'s start with you.',
-    prompt: 'What\'s your first name?',
-    emblemName: 'quill',
-  });
-  root.querySelector('.fmt').innerHTML = `
-    <form class="name-form">
-      <input name="first" autocomplete="given-name" placeholder="Your first name" aria-label="Your first name" required>
-      <button type="submit" class="btn primary">Show me</button>
-    </form>
-    <p class="name-note">Only used on this screen; nothing is saved or sent.</p>`;
-  const form = root.querySelector('form');
-  form.first.focus();
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const first = form.first.value.trim().split(/\s+/)[0];
-    if (!first) return;
-    showNamesake(first, findNamesake(first));
-  });
-}
-
-function showNamesake(first, { match, person }) {
-  const title = match ? `${first}? Meet ${person.name}.` : `We don't know a Sephardi ${first} yet. Meet ${person.name}.`;
-  app.innerHTML = `
-    <section class="screen">
-      <article class="q-card namesake">
-        ${draftStamp()}
-        <h2>${esc(title)}</h2>
-        <p>${esc(person.story)}</p>
-        <div class="reveal-actions">
-          <button type="button" class="btn ghost back-btn">Another name</button>
-          <button type="button" class="btn primary play-btn">A question about ${esc(person.name.split(' ')[0])}</button>
-        </div>
-      </article>
-    </section>`;
-  app.querySelector('.back-btn').addEventListener('click', showName);
-  app.querySelector('.play-btn').addEventListener('click', () => playQuestion(questionById(person.q)));
-}
-
-function playQuestion(q) {
-  const root = screen({ hook: q.hook, prompt: q.prompt, emblemName: q.emblem });
-  FORMATS[q.format](q, root.querySelector('.fmt'), ({ correct }) => showReveal(root, {
-    correct, text: q.reveal, more: q.more, sources: q.source, again: showName,
-  }));
-}
-
 // ------------------------------------------------------------------ tabs
 
 const TABS = [
   { id: 'number', label: 'A shocking number', show: showNumber },
   { id: 'puzzle', label: 'A puzzle that looks wrong', show: showPuzzle },
   { id: 'sound', label: 'A sound', show: showSound },
-  { id: 'name', label: 'About you', show: showName },
 ];
 
 const nav = document.querySelector('.demo-tabs');
