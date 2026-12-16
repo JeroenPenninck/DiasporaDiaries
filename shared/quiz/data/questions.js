@@ -334,6 +334,25 @@ export const QUESTIONS = [
     ],
   },
 
+  {
+    id: 'h-salonica',
+    chapter: 'highlights',
+    format: 'choice',
+    difficulty: 1,
+    emblem: 'ship',
+    hook: 'A port with its own day of rest.',
+    prompt: 'For centuries, in which great Mediterranean port did shipping and business stop on Saturdays?',
+    options: ['Venice', 'Salonica (today Thessaloniki)', 'Marseille'],
+    answer: 1,
+    reveal: 'Salonica, today Thessaloniki in Greece. Sephardi exiles made it a city with a Jewish majority, and its port kept the Jewish Sabbath.',
+    more: 'After the expulsions from Spain and Portugal, so many Sephardi Jews settled in Ottoman Salonica that by 1519 they were 56% of its people, and by 1613 68%. They led the city\'s trade, and shipping and business stopped on Saturday, the Jewish Sabbath. That world ended in the Holocaust: from March 1943 the Germans deported most of the city\'s Jews, mainly to Auschwitz, where nearly all were murdered. The Sabbath still shapes business in some places today: in Antwerp\'s diamond district, where many dealers are Orthodox Jews, much of the trade stops on Saturdays.',
+    route: ['seville', 'salonica'],
+    source: [
+      { label: 'Wikipedia, "History of the Jews in Thessaloniki" (citing Gilles Veinstein, Salonique 1850–1918)', url: 'https://en.wikipedia.org/wiki/History_of_the_Jews_in_Thessaloniki' },
+      { label: 'Wikipedia, "Antwerp diamond district"', url: 'https://en.wikipedia.org/wiki/Antwerp_diamond_district' },
+    ],
+  },
+
   // ---------------------------------------------------------------- The Dutch Jerusalem
   {
     id: 'd-amsterdam',

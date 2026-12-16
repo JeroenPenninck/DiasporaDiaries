@@ -31,6 +31,7 @@ export const QUESTION_CLASSIFICATION = {
   'h-disraeli': { label: 'Western Sephardi', archive: 403 },
   'h-torres': { label: 'Crypto-Sephardi (Converso Legacy)' }, // a converso
   'h-eisenkot': { label: 'North African Sephardi', archive: 320 },
+  'h-salonica': { label: 'Eastern Sephardi' }, // the Sephardim of Ottoman Salonica
   'h-seinfeld': { label: 'Mizrahi Sephardi' }, // mother's family from Aleppo; the user's decision (2026-12-13)
   // The Dutch Jerusalem
   'd-amsterdam': { label: 'Western Sephardi' },
