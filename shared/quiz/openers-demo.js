@@ -256,43 +256,69 @@ function showSound() {
   });
 }
 
-// "Sihu Leimi", a High Holy Days hymn sung in Judeo-Spanish by Bella Bachar (a version from
-// Bulgaria; recorded by Shoshana Weich-Shahak in Jaffa, 1978; National Library of Israel, CC BY-SA
-// 3.0; the 76-second clip Sephardi Spaces uses in Ondas de Sefarad). The extra option is Haketia,
-// the Judeo-Spanish of northern Morocco. "Read it" describes the song without naming the language.
+// "Which language?": a native speaker from Istanbul reads the opening of a story from El Amaneser,
+// a Ladino newspaper. Text and recording: the Ladino TTS corpus by Col\u00b7lectivaT and the Sephardic
+// Center of Istanbul (CC BY-NC 4.0), segments karen_artikolo04_145.08 to 160.92 (four consecutive
+// segments, joined with short pauses). Checked against the audio with a speech recognizer; the
+// English is our own translation. "Read the words" shows the Ladino text before the guess; the
+// English appears after it.
+const STORY_LADINO = [
+  'Kuando tinia katorze anyos, me sonyi de mis amigas de la skola ke vinian a dizirme ke el aktor Paul Newman estava en Milano.',
+  'Eyas ya savian kuanto me agradava',
+  '(i a ken no?)',
+  'i ke no pedri dinguno de sus filmos.',
+];
+const STORY_ENGLISH = [
+  'When I was fourteen, I dreamed that my school friends came to tell me that the actor Paul Newman was in Milan.',
+  'They already knew how much I liked him',
+  '(and who doesn\u2019t?)',
+  'and that I never missed one of his films.',
+];
+const lines = (list) => list.map((l) => `<p>${esc(l)}</p>`).join('');
+
 function showSoundLanguage() {
   const root = screen({
-    hook: 'Listen closely.',
-    prompt: 'A hymn, sung at home. Which language is she singing in?',
+    hook: 'Listen first, or read the words.',
+    prompt: 'A story about a famous actor, read aloud by a native speaker. Which language is it?',
     top: `<div class="sound-box">
-      <audio controls preload="none" src="assets/openers/bulgaria-sihu.mp3"></audio>
-      <p class="note">Bella Bachar, recorded in 1978</p>
-      <button type="button" class="btn ghost read-btn" aria-expanded="false" aria-controls="spoken-text">Read it</button>
-      <div class="spoken-text" id="spoken-text" hidden>
-        <p>A hymn for the High Holy Days, "Sihu Leimi".</p>
-        <p class="spoken-note">It is a translation of a Hebrew prayer, so that people who did not read Hebrew, women above all, could sing it at home and understand every word.</p>
+      <audio controls preload="none" src="assets/openers/ladino-story.mp3"></audio>
+      <p class="note">Read aloud by a native speaker from Istanbul</p>
+      <button type="button" class="btn ghost read-btn" aria-expanded="false" aria-controls="story-words">Read the words</button>
+      <div class="lyrics" id="story-words" hidden>
+        <div class="lyrics-original" lang="lad"><h3>The words</h3>${lines(STORY_LADINO)}</div>
+        <div class="lyrics-english" lang="en" hidden><h3>In English</h3>${lines(STORY_ENGLISH)}</div>
+        <p class="lyrics-credit">Text and recording: Col\u00b7lectivaT and the Sephardic Center of Istanbul (CC BY-NC 4.0). English: our own translation.</p>
       </div>
     </div>`,
   });
   const read = root.querySelector('.read-btn');
+  const words = root.querySelector('.lyrics');
   read.addEventListener('click', () => {
-    const text = root.querySelector('.spoken-text');
-    text.hidden = !text.hidden;
-    read.setAttribute('aria-expanded', String(!text.hidden));
-    read.textContent = text.hidden ? 'Read it' : 'Hide the text';
+    words.hidden = !words.hidden;
+    read.setAttribute('aria-expanded', String(!words.hidden));
+    read.textContent = words.hidden ? 'Read the words' : 'Hide the words';
   });
-  const q = { options: ['Spanish', 'Ladino', 'Haketia'], answer: 1 };
-  renderChoice(q, root.querySelector('.fmt'), ({ correct }) => showReveal(root, {
-    correct,
-    text: 'Ladino: the Judeo-Spanish of the Sephardim in the Balkans, Greece and Turkey. This version of the hymn comes from Bulgaria.',
-    more: 'Haketia is the other famous Sephardi language: the Judeo-Spanish of northern Morocco, spoken in cities such as Tétouan and Tangier, and full of words from Moroccan Arabic. It is sometimes called "Western Ladino". Shoshana Weich-Shahak recorded Bella Bachar singing it in Jaffa in 1978; the recording is kept by the National Library of Israel.',
-    sources: [
-      { label: 'Sephardi Spaces, Ondas de Sefarad: "Sihu Leimi" (Bulgaria)', url: 'https://sepharad.miami.edu/music/' },
-      { label: 'Wikimedia Commons, "Sihu Leimi – Bulgarian version in Ladino" (National Library of Israel; CC BY-SA 3.0)', url: `${COMMONS}File:The_National_Library_of_Israel_-_Sihu_Leimi_-_Bulgarian_version_in_Ladino_-_1765170_BELLA.ogg` },
-      { label: 'Wikipedia, "Haketia"', url: 'https://en.wikipedia.org/wiki/Haketia' },
-    ],
-    again: showSoundLanguage,
-  }));
+  const q = { options: ['Ladino', 'Haketia', 'Hebrew', 'Spanish'], answer: 0 };
+  renderChoice(q, root.querySelector('.fmt'), ({ correct }) => {
+    // After the guess: name the language and show the English beside the words.
+    root.querySelector('.lyrics-original h3').textContent = 'Ladino';
+    root.querySelector('.lyrics-english').hidden = false;
+    words.classList.add('with-english');
+    if (words.hidden) read.click();
+    showReveal(root, {
+      correct,
+      text: 'Ladino, the language of the Sephardim, still written and read today. This is the start of a dream story from El Amaneser, a Ladino newspaper published in Istanbul.',
+      more: 'In the story the dream goes on: the narrator finds the actor on a stage in Milan, shorter than she imagined and not so handsome, until a chorus urges her to give him her hand. Years later, in Israel, she meets the man who becomes her husband and calls him "my Paul Newman". Ladino is severely endangered, and it is now mainly written in Latin letters, as here, where k stands for the hard c sound (ke, kon), though for centuries it was printed in Hebrew letters. Haketia is the other famous Sephardi language: the Judeo-Spanish of northern Morocco, spoken in cities such as Tétouan and Tangier, with many elements of Moroccan Arabic. Hebrew would sound completely different.',
+      sources: [
+        { label: 'Col\u00b7lectivaT and Sephardic Center of Istanbul, Ladino TTS corpus (CC BY-NC 4.0): text and recording', url: 'https://huggingface.co/datasets/collectivat/ladino-karen-TTS' },
+        { label: '"Preparing an Endangered Language for the Digital Age: The Case of Judeo-Spanish" (the corpus paper, EURALI 2022)', url: 'https://aclanthology.org/2022.eurali-1.18/' },
+        { label: 'Wikipedia, "El Amaneser"', url: 'https://en.wikipedia.org/wiki/El_Amaneser' },
+        { label: 'Wikipedia, "Judaeo-Spanish"', url: 'https://en.wikipedia.org/wiki/Judaeo-Spanish' },
+        { label: 'Wikipedia, "Haketia"', url: 'https://en.wikipedia.org/wiki/Haketia' },
+      ],
+      again: showSoundLanguage,
+    });
+  });
 }
 
 // ------------------------------------------------------------------ tabs
