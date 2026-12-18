@@ -96,7 +96,7 @@ export const QUESTIONS = [
   },
   {
     id: 'h-1492',
-    chapter: 'highlights',
+    chapter: 'expulsion', // moved out of Highlights (user, 2026-12-18); the id keeps its h- prefix so saved progress still matches
     format: 'myth',
     difficulty: 1,
     emblem: 'ship',
@@ -110,7 +110,7 @@ export const QUESTIONS = [
   },
   {
     id: 'h-columbus',
-    chapter: 'highlights',
+    chapter: 'expulsion', // moved out of Highlights (user, 2026-12-18); the id keeps its h- prefix so saved progress still matches
     format: 'myth',
     difficulty: 2,
     emblem: 'ship',
@@ -125,7 +125,7 @@ export const QUESTIONS = [
   },
   {
     id: 'h-ottoman',
-    chapter: 'highlights',
+    chapter: 'ottoman', // moved out of Highlights (user, 2026-12-18); the id keeps its h- prefix so saved progress still matches
     format: 'map',
     difficulty: 1,
     emblem: 'ship',
@@ -188,7 +188,7 @@ export const QUESTIONS = [
   },
   {
     id: 'h-maimonides',
-    chapter: 'highlights',
+    chapter: 'sepharad', // moved out of Highlights (user, 2026-12-18); the id keeps its h- prefix so saved progress still matches
     format: 'order',
     difficulty: 2,
     emblem: 'book',
@@ -225,7 +225,7 @@ export const QUESTIONS = [
   },
   {
     id: 'h-citizenship',
-    chapter: 'highlights',
+    chapter: 'today', // moved out of Highlights (user, 2026-12-18); the id keeps its h- prefix so saved progress still matches
     format: 'myth',
     difficulty: 1,
     emblem: 'key',
@@ -239,7 +239,7 @@ export const QUESTIONS = [
   },
   {
     id: 'h-ladino',
-    chapter: 'highlights',
+    chapter: 'ottoman', // moved out of Highlights (user, 2026-12-18); the id keeps its h- prefix so saved progress still matches
     format: 'myth',
     difficulty: 2,
     emblem: 'scroll',
@@ -340,7 +340,7 @@ export const QUESTIONS = [
 
   {
     id: 'h-salonica',
-    chapter: 'highlights',
+    chapter: 'ottoman', // moved out of Highlights (user, 2026-12-18); the id keeps its h- prefix so saved progress still matches
     format: 'choice',
     difficulty: 1,
     emblem: 'ship',
