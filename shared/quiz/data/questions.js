@@ -1031,9 +1031,9 @@ export const EISENKOT_OPENER = 'h-eisenkot';
 // and 2026-12-15). The second round opens with the doors (DOORS_OPENER).
 export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER, EISENKOT_OPENER, STEW_QUESTION, BOOKS_QUESTION];
 
-// Questions that are always in one of the two opening rounds, at random (user, 2026-12-15): they
-// fit no chapter well. Round 1 has one free slot, so at most one of them goes there; the others are
-// fixed in round 2, after the doors and the question behind the picked door.
+// Questions that are always in one of the two opening rounds (user, 2026-12-15): they fit no
+// chapter well. The fixed questions now fill round 1, so these come in round 2, after the doors and
+// the question behind the picked door.
 export const EARLY_QUESTIONS = ['h-cardozo', 'h-disraeli', 'h-fish'];
 
 // The openings drawn at random at every start (nothing is counted). To test one: ?open=<id>, or

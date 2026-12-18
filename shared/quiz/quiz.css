@@ -519,3 +519,16 @@ body.quiz .label { text-transform: none; letter-spacing: 0; font-style: italic; 
 .lyrics h3 { margin: .2rem 0; font-size: .95rem; font-variant: small-caps; color: var(--ink-soft); }
 .lyrics p { margin: 0 0 .6rem; font-size: .95rem; line-height: 1.4; }
 .lyrics .lyrics-credit { grid-column: 1 / -1; font-size: .8rem; color: var(--ink-soft); }
+
+/* ---------- Highlights: their own colours (deep teal instead of indigo), so they read as a side
+   trip and not as part of the main journey. */
+body.quiz.theme-highlights {
+  --indigo: #0f3f3d;
+  --indigo-deep: #0a2b2a;
+  --indigo-soft: #1f5f5b;
+}
+.hl-sub { text-align: center; font-style: italic; font-size: .85rem; color: var(--gold-soft); margin: .1rem auto .6rem; max-width: 30rem; }
+.end-card .hl-sub { color: var(--ink-soft); }
+.map-sub { margin-top: .6rem; opacity: .85; }
+.ch-short { display: block; font-size: .8rem; font-style: italic; opacity: .8; }
+body.quiz.theme-highlights .reveal { background: rgba(10,43,42,.86); }

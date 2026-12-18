@@ -1,11 +1,12 @@
 // The migration chapters of "More Than You Know". Each chapter is a place and an era on the
 // Sephardi map. `anchor` is the place id (shared/data/places.js) where its pin sits.
-// status: 'ready' = playable, 'soon' = shown on the map as coming soon.
+// status: 'ready' = has a full set of questions, 'soon' = still being written. A chapter is playable
+// as soon as it has one question (shorter rounds until it has five); with none it shows as coming soon.
 
 export const HIGHLIGHTS = {
   id: 'highlights',
   title: 'Highlights',
-  era: 'Things you may already know',
+  era: 'Surprising facts and general knowledge',
   status: 'ready',
 };
 
