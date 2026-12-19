@@ -526,8 +526,22 @@ body.quiz.theme-highlights {
   --indigo: #0f3f3d;
   --indigo-deep: #0a2b2a;
   --indigo-soft: #1f5f5b;
-  /* A different tile as well as a different colour: rows of round scallops instead of the
-     journey's angular eight-pointed stars. */
+  /* A different tile as well as a different colour: a net of curved lozenges with a bud in each
+     cell, drawn after the sebka ("net") panel on the Torah ark wall of the El Tránsito synagogue
+     in Toledo (1357). A simplified drawing, not a copy. Source: Wikipedia, "Synagogue of El
+     Tránsito" and "Sebka". */
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(214,178,94,.18), transparent 55%),
+    radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.45), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='84' viewBox='0 0 52 84'%3E%3Cg fill='none' stroke='%23d6b25e' stroke-width='1.2'%3E%3Cpath stroke-opacity='.17' d='M26 0C26 15 9 24 0 42C9 60 26 69 26 84M26 0C26 15 43 24 52 42C43 60 26 69 26 84'/%3E%3Cpath stroke-opacity='.1' d='M26 30c4 5 6 8 6 12a6 6 0 0 1-12 0c0-4 2-7 6-12zM26 54v8M0-12c4 5 6 8 6 12a6 6 0 0 1-12 0c0-4 2-7 6-12zM52-12c4 5 6 8 6 12a6 6 0 0 1-12 0c0-4 2-7 6-12zM0 72c4 5 6 8 6 12a6 6 0 0 1-12 0c0-4 2-7 6-12zM52 72c4 5 6 8 6 12a6 6 0 0 1-12 0c0-4 2-7 6-12zM0 12v8M52 12v8'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* Your discoveries (the journal): its own look too. Deep red after the red of the Kennicott
+   Bible's illumination (A Coruña, 1476), with rows of round scallops. The scallops are a plain
+   design choice, not a Sephardi motif. */
+body.quiz.theme-journal {
+  --indigo: #4d1626;
+  --indigo-deep: #340d19;
+  --indigo-soft: #74293b;
   background-image:
     radial-gradient(ellipse at 50% -10%, rgba(214,178,94,.18), transparent 55%),
     radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.45), transparent 60%),

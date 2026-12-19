@@ -56,6 +56,7 @@ function openingVariant() {
 
 function show(markup, cls = '') {
   document.body.classList.toggle('theme-highlights', highlightsNow);
+  document.body.classList.toggle('theme-journal', cls === 'journal');
   app.innerHTML = `<section class="screen ${cls}">${markup}</section>`;
   app.scrollTo?.(0, 0);
   window.scrollTo(0, 0);
