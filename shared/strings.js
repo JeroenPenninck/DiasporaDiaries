@@ -189,7 +189,6 @@ export const S = {
   quiz: {
     title: 'More Than You Know',
     subtitle: 'Sephardi lives, ideas and journeys',
-    easyKicker: 'Quick one to begin',
     roundTwoKicker: 'Round two',
     photoPending: 'Photo coming',
     photosCredit: 'Photos:',
