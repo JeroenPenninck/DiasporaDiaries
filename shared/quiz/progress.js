@@ -11,8 +11,6 @@ const EMPTY = {
   introSeen: false,
   firstRound: null, // the first Highlights round, played but not scored yet: { asked, results, level, streak, dyk }
   level: 1,
-  opening: null, // developer mode: an opening (OPENINGS in data/questions.js) to use instead of a random one
-  dev: false, // developer mode: shows the opening picker in the menu
   scholar: false,
   orderOnMap: false, // order questions: the player prefers the map view
 };
@@ -71,5 +69,5 @@ export function finishRound(chapterId, stars, level) {
 
 export function resetProgress() {
   const keep = read();
-  write({ ...EMPTY, answers: {}, opening: keep.opening, dev: keep.dev, scholar: keep.scholar, orderOnMap: keep.orderOnMap });
+  write({ ...EMPTY, answers: {}, scholar: keep.scholar, orderOnMap: keep.orderOnMap });
 }

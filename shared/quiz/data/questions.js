@@ -1036,8 +1036,7 @@ export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER, EISENKOT_OPENER, STEW_
 // the question behind the picked door.
 export const EARLY_QUESTIONS = ['h-cardozo', 'h-disraeli', 'h-fish'];
 
-// The openings drawn at random at every start (nothing is counted). To test one: ?open=<id>, or
-// developer mode in the menu.
+// The openings drawn at random at every start (nothing is counted). To test one: ?open=<id>.
 export const OPENINGS = ['easy', 'seinfeld', 'eisenkot', 'stew', 'puzzle'];
 
 // The question that opens each single-question opening.

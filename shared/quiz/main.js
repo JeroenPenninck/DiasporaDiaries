@@ -45,12 +45,10 @@ let highlightsNow = false;
 const INTERLUDE_SIZE = 2; // Highlights questions after each finished chapter
 
 // The opening is drawn at random every time a first round starts (nothing is counted or sent).
-// To test one: ?open=<id>, or developer mode in the menu, where an opening can be fixed.
+// To test one: ?open=<id> in the address.
 function openingVariant() {
   const fromUrl = params.get('open');
   if (OPENINGS.includes(fromUrl)) return fromUrl;
-  const p = getProgress();
-  if (p.dev && OPENINGS.includes(p.opening)) return p.opening;
   return pick(OPENINGS);
 }
 
@@ -289,30 +287,17 @@ function openMore(q) {
   d.scrollTop = 0;
 }
 
-const OPENING_LABELS = { random: Q.openingRandom, easy: Q.openingEasy, seinfeld: Q.openingSeinfeld, eisenkot: Q.openingEisenkot, stew: Q.openingStew, puzzle: Q.openingPuzzle };
-
 function openMenu() {
   const p = getProgress();
-  const fixed = OPENINGS.includes(p.opening) ? p.opening : 'random';
   const d = dialog(`
     <h2>${esc(Q.menu)}</h2>
     <label class="menu-toggle"><input type="checkbox" name="scholar" ${p.scholar ? 'checked' : ''}> ${esc(Q.scholar)}</label>
-    <label class="menu-toggle dev-toggle"><input type="checkbox" name="dev" ${p.dev ? 'checked' : ''}> ${esc(Q.devMode)}</label>
-    <fieldset class="menu-group dev-only" ${p.dev ? '' : 'hidden'}><legend>${esc(Q.menuOpening)}</legend>
-      ${['random', ...OPENINGS].map((o) => `<label><input type="radio" name="opening" value="${o}" ${fixed === o ? 'checked' : ''}> ${esc(OPENING_LABELS[o])}</label>`).join('')}
-      <p class="note">${esc(Q.devOpeningNote)}</p>
-    </fieldset>
     <div class="menu-links">
       <button type="button" class="btn ghost" data-go="journal">${esc(Q.journal)}</button>
       ${p.introSeen ? `<button type="button" class="btn ghost" data-go="map">${esc(Q.chooseChapter)}</button>` : ''}
       <button type="button" class="btn ghost" data-go="restart">${esc(Q.restart)}</button>
     </div>
     <div class="sheet-actions"><button type="button" class="btn primary close-btn">${esc(Q.close)}</button></div>`, 'menu');
-  d.querySelectorAll('input[name="opening"]').forEach((r) => r.addEventListener('change', () => update((x) => { x.opening = r.value === 'random' ? null : r.value; })));
-  d.querySelector('input[name="dev"]').addEventListener('change', (e) => {
-    update((x) => { x.dev = e.target.checked; });
-    d.querySelector('.dev-only').hidden = !e.target.checked;
-  });
   d.querySelector('input[name="scholar"]').addEventListener('change', (e) => update((x) => { x.scholar = e.target.checked; }));
   d.querySelector('.close-btn').addEventListener('click', () => d.close());
   d.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
