@@ -311,8 +311,6 @@ dialog.sheet::backdrop { background: rgba(10,14,34,.7); }
 .sheet .note { font-size: .82rem; color: var(--ink-soft); }
 .sheet-actions { text-align: right; margin-top: .6rem; }
 .sheet h2 { color: var(--terracotta-text); }
-.menu-group { border: 1px solid var(--parchment-dark); border-radius: .6rem; margin: 0 0 .8rem; display: grid; gap: .3rem; }
-.menu-group legend { font-variant: small-caps; color: var(--ink-soft); padding: 0 .3rem; }
 .menu-toggle { display: block; margin: 0 0 .8rem; }
 body.quiz .sheet .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
 body.quiz .sheet .btn.ghost:hover, body.quiz .end-card .btn.ghost:hover { background: rgba(156,122,50,.12); }
@@ -519,3 +517,36 @@ body.quiz .label { text-transform: none; letter-spacing: 0; font-style: italic; 
 .lyrics h3 { margin: .2rem 0; font-size: .95rem; font-variant: small-caps; color: var(--ink-soft); }
 .lyrics p { margin: 0 0 .6rem; font-size: .95rem; line-height: 1.4; }
 .lyrics .lyrics-credit { grid-column: 1 / -1; font-size: .8rem; color: var(--ink-soft); }
+
+/* ---------- Highlights: their own colours (deep teal instead of indigo), so they read as a side
+   trip and not as part of the main journey. */
+body.quiz.theme-highlights {
+  --indigo: #0f3f3d;
+  --indigo-deep: #0a2b2a;
+  --indigo-soft: #1f5f5b;
+  /* A different tile as well as a different colour: a net of curved lozenges with a bud in each
+     cell, drawn after the sebka ("net") panel on the Torah ark wall of the El Tránsito synagogue
+     in Toledo (1357). A simplified drawing, not a copy. Source: Wikipedia, "Synagogue of El
+     Tránsito" and "Sebka". */
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(214,178,94,.18), transparent 55%),
+    radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.45), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='84' viewBox='0 0 52 84'%3E%3Cg fill='none' stroke='%23d6b25e' stroke-width='1.2'%3E%3Cpath stroke-opacity='.17' d='M26 0C26 15 9 24 0 42C9 60 26 69 26 84M26 0C26 15 43 24 52 42C43 60 26 69 26 84'/%3E%3Cpath stroke-opacity='.1' d='M26 30c4 5 6 8 6 12a6 6 0 0 1-12 0c0-4 2-7 6-12zM26 54v8M0-12c4 5 6 8 6 12a6 6 0 0 1-12 0c0-4 2-7 6-12zM52-12c4 5 6 8 6 12a6 6 0 0 1-12 0c0-4 2-7 6-12zM0 72c4 5 6 8 6 12a6 6 0 0 1-12 0c0-4 2-7 6-12zM52 72c4 5 6 8 6 12a6 6 0 0 1-12 0c0-4 2-7 6-12zM0 12v8M52 12v8'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* Your discoveries (the journal): its own look too. Deep red after the red of the Kennicott
+   Bible's illumination (A Coruña, 1476), with rows of round scallops. The scallops are a plain
+   design choice, not a Sephardi motif. */
+body.quiz.theme-journal {
+  --indigo: #4d1626;
+  --indigo-deep: #340d19;
+  --indigo-soft: #74293b;
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(214,178,94,.18), transparent 55%),
+    radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.45), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23d6b25e' stroke-opacity='.15' stroke-width='1.2'%3E%3Cpath d='M-28 0a28 28 0 0 0 56 0M28 0a28 28 0 0 0 56 0M0 28a28 28 0 0 0 56 0'/%3E%3Cpath d='M-18 0a18 18 0 0 0 36 0M38 0a18 18 0 0 0 36 0M10 28a18 18 0 0 0 36 0' stroke-opacity='.08'/%3E%3C/g%3E%3C/svg%3E");
+}
+.hl-sub { text-align: center; font-style: italic; font-size: .85rem; color: var(--gold-soft); margin: .1rem auto .6rem; max-width: 30rem; }
+.end-card .hl-sub { color: var(--ink-soft); }
+.map-sub { margin-top: .6rem; opacity: .85; }
+.ch-short { display: block; font-size: .8rem; font-style: italic; opacity: .8; }
+body.quiz.theme-highlights .reveal { background: rgba(10,43,42,.86); }

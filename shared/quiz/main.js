@@ -35,17 +35,26 @@ if (EMBED) document.body.classList.add('embed');
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
+// A chapter opens as soon as it has one question; its rounds stay shorter than five until it has
+// five (user, 2026-12-18). `status` in data/chapters.js only marks the chapters with a full set.
+const isOpen = (c) => questionsFor(c.id).length > 0;
+
+// Highlights screens wear their own colours, so the player sees they are a side trip and not
+// the main journey (user, 2026-12-18). Set by the round being played; see show().
+let highlightsNow = false;
+const INTERLUDE_SIZE = 2; // Highlights questions after each finished chapter
+
 // The opening is drawn at random every time a first round starts (nothing is counted or sent).
-// To test one: ?open=<id>, or developer mode in the menu, where an opening can be fixed.
+// To test one: ?open=<id> in the address.
 function openingVariant() {
   const fromUrl = params.get('open');
   if (OPENINGS.includes(fromUrl)) return fromUrl;
-  const p = getProgress();
-  if (p.dev && OPENINGS.includes(p.opening)) return p.opening;
   return pick(OPENINGS);
 }
 
 function show(markup, cls = '') {
+  document.body.classList.toggle('theme-highlights', highlightsNow);
+  document.body.classList.toggle('theme-journal', cls === 'journal');
   app.innerHTML = `<section class="screen ${cls}">${markup}</section>`;
   app.scrollTo?.(0, 0);
   window.scrollTo(0, 0);
@@ -176,6 +185,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
         <span class="progress" role="img" aria-label="${esc(t(Q.questionOf, { n: n + 1, total }))}">${dots}</span>
         <span class="hud-right">${counters()}${menuButton()}</span>
       </div>
+      ${chapter.id === HIGHLIGHTS.id ? `<p class="hl-sub">${esc(opts.sub || Q.highlightsSub)}</p>` : ''}
       <article class="q-card fmt-${q.format}">
         ${photoGrid(q) || soundBox(q) || (!scholar && cardPhoto) || `<div class="q-emblem">${emblem(q.emblem)}</div>`}
         <p class="kicker" ${scholar ? 'hidden' : ''}>${esc(opts.kicker || q.hook)}</p>
@@ -277,30 +287,17 @@ function openMore(q) {
   d.scrollTop = 0;
 }
 
-const OPENING_LABELS = { random: Q.openingRandom, easy: Q.openingEasy, seinfeld: Q.openingSeinfeld, eisenkot: Q.openingEisenkot, stew: Q.openingStew, puzzle: Q.openingPuzzle };
-
 function openMenu() {
   const p = getProgress();
-  const fixed = OPENINGS.includes(p.opening) ? p.opening : 'random';
   const d = dialog(`
     <h2>${esc(Q.menu)}</h2>
     <label class="menu-toggle"><input type="checkbox" name="scholar" ${p.scholar ? 'checked' : ''}> ${esc(Q.scholar)}</label>
-    <label class="menu-toggle dev-toggle"><input type="checkbox" name="dev" ${p.dev ? 'checked' : ''}> ${esc(Q.devMode)}</label>
-    <fieldset class="menu-group dev-only" ${p.dev ? '' : 'hidden'}><legend>${esc(Q.menuOpening)}</legend>
-      ${['random', ...OPENINGS].map((o) => `<label><input type="radio" name="opening" value="${o}" ${fixed === o ? 'checked' : ''}> ${esc(OPENING_LABELS[o])}</label>`).join('')}
-      <p class="note">${esc(Q.devOpeningNote)}</p>
-    </fieldset>
     <div class="menu-links">
       <button type="button" class="btn ghost" data-go="journal">${esc(Q.journal)}</button>
       ${p.introSeen ? `<button type="button" class="btn ghost" data-go="map">${esc(Q.chooseChapter)}</button>` : ''}
       <button type="button" class="btn ghost" data-go="restart">${esc(Q.restart)}</button>
     </div>
     <div class="sheet-actions"><button type="button" class="btn primary close-btn">${esc(Q.close)}</button></div>`, 'menu');
-  d.querySelectorAll('input[name="opening"]').forEach((r) => r.addEventListener('change', () => update((x) => { x.opening = r.value === 'random' ? null : r.value; })));
-  d.querySelector('input[name="dev"]').addEventListener('change', (e) => {
-    update((x) => { x.dev = e.target.checked; });
-    d.querySelector('.dev-only').hidden = !e.target.checked;
-  });
   d.querySelector('input[name="scholar"]').addEventListener('change', (e) => update((x) => { x.scholar = e.target.checked; }));
   d.querySelector('.close-btn').addEventListener('click', () => d.close());
   d.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
@@ -347,6 +344,7 @@ async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHa
   const chapter = chapterById(chapterId);
   const pool = questionsFor(chapterId);
   const seen = getProgress().discoveries;
+  highlightsNow = chapterId === HIGHLIGHTS.id;
   let level = carry ? carry.level : startLevel(chapterId, getProgress().level);
   let streak = carry ? carry.streak : 0;
   const before = carry ? carry.asked.map(questionById).filter(Boolean) : [];
@@ -390,9 +388,28 @@ async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHa
   showRoundEnd(chapter, all, stars);
 }
 
+// After a finished chapter, before the player moves on: a short Highlights break of questions
+// they have not met yet (user, 2026-12-18). No score screen; it ends where the player was going.
+async function playInterlude(then) {
+  const seen = getProgress().discoveries;
+  const pool = questionsFor(HIGHLIGHTS.id).filter((q) => q.format !== 'doors' && !seen.includes(q.id));
+  const total = Math.min(INTERLUDE_SIZE, pool.length);
+  if (total) {
+    highlightsNow = true;
+    const asked = [];
+    for (let n = 0; n < total; n++) {
+      const q = pickNext({ pool, used: asked.map((a) => a.id), level: 1, lastFormat: asked.at(-1)?.format });
+      asked.push(q);
+      await askQuestion(q, n, total, HIGHLIGHTS, { moreToCome: true, sub: Q.interludeSub });
+    }
+    highlightsNow = false;
+  }
+  then();
+}
+
 function nextReadyChapter(after) {
   const p = getProgress();
-  const ready = CHAPTERS.filter((c) => c.status === 'ready');
+  const ready = CHAPTERS.filter(isOpen);
   const unplayed = ready.filter((c) => !p.chapters[c.id] && c.id !== after);
   if (unplayed.length) return unplayed[0];
   const idx = ready.findIndex((c) => c.id === after);
@@ -421,7 +438,8 @@ function showRoundEnd(chapter, asked, stars) {
     <article class="end-card">
       <div class="end-rosette">${rosette()}</div>
       <h1 data-autofocus>${esc(Q.roundTitle)}</h1>
-      <p class="summary">${esc(t(Q.roundSummary, { n: asked.length, k: stars, total: asked.length }))}</p>
+      ${isHighlights ? `<p class="hl-sub">${esc(Q.highlightsSub)}</p>` : ''}
+      <p class="summary">${esc(t(asked.length === 1 ? Q.roundSummaryOne : Q.roundSummary, { n: asked.length, k: stars, total: asked.length }))}</p>
       <p class="stars-line" aria-hidden="true">${'★'.repeat(stars)}${'☆'.repeat(asked.length - stars)}</p>
       <div class="end-map"></div>
       ${isHighlights
@@ -457,9 +475,9 @@ function showRoundEnd(chapter, asked, stars) {
   root.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', async () => {
     const go = b.dataset.go;
     if (go === 'journey') { if (getProgress().introSeen) showChapterMap(); else showIntro(); }
-    if (go === 'next') playRound(next.id);
+    if (go === 'next') playInterlude(() => playRound(next.id));
     if (go === 'again') playRound(chapter.id);
-    if (go === 'map') showChapterMap();
+    if (go === 'map') { if (isHighlights) showChapterMap(); else playInterlude(showChapterMap); }
     if (go === 'journal') showJournal();
     if (go === 'share') {
       const note = await share(asked, stars);
@@ -478,6 +496,7 @@ const INTRO_STEPS = [
 ];
 
 function showIntro(step = 0) {
+  highlightsNow = false;
   const card = Q.intro[step];
   const last = step === Q.intro.length - 1;
   const toRoundTwo = Boolean(getProgress().firstRound);
@@ -511,38 +530,42 @@ function showIntro(step = 0) {
 // ------------------------------------------------------------------ chapter map
 
 function showChapterMap() {
+  highlightsNow = false;
   const p = getProgress();
-  const suggested = CHAPTERS.find((c) => c.status === 'ready' && !p.chapters[c.id])
-    || CHAPTERS.find((c) => c.status === 'ready');
+  const suggested = CHAPTERS.find((c) => isOpen(c) && !p.chapters[c.id])
+    || CHAPTERS.find(isOpen);
   const root = show(`
     <div class="hud"><span class="hud-chapter">${esc(Q.title)}</span><span class="hud-right">${counters()}${menuButton()}</span></div>
     <header class="map-head"><h1 data-autofocus>${esc(Q.mapHeading)}</h1><p>${esc(Q.mapIntro)}</p></header>
     <div class="chapter-map"></div>
     <ol class="chapters">${CHAPTERS.map((c, i) => {
       const played = p.chapters[c.id];
-      const ready = c.status === 'ready';
+      const ready = isOpen(c);
+      const size = questionsFor(c.id).length;
       const badge = !ready ? Q.soon : c === suggested ? Q.suggested : played ? `${Q.played} · ★${played.bestStars}` : '';
       return `<li class="chapter ${ready ? 'ready' : 'soon'} ${c === suggested ? 'suggested' : ''}">
         <button type="button" data-id="${c.id}" ${ready ? '' : 'disabled'}>
           <span class="ch-num">${i + 1}</span>
           <span class="ch-body"><span class="ch-title">${esc(c.title)}</span><span class="ch-era">${esc(c.era)}</span>
-          ${ready ? `<span class="ch-teaser">${esc(c.teaser)}</span>` : ''}</span>
+          ${ready ? `<span class="ch-teaser">${esc(c.teaser)}</span>` : ''}
+          ${ready && size < ROUND_SIZE ? `<span class="ch-short">${esc(t(size === 1 ? Q.shortRoundOne : Q.shortRound, { n: size }))}</span>` : ''}</span>
           ${badge ? `<span class="ch-badge">${esc(badge)}</span>` : ''}
         </button></li>`;
     }).join('')}</ol>
     <div class="map-foot">
       <button type="button" class="btn ghost" data-go="journal">${esc(Q.journal)} (${p.discoveries.length})</button>
       <button type="button" class="btn ghost" data-go="highlights">${esc(HIGHLIGHTS.title)}</button>
-    </div>`, 'chapter-select');
+    </div>
+    <p class="hl-sub map-sub">${esc(HIGHLIGHTS.title)}: ${esc(Q.highlightsSub)}</p>`, 'chapter-select');
   wireMenu(root);
   const anchors = CHAPTERS.map((c) => c.anchor);
   const map = createMap({ places: anchors, title: Q.mapHeading });
   CHAPTERS.forEach((c) => {
-    if (c.status === 'ready') map.setClass(c.anchor, 'hint');
+    if (isOpen(c)) map.setClass(c.anchor, 'hint');
     else map.setClass(c.anchor, 'soon');
     if (p.chapters[c.id]) map.setClass(c.anchor, 'done');
   });
-  map.clickable(CHAPTERS.filter((c) => c.status === 'ready').map((c) => c.anchor));
+  map.clickable(CHAPTERS.filter(isOpen).map((c) => c.anchor));
   map.el.setAttribute('role', 'group'); // holds clickable places, so not a plain image
   map.onPick((id) => { const c = CHAPTERS.find((x) => x.anchor === id); if (c) playRound(c.id); });
   root.querySelector('.chapter-map').append(map.el);
@@ -554,6 +577,7 @@ function showChapterMap() {
 // ------------------------------------------------------------------ journal
 
 function showJournal() {
+  highlightsNow = false;
   const p = getProgress();
   const found = p.discoveries.map(questionById).filter(Boolean);
   const groups = [HIGHLIGHTS, ...CHAPTERS].map((c) => ({ c, items: found.filter((q) => q.chapter === c.id) }))

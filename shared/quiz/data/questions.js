@@ -96,7 +96,7 @@ export const QUESTIONS = [
   },
   {
     id: 'h-1492',
-    chapter: 'highlights',
+    chapter: 'expulsion', // moved out of Highlights (user, 2026-12-18); the id keeps its h- prefix so saved progress still matches
     format: 'myth',
     difficulty: 1,
     emblem: 'ship',
@@ -110,7 +110,7 @@ export const QUESTIONS = [
   },
   {
     id: 'h-columbus',
-    chapter: 'highlights',
+    chapter: 'expulsion', // moved out of Highlights (user, 2026-12-18); the id keeps its h- prefix so saved progress still matches
     format: 'myth',
     difficulty: 2,
     emblem: 'ship',
@@ -125,7 +125,7 @@ export const QUESTIONS = [
   },
   {
     id: 'h-ottoman',
-    chapter: 'highlights',
+    chapter: 'ottoman', // moved out of Highlights (user, 2026-12-18); the id keeps its h- prefix so saved progress still matches
     format: 'map',
     difficulty: 1,
     emblem: 'ship',
@@ -188,7 +188,7 @@ export const QUESTIONS = [
   },
   {
     id: 'h-maimonides',
-    chapter: 'highlights',
+    chapter: 'sepharad', // moved out of Highlights (user, 2026-12-18); the id keeps its h- prefix so saved progress still matches
     format: 'order',
     difficulty: 2,
     emblem: 'book',
@@ -225,7 +225,7 @@ export const QUESTIONS = [
   },
   {
     id: 'h-citizenship',
-    chapter: 'highlights',
+    chapter: 'today', // moved out of Highlights (user, 2026-12-18); the id keeps its h- prefix so saved progress still matches
     format: 'myth',
     difficulty: 1,
     emblem: 'key',
@@ -239,7 +239,7 @@ export const QUESTIONS = [
   },
   {
     id: 'h-ladino',
-    chapter: 'highlights',
+    chapter: 'ottoman', // moved out of Highlights (user, 2026-12-18); the id keeps its h- prefix so saved progress still matches
     format: 'myth',
     difficulty: 2,
     emblem: 'scroll',
@@ -340,7 +340,7 @@ export const QUESTIONS = [
 
   {
     id: 'h-salonica',
-    chapter: 'highlights',
+    chapter: 'ottoman', // moved out of Highlights (user, 2026-12-18); the id keeps its h- prefix so saved progress still matches
     format: 'choice',
     difficulty: 1,
     emblem: 'ship',
@@ -1031,13 +1031,12 @@ export const EISENKOT_OPENER = 'h-eisenkot';
 // and 2026-12-15). The second round opens with the doors (DOORS_OPENER).
 export const FIRST_ROUND = [EASY_OPENER, SEINFELD_OPENER, EISENKOT_OPENER, STEW_QUESTION, BOOKS_QUESTION];
 
-// Questions that are always in one of the two opening rounds, at random (user, 2026-12-15): they
-// fit no chapter well. Round 1 has one free slot, so at most one of them goes there; the others are
-// fixed in round 2, after the doors and the question behind the picked door.
+// Questions that are always in one of the two opening rounds (user, 2026-12-15): they fit no
+// chapter well. The fixed questions now fill round 1, so these come in round 2, after the doors and
+// the question behind the picked door.
 export const EARLY_QUESTIONS = ['h-cardozo', 'h-disraeli', 'h-fish'];
 
-// The openings drawn at random at every start (nothing is counted). To test one: ?open=<id>, or
-// developer mode in the menu.
+// The openings drawn at random at every start (nothing is counted). To test one: ?open=<id>.
 export const OPENINGS = ['easy', 'seinfeld', 'eisenkot', 'stew', 'puzzle'];
 
 // The question that opens each single-question opening.

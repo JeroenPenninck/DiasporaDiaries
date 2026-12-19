@@ -194,3 +194,5 @@ Background for the player matching (`docs/player-matching-design.md`). The museu
 
 ## Next step
 Choose the story frame (possibly a hybrid), then draft the three curated journeys (5 stops each, from the Atlas routes) and the "surprise me" pool, each figure with a route, a mini-game type and a 2-minute life-story outline, for Dr. Cohen's review.
+
+**Highlights as a side trip (2026-12-18, user's decision):** Highlights are general knowledge and surprising facts, not part of the main journey. They keep the two opening rounds, and after each finished chapter the player gets a short Highlights break (two questions they have not met yet) before moving on. Highlights screens have their own colours (deep teal instead of indigo) and a line under the title saying they are a side trip. Seven questions moved from Highlights to their chapters. A chapter opens as soon as it has one question; its rounds are shorter than five until it has five, and the chapter map says "Short round for now".
