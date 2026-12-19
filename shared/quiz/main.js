@@ -146,7 +146,7 @@ function startOpening() {
   // questions not asked in round 1 are fixed in round 2 (see playSecondRound).
   // With the fixed questions filling the round there is no free slot: all early questions wait for round 2.
   const early = FIRST_ROUND.length < ROUND_SIZE ? pick([...EARLY_QUESTIONS, null]) : null;
-  playRound('highlights', { firstId: OPENERS[variant], kicker: Q.easyKicker, mustInclude: [...FIRST_ROUND, early].filter(Boolean), firstHalf: true });
+  playRound('highlights', { firstId: OPENERS[variant], mustInclude: [...FIRST_ROUND, early].filter(Boolean), firstHalf: true });
 }
 
 // ------------------------------------------------------------------ one question

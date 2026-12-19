@@ -52,7 +52,7 @@ export const QUESTIONS = [
     format: 'choice',
     difficulty: 1,
     emblem: 'arch',
-    hook: 'Let\'s start with the name itself.',
+    hook: 'The name itself.',
     prompt: '"Sephardi" comes from Sepharad, a Hebrew name for…',
     options: ['Spain and Portugal (Iberia)', 'Morocco', 'Jerusalem'],
     answer: 0,
