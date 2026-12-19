@@ -526,6 +526,12 @@ body.quiz.theme-highlights {
   --indigo: #0f3f3d;
   --indigo-deep: #0a2b2a;
   --indigo-soft: #1f5f5b;
+  /* A different tile as well as a different colour: rows of round scallops instead of the
+     journey's angular eight-pointed stars. */
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(214,178,94,.18), transparent 55%),
+    radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.45), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23d6b25e' stroke-opacity='.15' stroke-width='1.2'%3E%3Cpath d='M-28 0a28 28 0 0 0 56 0M28 0a28 28 0 0 0 56 0M0 28a28 28 0 0 0 56 0'/%3E%3Cpath d='M-18 0a18 18 0 0 0 36 0M38 0a18 18 0 0 0 36 0M10 28a18 18 0 0 0 36 0' stroke-opacity='.08'/%3E%3C/g%3E%3C/svg%3E");
 }
 .hl-sub { text-align: center; font-style: italic; font-size: .85rem; color: var(--gold-soft); margin: .1rem auto .6rem; max-width: 30rem; }
 .end-card .hl-sub { color: var(--ink-soft); }
