@@ -312,6 +312,7 @@ export const QUESTIONS = [
     prompt: 'What is this Sephardic Sabbath stew called?',
     options: ['Hamin', 'Dafina', 'Skhina', 'Tfina'],
     answer: [0, 1, 2, 3], // a trick question: every name is right
+    fixedOrder: true, // the options always appear in this order, matching the photos (user, 2026-12-19)
     photos: ['hamin', 'dafina', 'skhina', 'tfina'], // a 2x2 grid on the question card
     photoNames: ['Hamin', 'Dafina', 'Skhina', 'Tfina'], // shown under the photos after answering
     reveal: 'Trick question: they\'re all correct! All four are names for the same Sabbath stew.',

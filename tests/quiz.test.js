@@ -289,3 +289,9 @@ test('every asset a question points to exists', async () => {
     files.forEach((f) => assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), `${q.id}: ${f} missing`));
   }
 });
+
+test('the Sabbath stew question keeps its answers in their original order', () => {
+  const q = questionById('h-stew');
+  assert.equal(q.fixedOrder, true);
+  assert.deepEqual(q.options, ['Hamin', 'Dafina', 'Skhina', 'Tfina']);
+});
