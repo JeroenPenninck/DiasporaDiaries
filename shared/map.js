@@ -7,11 +7,17 @@ import { esc } from './ui.js';
 
 let mapCount = 0;
 
-// The view box that frames a set of places, at the map's aspect ratio. Without an explicit
-// pad the margin follows the size of the area, so small areas are zoomed in further.
-function frame(placeIds, pad) {
-  if (!placeIds?.length) return [0, 0, MAP_SIZE.w, MAP_SIZE.h];
-  const ratio = MAP_SIZE.w / MAP_SIZE.h;
+// The view box that frames a set of places, at the map's aspect ratio (or the one asked for).
+// Without an explicit pad the margin follows the size of the area, so small areas are zoomed
+// in further.
+function frame(placeIds, pad, aspect) {
+  const ratio = aspect || MAP_SIZE.w / MAP_SIZE.h;
+  if (!placeIds?.length) placeIds = null;
+  if (!placeIds) {
+    if (!aspect) return [0, 0, MAP_SIZE.w, MAP_SIZE.h];
+    const h = Math.min(MAP_SIZE.h, MAP_SIZE.w / ratio);
+    return [(MAP_SIZE.w - h * ratio) / 2, (MAP_SIZE.h - h) / 2, h * ratio, h];
+  }
   const pts = placeIds.map((id) => project(PLACES[id].lat, PLACES[id].lon));
   const bx0 = Math.min(...pts.map((p) => p[0]));
   const bx1 = Math.max(...pts.map((p) => p[0]));
@@ -27,7 +33,13 @@ function frame(placeIds, pad) {
   // Never closer than about 15 degrees across, so the region stays recognisable.
   const MIN_W = 100;
   if (w < MIN_W) { x0 -= (MIN_W - w) / 2; y0 -= (MIN_W / ratio - h) / 2; w = MIN_W; h = MIN_W / ratio; }
-  if (w > MAP_SIZE.w) return [0, 0, MAP_SIZE.w, MAP_SIZE.h];
+  // Too large for the map: shrink to the largest box of this shape, centred on the places.
+  if (w > MAP_SIZE.w || h > MAP_SIZE.h) {
+    const k = Math.min(MAP_SIZE.w / w, MAP_SIZE.h / h);
+    const cx = x0 + w / 2;
+    const cy = y0 + h / 2;
+    w *= k; h *= k; x0 = cx - w / 2; y0 = cy - h / 2;
+  }
   x0 = Math.min(Math.max(x0, 0), MAP_SIZE.w - w);
   y0 = Math.min(Math.max(y0, 0), MAP_SIZE.h - h);
   return [x0, y0, w, h];
@@ -133,11 +145,14 @@ function placeLabels(items, dots, view) {
  *   focus:    ids to frame (default: places and backdrop)
  * Returns { el, setClass, clickable, onPick, drawRoute, clearRoutes }.
  */
-export function createMap({ places = [], backdrop = [], focus, labels = true, title = 'Map', pad } = {}) {
+// `aspect` sets the map's width-to-height shape (default: the whole map's); `scale` enlarges dots
+// and labels, e.g. for a map shown large on its own; `names` overrides place names on this map.
+export function createMap({ places = [], backdrop = [], focus, labels = true, title = 'Map', pad, aspect, scale = 1, names = {} } = {}) {
+  const nameOf = (c) => names[c] || PLACES[c].name;
   const id = `map${++mapCount}`;
   const all = [...places, ...backdrop.filter((b) => !places.includes(b))];
-  const [vx, vy, vw, vh] = frame(focus || all, pad);
-  const unit = vw / 1000;
+  const [vx, vy, vw, vh] = frame(focus || all, pad, aspect);
+  const unit = (vw / 1000) * scale;
   const r = 9 * unit;
   const fs = 19 * unit;
   const grat = [];
@@ -192,7 +207,7 @@ export function createMap({ places = [], backdrop = [], focus, labels = true, ti
   const cityMarkup = places.map((c) => {
     const [x, y] = xy[c];
     const rc = r;
-    return `<g class="city" data-id="${c}" tabindex="-1" role="button" aria-label="${esc(PLACES[c].name)}">
+    return `<g class="city" data-id="${c}" tabindex="-1" role="button" aria-label="${esc(nameOf(c))}">
       <circle class="hit" cx="${x}" cy="${y}" r="${hitRadius(c)}"/>
       <circle class="ring" cx="${x}" cy="${y}" r="${rc * 1.9}" style="stroke-width:${rc * 0.45}"/>
       <circle class="dot" cx="${x}" cy="${y}" r="${rc}" style="stroke-width:${rc * 0.38}"/>
@@ -205,7 +220,7 @@ export function createMap({ places = [], backdrop = [], focus, labels = true, ti
   const items = [
     ...places.map((c) => ({ c, x: xy[c][0], y: xy[c][1], rr: r, fs, cls: 'city-label', stroke: 0.16 })),
     ...extra.map((c) => ({ c, x: xy[c][0], y: xy[c][1], rr: r * 0.55, fs: fs * 0.85, cls: 'city-label backdrop', stroke: 0.14 })),
-  ].map((it) => ({ ...it, text: PLACES[it.c].name, dx: PLACES[it.c].dx, dy: PLACES[it.c].dy }));
+  ].map((it) => ({ ...it, text: nameOf(it.c), dx: PLACES[it.c].dx, dy: PLACES[it.c].dy }));
   const spots = labels ? placeLabels(items, dots, [vx, vy, vw, vh]) : [];
   // Labels sit in their own layer under all dots, so a label never hides a neighbour's dot.
   const labelMarkup = spots.map(({ anchor, tx, ty, leader }, n) => {
