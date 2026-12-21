@@ -163,6 +163,7 @@ test('Cardozo, Disraeli and fish and chips always come in round 1 or round 2 (ro
 
 test('did-you-know cards have sources', () => {
   DID_YOU_KNOW.forEach((d) => assert.ok(d.text && d.source?.length && d.chapter, d.id));
+  DID_YOU_KNOW.forEach((d) => assert.ok(CHAPTERS.some((c) => c.id === d.chapter), `${d.id}: factoids belong to a chapter, not to Highlights`));
 });
 
 test('difficulty adapts: two right step up, a miss steps down, within 1–3', () => {
