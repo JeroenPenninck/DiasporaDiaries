@@ -21,9 +21,10 @@ export function nextLevel(level, streak, correct) {
  *   seen:     ids the player has met in earlier rounds (asked again only when nothing else is left)
  *   level:    1–3, the difficulty to aim for
  *   lastFormat, needVariety: avoid repeating a format; force a non-choice format if the round has none yet
+ *   anyLevel: ignore difficulty, so every candidate has the same chance (Highlights round 2)
  *   rand:     random source (injectable for tests)
  */
-export function pickNext({ pool, used = [], seen = [], level = 1, lastFormat, needVariety = false, rand = Math.random }) {
+export function pickNext({ pool, used = [], seen = [], level = 1, lastFormat, needVariety = false, anyLevel = false, rand = Math.random }) {
   const open = pool.filter((q) => !used.includes(q.id));
   if (!open.length) return null;
   const fresh = open.filter((q) => !seen.includes(q.id));
@@ -34,6 +35,7 @@ export function pickNext({ pool, used = [], seen = [], level = 1, lastFormat, ne
   }
   const notSame = cands.filter((q) => q.format !== lastFormat);
   if (notSame.length) cands = notSame;
+  if (anyLevel) return cands[Math.floor(rand() * cands.length)];
   const best = Math.min(...cands.map((q) => Math.abs(q.difficulty - level)));
   const top = cands.filter((q) => Math.abs(q.difficulty - level) === best);
   return top[Math.floor(rand() * top.length)];

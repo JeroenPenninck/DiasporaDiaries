@@ -7,7 +7,7 @@ import { esc, startTimer } from '../ui.js';
 import { createMap } from '../map.js';
 import { emblem, rosette } from './emblems.js';
 import { CHAPTERS, HIGHLIGHTS, chapterById, EXPLORE_LINKS } from './data/chapters.js';
-import { questionById, questionsFor, OPENINGS, OPENERS, FIRST_ROUND, DOORS_OPENER, EARLY_QUESTIONS } from './data/questions.js';
+import { questionById, questionsFor, OPENINGS, OPENERS, FIRST_ROUND, DOORS_OPENER } from './data/questions.js';
 import { DID_YOU_KNOW } from './data/didyouknow.js';
 import { imageFor, cardImageFor, imageByKey } from './data/images.js';
 import { classificationFor } from './data/classifications.js';
@@ -181,11 +181,7 @@ function wireMenu(root) {
 
 function startOpening() {
   const variant = openingVariant();
-  // Round 1's free slot goes to one of the early questions, or stays free (each 1 in 4); the early
-  // questions not asked in round 1 are fixed in round 2 (see playSecondRound).
-  // With the fixed questions filling the round there is no free slot: all early questions wait for round 2.
-  const early = FIRST_ROUND.length < ROUND_SIZE ? pick([...EARLY_QUESTIONS, null]) : null;
-  playRound('highlights', { firstId: OPENERS[variant], mustInclude: [...FIRST_ROUND, early].filter(Boolean), firstHalf: true });
+  playRound('highlights', { firstId: OPENERS[variant], mustInclude: FIRST_ROUND, firstHalf: true });
 }
 
 // ------------------------------------------------------------------ one question
@@ -380,14 +376,15 @@ function showDidYouKnow(chapterId, shown) {
 // ------------------------------------------------------------------ rounds
 
 // The game starts with two Highlights rounds (user, 2026-12-15): the fixed opening round, the
-// journey slides, then a second round picked freely. The score comes only after both.
+// journey slides, then the second round. Only its first two questions are fixed: the doors and
+// the question behind the picked door; the rest are drawn from the Highlights questions left
+// (user, 2026-12-21). The score comes only after both rounds.
 function playSecondRound() {
   const carry = getProgress().firstRound;
-  const early = EARLY_QUESTIONS.filter((id) => !(carry?.asked || []).includes(id));
-  playRound('highlights', { carry, kicker: Q.roundTwoKicker, firstId: DOORS_OPENER, mustInclude: early });
+  playRound('highlights', { carry, kicker: Q.roundTwoKicker, firstId: DOORS_OPENER, anyLevel: true });
 }
 
-async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHalf = false, carry = null } = {}) {
+async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHalf = false, carry = null, anyLevel = false } = {}) {
   const chapter = chapterById(chapterId);
   const pool = questionsFor(chapterId);
   const seen = getProgress().discoveries;
@@ -414,7 +411,7 @@ async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHa
       ? questionById(doorPick || pick(questionById(DOORS_OPENER).doors).id)
       : step
         ? questionById(step)
-        : pickNext({ pool: free, used: [...before, ...asked].map((a) => a.id).concat(planned), seen, level, lastFormat: asked.at(-1)?.format, needVariety: needsVariety([...asked, ...plan.slice(n + 1).filter((id) => id && id !== FOLLOW).map(questionById)], total) });
+        : pickNext({ pool: free, used: [...before, ...asked].map((a) => a.id).concat(planned), seen, level, anyLevel, lastFormat: asked.at(-1)?.format, needVariety: needsVariety([...asked, ...plan.slice(n + 1).filter((id) => id && id !== FOLLOW).map(questionById)], total) });
     if (!q) break;
     asked.push(q);
     const { correct, picked } = await askQuestion(q, offset + n, shownTotal, chapter, { kicker: n === 0 ? kicker : undefined, moreToCome: firstHalf });

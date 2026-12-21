@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { QUESTIONS, EARLY_QUESTIONS, EASY_OPENER, OPENERS, OPENINGS, FIRST_ROUND, questionById, questionsFor } from '../shared/quiz/data/questions.js';
+import { QUESTIONS, EASY_OPENER, OPENERS, OPENINGS, FIRST_ROUND, questionById, questionsFor } from '../shared/quiz/data/questions.js';
 import { CHAPTERS } from '../shared/quiz/data/chapters.js';
 import { DID_YOU_KNOW } from '../shared/quiz/data/didyouknow.js';
 import { EMBLEM_NAMES } from '../shared/quiz/emblems.js';
@@ -122,48 +122,54 @@ test('opening rounds: round 1 holds the five fixed questions, round 2 opens with
   }
 });
 
-test('Cardozo, Disraeli and fish and chips always come in round 1 or round 2 (round 2 once round 1 is full)', () => {
-  assert.deepEqual(EARLY_QUESTIONS, ['h-cardozo', 'h-disraeli', 'h-fish']);
-  EARLY_QUESTIONS.forEach((id) => assert.equal(questionById(id)?.chapter, 'highlights', id));
+test('round 2 fixes only the doors and the question behind them; the rest come from the questions left', () => {
   const pool = questionsFor('highlights').filter((q) => q.format !== 'doors');
-  const inRoundOne = Object.fromEntries(EARLY_QUESTIONS.map((id) => [id, 0]));
-  // Plays both opening rounds as main.js does (round 1, then round 2 with the early questions left).
-  const play = (plan, before) => {
+  // Plays both opening rounds as main.js does.
+  const play = (plan, before, behindDoor) => {
     const asked = [];
     const planned = plan.filter((id) => id && id !== FOLLOW);
     plan.forEach((step, n) => {
-      if (step === FOLLOW) { asked.push(questionById('h-spinoza')); return; }
+      if (step === FOLLOW) { asked.push(questionById(behindDoor)); return; }
       const pending = plan.slice(n + 1).filter((id) => id && id !== FOLLOW).map(questionById);
       asked.push(step ? questionById(step) : pickNext({
-        pool, used: [...before, ...asked.map((q) => q.id), ...planned, 'h-spinoza'], level: 1,
+        pool, used: [...before, ...asked.map((q) => q.id), ...planned, behindDoor], level: 1, anyLevel: Boolean(behindDoor),
         lastFormat: asked.at(-1)?.format, needVariety: needsVariety([...asked, ...pending]),
       }));
     });
     return asked.map((q) => q.id);
   };
+  const doors = questionById('h-doors').doors.map((d) => d.id);
+  const drawn = new Set();
   for (const first of Object.values(OPENERS)) {
-    for (const early of [null]) {
-      for (let run = 0; run < 10; run++) {
-        const one = play(planRound(first, [...FIRST_ROUND, early].filter(Boolean), 'h-doors'), []);
-        const left = EARLY_QUESTIONS.filter((id) => !one.includes(id));
-        const plan2 = planRound('h-doors', left, 'h-doors');
-        assert.deepEqual(plan2.slice(0, 2), ['h-doors', FOLLOW]);
-        const two = play(plan2, one);
-        const both = [...one, ...two];
-        EARLY_QUESTIONS.forEach((id) => assert.ok(both.includes(id), `${first}/${early}: ${id} missing from rounds 1 and 2`));
-        assert.equal(new Set(both).size, both.length, 'no question twice across the two rounds');
-        FIRST_ROUND.forEach((id) => assert.ok(one.includes(id), `${id} not in round 1`));
-        EARLY_QUESTIONS.forEach((id) => { if (one.includes(id)) inRoundOne[id] += 1; });
-      }
+    for (let run = 0; run < 20; run++) {
+      const one = play(planRound(first, FIRST_ROUND, 'h-doors'), [], null);
+      const plan2 = planRound('h-doors', [], 'h-doors');
+      assert.deepEqual(plan2.slice(0, 2), ['h-doors', FOLLOW]);
+      assert.ok(plan2.slice(2).every((step) => step === null), 'only the first two questions of round 2 are fixed');
+      const behind = doors[run % doors.length];
+      const two = play(plan2, one, behind);
+      const both = [...one, ...two];
+      assert.equal(new Set(both).size, both.length, 'no question twice across the two rounds');
+      FIRST_ROUND.forEach((id) => assert.ok(one.includes(id), `${id} not in round 1`));
+      two.slice(2).forEach((id) => { assert.ok(!one.includes(id)); drawn.add(id); });
     }
   }
-  // The five fixed questions fill round 1, so these three come in round 2.
-  EARLY_QUESTIONS.forEach((id) => assert.equal(inRoundOne[id], 0, `${id} cannot fit in a full round 1`));
+  // The free places are drawn from all the leftover questions, not always the same three.
+  const leftover = pool.filter((q) => !FIRST_ROUND.includes(q.id)).map((q) => q.id);
+  leftover.forEach((id) => assert.ok(drawn.has(id), `${id} never drawn in round 2`));
 });
 
 test('did-you-know cards have sources', () => {
   DID_YOU_KNOW.forEach((d) => assert.ok(d.text && d.source?.length && d.chapter, d.id));
   DID_YOU_KNOW.forEach((d) => assert.ok(CHAPTERS.some((c) => c.id === d.chapter), `${d.id}: factoids belong to a chapter, not to Highlights`));
+});
+
+test('anyLevel draws without regard to difficulty', () => {
+  const pool = [{ id: 'a', format: 'choice', difficulty: 1 }, { id: 'b', format: 'myth', difficulty: 3 }];
+  const picks = new Set();
+  for (let i = 0; i < 40; i++) picks.add(pickNext({ pool, level: 1, anyLevel: true }).id);
+  assert.deepEqual([...picks].sort(), ['a', 'b']);
+  assert.equal(pickNext({ pool, level: 1, rand: () => 0.99 }).id, 'a', 'without anyLevel the level still decides');
 });
 
 test('difficulty adapts: two right step up, a miss steps down, within 1–3', () => {
