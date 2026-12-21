@@ -278,7 +278,7 @@ export const QUESTIONS = [
     options: ['Warsaw, in Poland', 'Aleppo, in Syria', 'Odessa, in Ukraine'],
     answer: 1,
     reveal: 'Aleppo, in Syria. His mother, Betty, and her parents were Syrian Jews from Aleppo.',
-    more: 'His grandparents Selim and Salha Hosni came to New York in 1917. Their papers gave their nationality as Turkish, because Syria was then part of the Ottoman Empire. Jews had lived in Aleppo since antiquity; after 1492, exiles from Spain joined the community and soon took a leading place in it, which is why it is described as both Sephardi and Mizrahi. His father, Kalmen Seinfeld, was a sign painter from Brooklyn.',
+    more: 'His grandparents Selim and Salha Hosni came to New York in 1917. Their papers gave their nationality as Turkish, because Syria was then part of the Ottoman Empire. Jews had lived in Aleppo since antiquity; after 1492, exiles from Spain joined the community, and many of its chief rabbis came from their families, which is why it is described as both Sephardi and Mizrahi. His father, Kalmen Seinfeld, was a sign painter from Brooklyn.',
     route: ['aleppo', 'newyork'],
     source: [
       { label: 'The New York Times, "The Paper Trail of Jerry Seinfeld Leads Back to Ellis Island and Beyond" (24 April 2009)', url: 'https://www.nytimes.com/2009/04/24/nyregion/24records.html' },
