@@ -25,6 +25,42 @@ import { soundBox, wireSound, revealWords } from './sound.js';
 const Q = S.quiz;
 const FORMATS = { choice: renderChoice, myth: renderMyth, map: renderMap, order: renderOrder, doors: renderDoors, pictures: renderPictures, pies: renderPies };
 const SCHOLAR_SECONDS = 20;
+const AUTO_NEXT_SECONDS = 10; // Scholar mode: the next question starts by itself after this
+
+/**
+ * Scholar mode's round transition, after each answer and on the "Did you know?" card: a bar along
+ * the bottom of the screen runs down, then presses Next (or Continue). It pauses while a sheet ("Tell me more", the menu) is open, and stops when the player
+ * moves on by hand or leaves the screen.
+ */
+function autoAdvance(root, next, seconds = AUTO_NEXT_SECONDS) {
+  const bar = document.createElement('div');
+  bar.className = 'auto-next';
+  bar.setAttribute('role', 'progressbar');
+  bar.setAttribute('aria-label', Q.autoNext);
+  bar.setAttribute('aria-valuemin', '0');
+  bar.setAttribute('aria-valuemax', String(seconds));
+  bar.innerHTML = '<span class="auto-next-fill"></span>';
+  root.append(bar);
+  const fill = bar.firstElementChild;
+  const total = seconds * 1000;
+  let left = total;
+  let last = performance.now();
+  let shown = seconds;
+  const tick = (now) => {
+    if (!next.isConnected) return; // the screen was replaced
+    const paused = document.querySelector('dialog[open]');
+    if (!paused) left -= now - last;
+    last = now;
+    bar.classList.toggle('paused', !!paused);
+    fill.style.transform = `scaleX(${Math.max(0, left) / total})`;
+    const secs = Math.ceil(Math.max(0, left) / 1000);
+    if (secs !== shown) { shown = secs; bar.setAttribute('aria-valuenow', String(secs)); }
+    if (left <= 0) { next.click(); return; }
+    requestAnimationFrame(tick);
+  };
+  bar.setAttribute('aria-valuenow', String(seconds));
+  requestAnimationFrame(tick);
+}
 
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed');
@@ -237,7 +273,8 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       reveal.querySelector('.more-btn').addEventListener('click', () => openMore(q));
       const next = reveal.querySelector('.next-btn');
       next.focus({ preventScroll: true });
-      next.addEventListener('click', () => resolve({ correct, picked, discoveries: p.discoveries.length }));
+      next.addEventListener('click', () => resolve({ correct, picked, discoveries: p.discoveries.length }), { once: true });
+      if (scholar) autoAdvance(root, next);
     });
     if (scholar) {
       stop = startTimer(root.querySelector('.timer'), SCHOLAR_SECONDS, () => { timedOut = true; handle.lock(); });
@@ -326,7 +363,8 @@ function showDidYouKnow(chapterId, shown) {
       </article>`, 'dyk');
     const b = root.querySelector('button');
     b.focus({ preventScroll: true });
-    b.addEventListener('click', resolve);
+    b.addEventListener('click', resolve, { once: true });
+    if (getProgress().scholar) autoAdvance(root, b);
   });
 }
 
@@ -374,7 +412,8 @@ async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHa
     if (q.format === 'doors') doorPick = picked;
     results.push(correct);
     ({ level, streak } = nextLevel(level, streak, correct));
-    if (n + 1 === DYK_AFTER && n + 1 < total) await showDidYouKnow(chapterId, dykShown);
+    // No "Did you know?" card in the opening round (user, 2026-12-21).
+    if (!firstHalf && n + 1 === DYK_AFTER && n + 1 < total) await showDidYouKnow(chapterId, dykShown);
   }
   if (firstHalf) {
     update((p) => { p.firstRound = { asked: asked.map((q) => q.id), results, level, streak, dyk: [...dykShown] }; });

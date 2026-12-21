@@ -550,3 +550,16 @@ body.quiz.theme-journal {
 .map-sub { margin-top: .6rem; opacity: .85; }
 .ch-short { display: block; font-size: .8rem; font-style: italic; opacity: .8; }
 body.quiz.theme-highlights .reveal { background: rgba(10,43,42,.86); }
+
+/* ---------- Scholar mode: the bar that runs down before the next question starts by itself */
+.auto-next {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; height: .8rem;
+  background: rgba(10, 14, 34, .55); box-shadow: 0 -1px 0 rgba(214, 178, 94, .45);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.auto-next-fill {
+  display: block; height: 100%; transform-origin: left center;
+  background: linear-gradient(90deg, var(--terracotta), var(--gold));
+}
+.auto-next.paused .auto-next-fill { opacity: .45; }
+.screen.question:has(.auto-next) { padding-bottom: 1.5rem; }
