@@ -412,7 +412,8 @@ async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHa
     if (q.format === 'doors') doorPick = picked;
     results.push(correct);
     ({ level, streak } = nextLevel(level, streak, correct));
-    if (n + 1 === DYK_AFTER && n + 1 < total) await showDidYouKnow(chapterId, dykShown);
+    // No "Did you know?" card in the opening round (user, 2026-12-21).
+    if (!firstHalf && n + 1 === DYK_AFTER && n + 1 < total) await showDidYouKnow(chapterId, dykShown);
   }
   if (firstHalf) {
     update((p) => { p.firstRound = { asked: asked.map((q) => q.id), results, level, streak, dyk: [...dykShown] }; });
