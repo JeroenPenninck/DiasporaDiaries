@@ -12,6 +12,7 @@ const EMPTY = {
   firstRound: null, // the first Highlights round, played but not scored yet: { asked, results, level, streak, dyk }
   level: 1,
   scholar: false,
+  sfx: true, // sound effects on button presses and answers
   orderOnMap: false, // order questions: the player prefers the map view
 };
 
@@ -69,5 +70,5 @@ export function finishRound(chapterId, stars, level) {
 
 export function resetProgress() {
   const keep = read();
-  write({ ...EMPTY, answers: {}, scholar: keep.scholar, orderOnMap: keep.orderOnMap });
+  write({ ...EMPTY, answers: {}, scholar: keep.scholar, sfx: keep.sfx, orderOnMap: keep.orderOnMap });
 }

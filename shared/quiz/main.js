@@ -13,6 +13,7 @@ import { imageFor, cardImageFor, imageByKey } from './data/images.js';
 import { classificationFor } from './data/classifications.js';
 import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, startLevel, planRound, FOLLOW } from './adaptive.js';
 import { getProgress, update, addDiscovery, markOpened, finishRound, resetProgress } from './progress.js';
+import { play as playSfx } from './sfx.js';
 import { renderChoice } from './formats/choice.js';
 import { renderMyth } from './formats/myth.js';
 import { renderMap } from './formats/map.js';
@@ -242,6 +243,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
     let timedOut = false;
     const handle = FORMATS[q.format](q, root.querySelector('.fmt'), ({ correct, picked }) => {
       stop();
+      playSfx(correct ? 'right' : 'wrong');
       root.querySelector('.timer').textContent = '';
       const p = addDiscovery(q.id, correct);
       root.querySelector('.hud-right').innerHTML = counters() + menuButton();
@@ -334,6 +336,7 @@ function openMenu() {
   const d = dialog(`
     <h2>${esc(Q.menu)}</h2>
     <label class="menu-toggle"><input type="checkbox" name="scholar" ${p.scholar ? 'checked' : ''}> ${esc(Q.scholar)}</label>
+    <label class="menu-toggle"><input type="checkbox" name="sfx" ${p.sfx !== false ? 'checked' : ''}> ${esc(Q.sfx)}</label>
     <div class="menu-links">
       <button type="button" class="btn ghost" data-go="journal">${esc(Q.journal)}</button>
       ${p.introSeen ? `<button type="button" class="btn ghost" data-go="map">${esc(Q.chooseChapter)}</button>` : ''}
@@ -341,6 +344,7 @@ function openMenu() {
     </div>
     <div class="sheet-actions"><button type="button" class="btn primary close-btn">${esc(Q.close)}</button></div>`, 'menu');
   d.querySelector('input[name="scholar"]').addEventListener('change', (e) => update((x) => { x.scholar = e.target.checked; }));
+  d.querySelector('input[name="sfx"]').addEventListener('change', (e) => update((x) => { x.sfx = e.target.checked; }));
   d.querySelector('.close-btn').addEventListener('click', () => d.close());
   d.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
     const go = b.dataset.go;

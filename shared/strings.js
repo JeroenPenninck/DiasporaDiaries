@@ -245,6 +245,7 @@ export const S = {
     play: 'Play',
     menu: 'Menu',
     scholar: 'Scholar mode: 20-second timer, no hints',
+    sfx: 'Sound effects',
     autoNext: 'Next question starts automatically',
     restart: 'Start over',
     restartConfirm: 'Start over? Your discoveries and stars in this game will be erased from this browser.',
