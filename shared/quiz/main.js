@@ -13,6 +13,7 @@ import { imageFor, cardImageFor, imageByKey } from './data/images.js';
 import { classificationFor } from './data/classifications.js';
 import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, startLevel, planRound, FOLLOW } from './adaptive.js';
 import { getProgress, update, addDiscovery, markOpened, finishRound, resetProgress } from './progress.js';
+import { play as playSfx } from './sfx.js';
 import { renderChoice } from './formats/choice.js';
 import { renderMyth } from './formats/myth.js';
 import { renderMap } from './formats/map.js';
@@ -25,11 +26,11 @@ import { soundBox, wireSound, revealWords } from './sound.js';
 const Q = S.quiz;
 const FORMATS = { choice: renderChoice, myth: renderMyth, map: renderMap, order: renderOrder, doors: renderDoors, pictures: renderPictures, pies: renderPies };
 const SCHOLAR_SECONDS = 20;
-const AUTO_NEXT_SECONDS = 10; // Scholar mode: the next question starts by itself after this
+const AUTO_NEXT_SECONDS = 10; // the next screen starts by itself after this
 
 /**
- * Scholar mode's round transition, after each answer, on the "Did you know?" card and on the journey
- * slides: a bar along the bottom of the screen runs down, then presses Next (or Continue). It pauses
+ * The round transition, in every mode (user, 2026-12-21), after each answer, on the "Did you know?"
+ * card and on the journey slides: a bar along the bottom of the screen runs down, then presses Next (or Continue). It pauses
  * while a sheet ("Tell me more", the menu) is open, and stops when the player moves on by hand or
  * leaves the screen.
  */
@@ -242,6 +243,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
     let timedOut = false;
     const handle = FORMATS[q.format](q, root.querySelector('.fmt'), ({ correct, picked }) => {
       stop();
+      playSfx(correct ? 'right' : 'wrong');
       root.querySelector('.timer').textContent = '';
       const p = addDiscovery(q.id, correct);
       root.querySelector('.hud-right').innerHTML = counters() + menuButton();
@@ -279,7 +281,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       const next = reveal.querySelector('.next-btn');
       next.focus({ preventScroll: true });
       next.addEventListener('click', () => resolve({ correct, picked, discoveries: p.discoveries.length }), { once: true });
-      if (scholar) autoAdvance(next);
+      autoAdvance(next);
     });
     if (scholar) {
       stop = startTimer(root.querySelector('.timer'), SCHOLAR_SECONDS, () => { timedOut = true; handle.lock(); });
@@ -334,6 +336,7 @@ function openMenu() {
   const d = dialog(`
     <h2>${esc(Q.menu)}</h2>
     <label class="menu-toggle"><input type="checkbox" name="scholar" ${p.scholar ? 'checked' : ''}> ${esc(Q.scholar)}</label>
+    <label class="menu-toggle"><input type="checkbox" name="sfx" ${p.sfx !== false ? 'checked' : ''}> ${esc(Q.sfx)}</label>
     <div class="menu-links">
       <button type="button" class="btn ghost" data-go="journal">${esc(Q.journal)}</button>
       ${p.introSeen ? `<button type="button" class="btn ghost" data-go="map">${esc(Q.chooseChapter)}</button>` : ''}
@@ -341,6 +344,7 @@ function openMenu() {
     </div>
     <div class="sheet-actions"><button type="button" class="btn primary close-btn">${esc(Q.close)}</button></div>`, 'menu');
   d.querySelector('input[name="scholar"]').addEventListener('change', (e) => update((x) => { x.scholar = e.target.checked; }));
+  d.querySelector('input[name="sfx"]').addEventListener('change', (e) => update((x) => { x.sfx = e.target.checked; }));
   d.querySelector('.close-btn').addEventListener('click', () => d.close());
   d.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
     const go = b.dataset.go;
@@ -369,7 +373,7 @@ function showDidYouKnow(chapterId, shown) {
     const b = root.querySelector('button');
     b.focus({ preventScroll: true });
     b.addEventListener('click', resolve, { once: true });
-    if (getProgress().scholar) autoAdvance(b);
+    autoAdvance(b);
   });
 }
 
@@ -600,7 +604,7 @@ function showIntro(step = 0) {
   const next = root.querySelector('.next-btn');
   next.addEventListener('click', () => go(step + 1), { once: true });
   root.querySelector('.back-btn')?.addEventListener('click', () => go(step - 1));
-  if (getProgress().scholar) autoAdvance(next);
+  autoAdvance(next);
   // Swipe left to go on, right to go back.
   let x0 = null;
   root.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
