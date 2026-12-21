@@ -489,7 +489,7 @@ export const QUESTIONS = [
         ['There are seven ways to cook eggplant', 'The first to cook it is Elena’s grandmother', 'She makes little morsels and puts them in a meal', 'They call this eggplant food'],
         ['My uncle Cerasi likes to drink wine', 'With the wine much good has come to him'],
         ['Second to cook it is the Shamas’ wife', 'She hollows it out inside and fills it with aromatics', 'They call this dish dolma, “stuffed”'],
-        ['Third to cook it is my cousin Ester di Chiote', 'She hollows it out inside and fills it with rice (moti)', 'They call this dish almodrote'],
+        ['Third to cook it is my cousin Ester di Chiote', 'She hollows it out inside and fills it with rice', 'They call this dish almodrote'],
         ['On festive tables the handrajo always shines', 'We make it into little pies that shine on the plates', 'Waiting to be served with haminados, eggs slow-cooked for hours'],
       ],
       credit: 'Lyrics: Gerard Edery, The Ladino Song Project. Translation after Edery, with corrections.',
@@ -542,7 +542,7 @@ export const QUESTIONS = [
     options: ['Ladino', 'Haketia', 'Hebrew', 'Aramaic'],
     answer: 0,
     reveal: 'Ladino, the language of the Sephardim, still written and read today. This is the start of a dream story from El Amaneser, a Ladino newspaper published in Istanbul.',
-    more: 'In the story the dream goes on: the narrator finds the actor on a stage in Milan, shorter than she imagined and not so handsome, until a chorus urges her to give him her hand. Years later, in Israel, she meets the man who becomes her husband and calls him "my Paul Newman".\nLadino is severely endangered, and it is now mainly written in Latin letters, as here, where k stands for the hard c sound (ke, kon), though for centuries it was printed in Hebrew letters. Haketia is the other famous Sephardi language: the Judeo-Spanish of northern Morocco, spoken in cities such as Tétouan and Tangier, with many elements of Moroccan Arabic. Hebrew and Aramaic are both Semitic languages and would sound completely different; Aramaic is the language of the Talmud and of the Kol Nidre prayer that opens Yom Kippur.',
+    more: 'In the story the dream goes on: the narrator finds the actor on a stage in Milan, shorter than she imagined and not so handsome, until a chorus urges her to give him her hand. Years later, in Israel, she meets the man who becomes her husband and calls him "my Paul Newman".\nLadino is severely endangered, and it is now mainly written in Latin letters, as here, where k stands for the hard c sound (ke, kon), though for centuries it was printed in Hebrew letters. Haketia is the other famous Sephardi language: the Judeo-Spanish of northern Morocco, spoken in cities such as Tétouan and Tangier, with many words from Moroccan Arabic. Hebrew and Aramaic are both Semitic languages and would sound completely different; much of the Talmud is written in Aramaic, and so is the Kol Nidre prayer that opens Yom Kippur.',
     route: ['constantinople'],
     source: [
       { label: 'Col·lectivaT and Sephardic Center of Istanbul, Ladino TTS corpus (CC BY-NC 4.0): text and recording', url: 'https://huggingface.co/datasets/collectivat/ladino-karen-TTS' },
