@@ -562,4 +562,4 @@ body.quiz.theme-highlights .reveal { background: rgba(10,43,42,.86); }
   background: linear-gradient(90deg, var(--terracotta), var(--gold));
 }
 .auto-next.paused .auto-next-fill { opacity: .45; }
-.screen.question:has(.auto-next) { padding-bottom: 1.5rem; }
+body:has(> .auto-next) .screen { padding-bottom: 1.5rem; }

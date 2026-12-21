@@ -28,11 +28,12 @@ const SCHOLAR_SECONDS = 20;
 const AUTO_NEXT_SECONDS = 10; // Scholar mode: the next question starts by itself after this
 
 /**
- * Scholar mode's round transition, after each answer and on the "Did you know?" card: a bar along
- * the bottom of the screen runs down, then presses Next (or Continue). It pauses while a sheet ("Tell me more", the menu) is open, and stops when the player
- * moves on by hand or leaves the screen.
+ * Scholar mode's round transition, after each answer, on the "Did you know?" card and on the journey
+ * slides: a bar along the bottom of the screen runs down, then presses Next (or Continue). It pauses
+ * while a sheet ("Tell me more", the menu) is open, and stops when the player moves on by hand or
+ * leaves the screen.
  */
-function autoAdvance(root, next, seconds = AUTO_NEXT_SECONDS) {
+function autoAdvance(next, seconds = AUTO_NEXT_SECONDS) {
   const bar = document.createElement('div');
   bar.className = 'auto-next';
   bar.setAttribute('role', 'progressbar');
@@ -40,14 +41,16 @@ function autoAdvance(root, next, seconds = AUTO_NEXT_SECONDS) {
   bar.setAttribute('aria-valuemin', '0');
   bar.setAttribute('aria-valuemax', String(seconds));
   bar.innerHTML = '<span class="auto-next-fill"></span>';
-  root.append(bar);
+  // On the page itself, not the screen: an animated screen would pull a fixed bar into its own box.
+  document.body.append(bar);
+  next.addEventListener('click', () => bar.remove(), { once: true });
   const fill = bar.firstElementChild;
   const total = seconds * 1000;
   let left = total;
   let last = performance.now();
   let shown = seconds;
   const tick = (now) => {
-    if (!next.isConnected) return; // the screen was replaced
+    if (!next.isConnected) { bar.remove(); return; } // the screen was replaced
     const paused = document.querySelector('dialog[open]');
     if (!paused) left -= now - last;
     last = now;
@@ -55,7 +58,7 @@ function autoAdvance(root, next, seconds = AUTO_NEXT_SECONDS) {
     fill.style.transform = `scaleX(${Math.max(0, left) / total})`;
     const secs = Math.ceil(Math.max(0, left) / 1000);
     if (secs !== shown) { shown = secs; bar.setAttribute('aria-valuenow', String(secs)); }
-    if (left <= 0) { next.click(); return; }
+    if (left <= 0) { bar.remove(); next.click(); return; }
     requestAnimationFrame(tick);
   };
   bar.setAttribute('aria-valuenow', String(seconds));
@@ -280,7 +283,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       const next = reveal.querySelector('.next-btn');
       next.focus({ preventScroll: true });
       next.addEventListener('click', () => resolve({ correct, picked, discoveries: p.discoveries.length }), { once: true });
-      if (scholar) autoAdvance(root, next);
+      if (scholar) autoAdvance(next);
     });
     if (scholar) {
       stop = startTimer(root.querySelector('.timer'), SCHOLAR_SECONDS, () => { timedOut = true; handle.lock(); });
@@ -370,7 +373,7 @@ function showDidYouKnow(chapterId, shown) {
     const b = root.querySelector('button');
     b.focus({ preventScroll: true });
     b.addEventListener('click', resolve, { once: true });
-    if (getProgress().scholar) autoAdvance(root, b);
+    if (getProgress().scholar) autoAdvance(b);
   });
 }
 
@@ -565,7 +568,9 @@ function showIntro(step = 0) {
     update((p) => { p.introSeen = true; });
     if (toRoundTwo) playSecondRound(); else showChapterMap();
   };
-  root.querySelector('.intro-card button').addEventListener('click', go);
+  const next = root.querySelector('.intro-card button');
+  next.addEventListener('click', go, { once: true });
+  if (getProgress().scholar) autoAdvance(next);
   // Swipe left to go on.
   let x0 = null;
   root.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
