@@ -25,11 +25,11 @@ import { soundBox, wireSound, revealWords } from './sound.js';
 const Q = S.quiz;
 const FORMATS = { choice: renderChoice, myth: renderMyth, map: renderMap, order: renderOrder, doors: renderDoors, pictures: renderPictures, pies: renderPies };
 const SCHOLAR_SECONDS = 20;
-const AUTO_NEXT_SECONDS = 10; // Scholar mode: the next question starts by itself after this
+const AUTO_NEXT_SECONDS = 10; // the next screen starts by itself after this
 
 /**
- * Scholar mode's round transition, after each answer, on the "Did you know?" card and on the journey
- * slides: a bar along the bottom of the screen runs down, then presses Next (or Continue). It pauses
+ * The round transition, in every mode (user, 2026-12-21), after each answer, on the "Did you know?"
+ * card and on the journey slides: a bar along the bottom of the screen runs down, then presses Next (or Continue). It pauses
  * while a sheet ("Tell me more", the menu) is open, and stops when the player moves on by hand or
  * leaves the screen.
  */
@@ -279,7 +279,7 @@ function askQuestion(q, n, total, chapter, opts = {}) {
       const next = reveal.querySelector('.next-btn');
       next.focus({ preventScroll: true });
       next.addEventListener('click', () => resolve({ correct, picked, discoveries: p.discoveries.length }), { once: true });
-      if (scholar) autoAdvance(next);
+      autoAdvance(next);
     });
     if (scholar) {
       stop = startTimer(root.querySelector('.timer'), SCHOLAR_SECONDS, () => { timedOut = true; handle.lock(); });
@@ -369,7 +369,7 @@ function showDidYouKnow(chapterId, shown) {
     const b = root.querySelector('button');
     b.focus({ preventScroll: true });
     b.addEventListener('click', resolve, { once: true });
-    if (getProgress().scholar) autoAdvance(b);
+    autoAdvance(b);
   });
 }
 
@@ -600,7 +600,7 @@ function showIntro(step = 0) {
   const next = root.querySelector('.next-btn');
   next.addEventListener('click', () => go(step + 1), { once: true });
   root.querySelector('.back-btn')?.addEventListener('click', () => go(step - 1));
-  if (getProgress().scholar) autoAdvance(next);
+  autoAdvance(next);
   // Swipe left to go on, right to go back.
   let x0 = null;
   root.addEventListener('pointerdown', (e) => { x0 = e.clientX; });

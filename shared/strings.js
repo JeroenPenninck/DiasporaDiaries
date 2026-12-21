@@ -244,7 +244,7 @@ export const S = {
     played: 'Played',
     play: 'Play',
     menu: 'Menu',
-    scholar: 'Scholar mode: 20-second timer, no hints, and the game moves on by itself',
+    scholar: 'Scholar mode: 20-second timer, no hints',
     autoNext: 'Next question starts automatically',
     restart: 'Start over',
     restartConfirm: 'Start over? Your discoveries and stars in this game will be erased from this browser.',
