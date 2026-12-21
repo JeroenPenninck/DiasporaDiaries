@@ -580,13 +580,14 @@ function showIntro(step = 0) {
   });
   const routesFrom = 0.3 + fresh.length * 0.15;
   s.routes.forEach((r) => map.drawRoute(r));
-  map.el.querySelectorAll('.route').forEach((r, i) => {
-    // pathLength 1: the dash animation fits every route, whatever its length on this zoomed map
-    r.setAttribute('pathLength', '1');
-    r.classList.add('drawn');
-    r.style.animationDelay = `${routesFrom + i * 0.45}s`;
-  });
   root.querySelector('.intro-map').append(map.el);
+  // Each route's real length (measurable only once the map is on the page) drives the drawing,
+  // so the animation fits every route at every zoom, in every browser.
+  map.el.querySelectorAll('.route').forEach((r, i) => {
+    r.style.setProperty('--len', `${Math.ceil(r.getTotalLength()) + 1}px`);
+    r.style.animationDelay = `${routesFrom + i * 0.45}s`;
+    r.classList.add('drawn');
+  });
   let gone = false;
   const go = (to) => {
     if (gone) return;

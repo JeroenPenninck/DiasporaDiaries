@@ -258,10 +258,11 @@ body.quiz .label { color: var(--ink-soft); }
 .intro-dots span.past { background: var(--gold); border-color: var(--gold); }
 .intro-dots span.now { background: var(--terracotta); border-color: var(--terracotta); }
 .intro-actions { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-.intro-actions .next-btn { margin-left: auto; }
+/* Next always on the right, also on the first slide where there is no Back */
+body.quiz .intro-actions .next-btn { margin-left: auto; margin-right: 0; }
 .intro-actions .btn { white-space: nowrap; }
 body.quiz .intro-card .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
-.route.drawn { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s ease-out forwards; }
+.route.drawn { stroke-dasharray: var(--len, 1200px); stroke-dashoffset: var(--len, 1200px); animation: draw 1.4s ease-out forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 /* new places pop in (hidden until their turn) */
 .intro-map .city.arrived .dot { animation-fill-mode: backwards; }
