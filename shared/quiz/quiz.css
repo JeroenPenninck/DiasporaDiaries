@@ -261,10 +261,17 @@ body.quiz .label { color: var(--ink-soft); }
 .intro-actions .next-btn { margin-left: auto; }
 .intro-actions .btn { white-space: nowrap; }
 body.quiz .intro-card .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
-.route.drawn { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 1.4s ease-out forwards; }
+.route.drawn { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s ease-out forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
+/* new places pop in (hidden until their turn) */
+.intro-map .city.arrived .dot { animation-fill-mode: backwards; }
+.intro-map .city-label.arrived { animation: label-in .45s ease-out backwards; }
+@keyframes label-in { from { opacity: 0; } }
 /* Without motion the routes are simply there (the line must not stay hidden). */
-@media (prefers-reduced-motion: reduce) { .route.drawn { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .route.drawn { stroke-dashoffset: 0; }
+  .intro-map .city.arrived .dot, .intro-map .city-label.arrived { animation: none; }
+}
 
 /* ---------- chapter select */
 .map-head { text-align: center; margin: .2rem 0 1rem; }

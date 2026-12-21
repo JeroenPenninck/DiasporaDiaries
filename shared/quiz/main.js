@@ -572,9 +572,23 @@ function showIntro(step = 0) {
   const all = [...new Set(INTRO_STEPS.flatMap((x) => x.lit))];
   const map = quiet(createMap({ places: all, focus: s.lit, labels: true, title: Q.mapHeading, aspect: INTRO_ASPECT, scale: INTRO_SCALE, names: { constantinople: 'Istanbul' } }));
   all.forEach((id) => map.setClass(id, s.lit.includes(id) ? 'done' : 'pending'));
+  // The places new on this slide pop in one by one, then the routes are drawn one after another.
+  const before = step > 0 ? INTRO_STEPS[step - 1].lit : [];
+  const fresh = s.lit.filter((id) => !before.includes(id));
+  fresh.forEach((id, i) => {
+    map.setClass(id, 'arrived');
+    const delay = `${0.2 + i * 0.15}s`;
+    map.el.querySelector(`.city[data-id="${id}"] .dot`)?.style.setProperty('animation-delay', delay);
+    map.el.querySelectorAll(`.city-label[data-label="${id}"]`).forEach((l) => l.style.setProperty('animation-delay', delay));
+  });
+  const routesFrom = 0.3 + fresh.length * 0.15;
   s.routes.forEach((r) => map.drawRoute(r));
-  // Draw the routes in one after another, as the story moves.
-  map.el.querySelectorAll('.route').forEach((r, i) => { r.classList.add('drawn'); r.style.animationDelay = `${0.3 + i * 0.45}s`; });
+  map.el.querySelectorAll('.route').forEach((r, i) => {
+    // pathLength 1: the dash animation fits every route, whatever its length on this zoomed map
+    r.setAttribute('pathLength', '1');
+    r.classList.add('drawn');
+    r.style.animationDelay = `${routesFrom + i * 0.45}s`;
+  });
   root.querySelector('.intro-map').append(map.el);
   let gone = false;
   const go = (to) => {
