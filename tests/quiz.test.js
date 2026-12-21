@@ -22,7 +22,7 @@ test('every question is complete, sourced and marked as draft', () => {
     assert.ok(Array.isArray(q.source) && q.source.length, `${q.id} has no source`);
     q.source.forEach((s) => assert.ok(s.label, `${q.id} source without label`));
     assert.ok(['draft', 'approved'].includes(q.status), `${q.id} status`);
-    (q.route || []).forEach((p) => assert.ok(PLACES[p], `${q.id} unknown place ${p}`));
+    (q.route || []).flat().forEach((p) => assert.ok(PLACES[p], `${q.id} unknown place ${p}`));
   }
 });
 
