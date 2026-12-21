@@ -28,8 +28,8 @@ const SCHOLAR_SECONDS = 20;
 const AUTO_NEXT_SECONDS = 10; // Scholar mode: the next question starts by itself after this
 
 /**
- * Scholar mode's round transition: a bar along the bottom of the screen runs down, then presses
- * Next. It pauses while a sheet ("Tell me more", the menu) is open, and stops when the player
+ * Scholar mode's round transition, after each answer and on the "Did you know?" card: a bar along
+ * the bottom of the screen runs down, then presses Next (or Continue). It pauses while a sheet ("Tell me more", the menu) is open, and stops when the player
  * moves on by hand or leaves the screen.
  */
 function autoAdvance(root, next, seconds = AUTO_NEXT_SECONDS) {
@@ -363,7 +363,8 @@ function showDidYouKnow(chapterId, shown) {
       </article>`, 'dyk');
     const b = root.querySelector('button');
     b.focus({ preventScroll: true });
-    b.addEventListener('click', resolve);
+    b.addEventListener('click', resolve, { once: true });
+    if (getProgress().scholar) autoAdvance(root, b);
   });
 }
 
