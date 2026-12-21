@@ -2,9 +2,9 @@
 
 Browser games about Sephardi migration, made for Sephardi Spaces (University of Miami). The site is static (plain HTML, CSS and JavaScript modules, no build step) and is served with GitHub Pages from the root of the `main` branch.
 
-## More Than You Know (the front page)
+## The quiz (the front page)
 
-`index.html` is **More Than You Know**, a trivia game about Sephardi culture and migration. It follows the December 2026 meeting with Dr. Shai Cohen: players often know only a little about Sephardi culture, so the game starts from something they already know (Spinoza, the poem on the Statue of Liberty, 1492) and then reveals the Sephardi story and the migration behind it.
+`index.html` is the **Diaspora Diaries** quiz (called "More Than You Know" until 21 December 2026), a trivia game about Sephardi culture and migration. It follows the December 2026 meeting with Dr. Shai Cohen: players often know only a little about Sephardi culture, so the game starts from something they already know (Spinoza, the poem on the Statue of Liberty, 1492) and then reveals the Sephardi story and the migration behind it.
 
 - **Opening:** no intro slide. Every start draws one of four openings at random: an easy first question, a Seinfeld question, a question about Gadi Eisenkot, or the Sabbath stew question. Round 1 then holds the other fixed questions (the name Sepharad, Seinfeld, Eisenkot, the Sabbath stew) and one free question in random order; round 2 opens with the "pick a door" question (three doors that all hide a Sephardi story), followed by the question behind the door the player picked. Nothing is counted. To test an opening, turn on "Developer mode" in the game's menu and pick one, or use `?open=easy`, `seinfeld`, `eisenkot` or `stew`.
 - **Rounds of 5** mix four formats: multiple choice, myth or fact, tap the map (the clue gives the reason people went there) and quick order. Difficulty adapts to the player without a level picker; a wrong answer is never punished, and the story is revealed either way. An optional Scholar mode adds a 20-second timer.
@@ -31,10 +31,10 @@ These still work at their own addresses but are no longer linked from the front 
 - `atlas.html`: **Atlas Explorer.** A map of every place linked to the 9 figures; each place shows who was born, lived, passed through or died there.
 - `guess.html`: **Whose Journey?** A migration route unfolds stop by stop and the player guesses whose life it is.
 
-`quiz.html` (the earlier address of More Than You Know) forwards to the front page.
+`quiz.html` (the earlier address of the quiz) forwards to the front page.
 
 ## Layout
-- `index.html` + `shared/quiz/`: More Than You Know
+- `index.html` + `shared/quiz/`: the quiz
   - `main.js`: the game flow (opening, rounds, reveal, intro, chapter map, journal, menu)
   - `formats/`: the four question formats
   - `adaptive.js`: adaptive difficulty and round assembly; `progress.js`: progress saved in the browser

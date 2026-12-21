@@ -1,4 +1,4 @@
-// Archival images for "More Than You Know", from Wikimedia Commons, resized and stored with the
+// Archival images for the quiz, from Wikimedia Commons, resized and stored with the
 // game (assets/quiz/) so an embed does not depend on another site. Only public-domain or
 // openly licensed files; every image keeps its credit, license and Commons page.
 // Where a likeness is uncertain or imagined, `note` says so and explains why; the note is shown

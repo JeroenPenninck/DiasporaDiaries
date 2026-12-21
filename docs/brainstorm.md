@@ -119,6 +119,8 @@ The last stop is usually about what the person left behind: of the last-stop tit
 **Caveats.** The shares come from searching the stop titles for keywords: they show trends, not a reading of all 3,753 stops. The titles reflect how the curators frame each life, which itself shows what Sephardi Spaces chooses to emphasise. To check with Dr. Cohen: whether this theme matches the center's intent.
 
 ## New direction: "More Than You Know" trivia tab (2026-12-09)
+
+**Names (2026-12-21, user's decision):** the game is called Diaspora Diaries, like the project; "More Than You Know" is dropped. The Highlights rounds are called "Who Knew?".
 After a meeting with Dr. Shai Cohen: players have a short attention span and know only a little about Sephardi culture, often food and music. The game must start from something they already know (a small win for the ego), then reveal that there is more (curiosity), so they stay and learn. Migration stays the main theme, including migration as a way to keep one's identity, and the content goes beyond the people in Sephardi Spaces to show the intellectual depth of Sephardi culture. Following one person is no longer the core; the existing tabs stay, and the idea is tried in a new tab.
 
 | Topic | Decision |

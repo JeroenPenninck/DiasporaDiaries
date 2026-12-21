@@ -1,4 +1,4 @@
-// The migration chapters of "More Than You Know". Each chapter is a place and an era on the
+// The migration chapters of the quiz. Each chapter is a place and an era on the
 // Sephardi map. `anchor` is the place id (shared/data/places.js) where its pin sits.
 // status: 'ready' = has a full set of questions, 'soon' = still being written. A chapter is playable
 // as soon as it has one question (shorter rounds until it has five); with none it shows as coming soon.

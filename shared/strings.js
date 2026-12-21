@@ -11,7 +11,7 @@ export const S = {
   tabPlay: 'Play a life',
   tabAtlas: 'Atlas Explorer',
   tabGuess: 'Whose Journey?',
-  tabQuiz: 'More Than You Know',
+  tabQuiz: 'The quiz',
   backToSetup: '← Setup',
 
   // matching hint (step 1)
@@ -185,9 +185,9 @@ export const S = {
   guessPlayAgain: 'Play again',
   guessLog: 'Stops so far',
 
-  // "More Than You Know" (the front page, index.html)
+  // The quiz (the front page, index.html)
   quiz: {
-    title: 'More Than You Know',
+    title: 'Diaspora Diaries',
     subtitle: 'Sephardi lives, ideas and journeys',
     roundTwoKicker: 'Round two',
     photoPending: 'Photo coming',
@@ -232,7 +232,7 @@ export const S = {
     playAgain: 'Play this chapter again',
     share: 'Share',
     shared: 'Copied to your clipboard.',
-    shareText: 'I got {k}/{total} in "More Than You Know", a game about Sephardi journeys. Did you know? {fact} Can you beat my score?',
+    shareText: 'I got {k}/{total} in "Diaspora Diaries", a game about Sephardi journeys. Did you know? {fact} Can you beat my score?',
     explore: 'Keep exploring on Sephardi Spaces',
     journal: 'Your discoveries',
     journalEmpty: 'Answer a question and its story is saved here.',
