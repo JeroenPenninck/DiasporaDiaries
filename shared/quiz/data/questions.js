@@ -1,4 +1,4 @@
-// Questions for "More Than You Know". Every item is a DRAFT written from the sources listed
+// Questions for the quiz. Every item is a DRAFT written from the sources listed
 // with it and still needs review by the Sephardi Spaces team (status: 'draft').
 //
 // Shared fields

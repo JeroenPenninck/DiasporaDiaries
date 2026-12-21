@@ -2,13 +2,13 @@
 
 Browser games about Sephardi migration, made for Sephardi Spaces (University of Miami). The site is static (plain HTML, CSS and JavaScript modules, no build step) and is served with GitHub Pages from the root of the `main` branch.
 
-## More Than You Know (the front page)
+## The quiz (the front page)
 
-`index.html` is **More Than You Know**, a trivia game about Sephardi culture and migration. It follows the December 2026 meeting with Dr. Shai Cohen: players often know only a little about Sephardi culture, so the game starts from something they already know (Spinoza, the poem on the Statue of Liberty, 1492) and then reveals the Sephardi story and the migration behind it.
+`index.html` is the **Diaspora Diaries** quiz (called "More Than You Know" until 21 December 2026), a trivia game about Sephardi culture and migration. It follows the December 2026 meeting with Dr. Shai Cohen: players often know only a little about Sephardi culture, so the game starts from something they already know (Spinoza, the poem on the Statue of Liberty, 1492) and then reveals the Sephardi story and the migration behind it.
 
 - **Opening:** no intro slide. Every start draws one of four openings at random: an easy first question, a Seinfeld question, a question about Gadi Eisenkot, or the Sabbath stew question. Round 1 then holds the other fixed questions (the name Sepharad, Seinfeld, Eisenkot, the Sabbath stew) and one free question in random order; round 2 opens with the "pick a door" question (three doors that all hide a Sephardi story), followed by the question behind the door the player picked. Nothing is counted. To test an opening, turn on "Developer mode" in the game's menu and pick one, or use `?open=easy`, `seinfeld`, `eisenkot` or `stew`.
 - **Rounds of 5** mix four formats: multiple choice, myth or fact, tap the map (the clue gives the reason people went there) and quick order. Difficulty adapts to the player without a level picker; a wrong answer is never punished, and the story is revealed either way. An optional Scholar mode adds a 20-second timer.
-- **Structure:** a Highlights round, then a short migration intro, then a map of ten chapters that together cover the whole Sephardi story: Sepharad before 1492, Convert or leave, The Dutch Jerusalem, Italy: ghettos and free ports, The Ottoman refuge, New World, North Africa & the Middle East, Emigration and the Shoah, 1948 and after, and Sephardim today. Two are playable (The Dutch Jerusalem, New World); the others are marked "coming soon" and are written one at a time.
+- **Structure:** two opening "Who Knew?" rounds (`highlights` in the code) with a short migration intro in between, then a map of ten chapters that together cover the whole Sephardi story: Sepharad before 1492, Convert or leave, The Dutch Jerusalem, Italy: ghettos and free ports, The Ottoman refuge, New World, North Africa & the Middle East, Emigration and the Shoah, 1948 and after, and Sephardim today. Two are playable (The Dutch Jerusalem, New World); the others are marked "coming soon" and are written one at a time.
 - **Depth on demand:** "Tell me more" opens the full story inside the game, and every story is kept in a journal with its sources. Links to Sephardi Spaces appear only in the journal and on round-end screens, so players are not sent away mid-round.
 - **Classifications:** questions about a person or community carry the classification used by the Sephardi Spaces Archive (Western, Eastern, Mizrahi, North African or Iberian Sephardi, Crypto-Sephardi (Converso Legacy), Other Sephardi), shown on the question card; in Scholar mode only after answering. They are in `shared/quiz/data/classifications.js`, with the Archive profile id where the person is in the Archive.
 - **Images:** archival images from Wikimedia Commons (public domain or openly licensed), each with caption, credit and license. Where a likeness is uncertain or imagined (Columbus, Maimonides, Rembrandt's 1636 "Menasseh"), a note under the image explains why.
@@ -31,10 +31,10 @@ These still work at their own addresses but are no longer linked from the front 
 - `atlas.html`: **Atlas Explorer.** A map of every place linked to the 9 figures; each place shows who was born, lived, passed through or died there.
 - `guess.html`: **Whose Journey?** A migration route unfolds stop by stop and the player guesses whose life it is.
 
-`quiz.html` (the earlier address of More Than You Know) forwards to the front page.
+`quiz.html` (the earlier address of the quiz) forwards to the front page.
 
 ## Layout
-- `index.html` + `shared/quiz/`: More Than You Know
+- `index.html` + `shared/quiz/`: the quiz
   - `main.js`: the game flow (opening, rounds, reveal, intro, chapter map, journal, menu)
   - `formats/`: the four question formats
   - `adaptive.js`: adaptive difficulty and round assembly; `progress.js`: progress saved in the browser

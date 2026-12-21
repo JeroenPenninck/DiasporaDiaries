@@ -1,4 +1,4 @@
-// Progress of "More Than You Know", kept in this browser only.
+// Progress of the quiz, kept in this browser only.
 
 const KEY = 'dd.quiz.v1';
 

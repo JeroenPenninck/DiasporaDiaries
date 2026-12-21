@@ -1,4 +1,4 @@
-// Labels for "More Than You Know": the classifications of the Sephardi Spaces Archive
+// Labels for the quiz: the classifications of the Sephardi Spaces Archive
 // (https://sepharad.miami.edu/archive/), used as is so the game and the site speak the same
 // language. Each question about a person or a community gets one; questions about a concept or an
 // event (1492, the citizenship laws, the timelines, the name "Sepharad") get none.

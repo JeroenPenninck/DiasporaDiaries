@@ -1,4 +1,4 @@
-// "More Than You Know": the Sephardi migration trivia game.
+// Diaspora Diaries, the quiz: the Sephardi migration trivia game.
 // Flow: opening (easy first question | Seinfeld first | Eisenkot first | stew first | puzzle first; at random) →
 // Highlights round 1 → journey slides → Highlights round 2, opened by the doors → migration intro →
 // chapter map → chapter rounds of 5 → round end → … ; a journal keeps every discovery.
