@@ -5,7 +5,7 @@
 
 export const HIGHLIGHTS = {
   id: 'highlights',
-  title: 'Highlights',
+  title: 'Who Knew?', // called Highlights in the code (user, 2026-12-21)
   era: 'Surprising facts and general knowledge',
   status: 'ready',
 };
