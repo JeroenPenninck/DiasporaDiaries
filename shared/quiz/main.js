@@ -195,12 +195,18 @@ function quiet(map) {
   return map;
 }
 
+/** A question's route: one path of place ids, or a list of paths (e.g. two parents from two cities). */
+function paths(route) {
+  if (!route?.length) return [];
+  return Array.isArray(route[0]) ? route : [route];
+}
+
 function routeMap(route, extraCls = '') {
   if (!route?.length) return null;
-  const places = [...new Set(route)];
+  const places = [...new Set(paths(route).flat())];
   const map = createMap({ places, labels: true, title: S.quiz.mapHeading });
   places.forEach((id) => map.setClass(id, 'done'));
-  if (route.length > 1) map.drawRoute(route);
+  paths(route).forEach((r) => { if (r.length > 1) map.drawRoute(r); });
   quiet(map);
   map.el.classList.add('mini-map');
   if (extraCls) map.el.classList.add(extraCls);
@@ -502,11 +508,11 @@ function showRoundEnd(chapter, asked, stars) {
     </article>`, 'round-end');
   wireMenu(root);
   // Light up every stop of this round's stories.
-  const places = [...new Set(asked.flatMap((q) => [...(q.route || []), ...(q.format === 'map' ? [q.answer] : [])]))];
+  const places = [...new Set(asked.flatMap((q) => [...paths(q.route).flat(), ...(q.format === 'map' ? [q.answer] : [])]))];
   if (places.length) {
     const map = createMap({ places, title: Q.mapHeading });
     places.forEach((id) => map.setClass(id, 'done'));
-    asked.forEach((q) => { if (q.route?.length > 1) map.drawRoute(q.route); });
+    asked.forEach((q) => paths(q.route).forEach((r) => { if (r.length > 1) map.drawRoute(r); }));
     quiet(map);
     map.el.classList.add('lit-map');
     root.querySelector('.end-map').append(map.el);

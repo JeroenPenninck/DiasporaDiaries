@@ -11,6 +11,8 @@ export const PLACES = {
   seville: { name: 'Seville', lat: 37.39, lon: -5.99, country: 'ES', dy: 1 },
   fez: { name: 'Fez', lat: 34.03, lon: -5.0, country: 'MA', dy: 1 },
   safi: { name: 'Safi', lat: 32.30, lon: -9.24, country: 'MA', dx: -1, dy: 1 },
+  marrakesh: { name: 'Marrakesh', lat: 31.63, lon: -7.99, country: 'MA', dy: 1 },
+  casablanca: { name: 'Casablanca', lat: 33.57, lon: -7.59, country: 'MA', dx: -1 },
   tetouan: { name: 'Tetouan', lat: 35.57, lon: -5.37, country: 'MA', dx: 1 },
   antwerp: { name: 'Antwerp', lat: 51.22, lon: 4.4, country: 'BE', dx: 1, dy: 1 },
   middelburg: { name: 'Middelburg', lat: 51.5, lon: 3.61, country: 'NL', dx: -1, dy: 1 },

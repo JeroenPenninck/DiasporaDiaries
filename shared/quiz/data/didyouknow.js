@@ -1,15 +1,16 @@
 // "Did you know?" cards, shown once per round after the third question. Drafts with sources.
+// Highlights has none: its factoids live in their own chapters (user, 2026-12-21).
 
 export const DID_YOU_KNOW = [
   {
     id: 'dyk-guide',
-    chapter: 'highlights',
+    chapter: 'sepharad',
     text: 'Maimonides wrote his Guide for the Perplexed in Judeo-Arabic: Arabic written in Hebrew letters.',
     source: [{ label: 'Stanford Encyclopedia of Philosophy, "Maimonides"', url: 'https://plato.stanford.edu/entries/maimonides/' }],
   },
   {
     id: 'dyk-columbus-prologue',
-    chapter: 'highlights',
+    chapter: 'expulsion',
     text: 'The prologue of Columbus\'s journal of 1492 mentions the expulsion of the Jews from Spain, just before his own orders to sail.',
     source: [{ label: 'Journal of Columbus (Las Casas transcription), Medieval Sourcebook', url: 'https://fordham.edu/Halsall/source/columbus1.asp' }],
   },
