@@ -253,11 +253,14 @@ export const S = {
     intro: [
       { title: 'Sepharad', text: 'The Hebrew name for Iberia. For more than a thousand years Spain and Portugal were home to one of the great Jewish cultures: poets, philosophers, physicians and scholars.' },
       { title: 'Convert or leave', text: '1492 in Spain, 1497 in Portugal. Many left in order to stay who they were. Others converted, and some of their descendants would return to Judaism generations later, far away.' },
-      { title: 'From there, a world', text: 'Fez, Salonica, Amsterdam, Istanbul, Curaçao, New York… The exiles rebuilt Sepharad beside older Jewish communities of North Africa and the Middle East. Many of these took up the Sephardi rite, so "Sephardi" and "Mizrahi" are often used interchangeably: they overlap, but they are not the same. Each place changed them, and they changed each place.' },
+      { title: 'From there, a world', text: 'Fez, Salonica, Amsterdam, Istanbul, Curaçao, New York… The exiles rebuilt Sepharad in new homes. Each place changed them, and they changed each place.' },
+      { title: 'Sephardi and Mizrahi', text: 'In North Africa and the Middle East, the exiles joined older Jewish communities, and many of these took up the Sephardi rite. So "Sephardi" and "Mizrahi" are often used interchangeably: they overlap, but they are not the same.' },
     ],
     introNext: 'Next',
     introDone: 'Open the map',
-    introToRoundTwo: 'Next',
+    introToRoundTwo: 'Start round two',
+    introBack: 'Back',
+    introStep: '{n} of {total}',
   },
 };
 

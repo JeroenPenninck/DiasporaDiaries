@@ -97,7 +97,7 @@ body.quiz .btn.ghost:hover { background: rgba(214,178,94,.1); }
   box-shadow: 0 14px 40px rgba(0,0,0,.35), 0 0 0 6px rgba(214,178,94,.12);
   text-align: center;
 }
-.q-card::before, .dyk-card::before, .end-card::before {
+.q-card::before, .dyk-card::before, .end-card::before, .intro-card::before {
   /* inner arch line */
   content: ""; position: absolute; inset: 8px; pointer-events: none;
   border: 1px solid rgba(156,122,50,.45);
@@ -244,16 +244,27 @@ body.quiz .label { color: var(--ink-soft); }
 .journal .explore, .journal .explore .label { border-color: rgba(214,178,94,.35); color: var(--gold-soft); }
 .journal .explore a { color: var(--gold-soft); }
 
-/* ---------- intro */
-.intro { display: grid; gap: 1rem; }
-.intro-card { text-align: left; padding: 1.4rem 1.3rem; border-radius: 1rem; }
-.intro-card h1 { color: var(--terracotta); font-size: 2rem; margin: .2rem 0 .4rem; }
-.intro-card p { font-size: 1.1rem; }
-.intro-step { display: flex; gap: .35rem; margin: 0; }
-.intro-step span { width: 1.6rem; height: .25rem; background: #d9c79a; border-radius: 2px; }
-.intro-step span.now { background: var(--terracotta); }
-.route.drawn { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 1.6s ease-out forwards; }
+/* ---------- intro: the journey slides. One steady stage: the map keeps its place on every slide. */
+.intro { display: grid; gap: 1rem; align-content: start; }
+.intro-map .map { box-shadow: 0 14px 40px rgba(0,0,0,.35), 0 0 0 6px rgba(214,178,94,.12); }
+.intro-card { text-align: left; padding: 2.6rem 1.4rem 1.3rem; margin-top: .6rem; }
+.intro-rosette { position: absolute; top: .55rem; left: 50%; transform: translateX(-50%); width: 1.9rem; height: 1.9rem; color: var(--terracotta); }
+.intro-rosette .rosette { width: 100%; height: 100%; }
+.intro-card h1 { color: var(--terracotta-text); font-size: 1.9rem; margin: .1rem 0 .4rem; text-align: center; }
+.intro-text { font-size: 1.1rem; line-height: 1.5; margin: 0 0 .9rem; }
+.intro-step { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: 0; color: var(--ink-soft); font-size: .9rem; }
+.intro-dots { display: flex; gap: .3rem; }
+.intro-dots span { width: .6rem; height: .6rem; transform: rotate(45deg); border-radius: 2px; border: 1px solid var(--gold-line); }
+.intro-dots span.past { background: var(--gold); border-color: var(--gold); }
+.intro-dots span.now { background: var(--terracotta); border-color: var(--terracotta); }
+.intro-actions { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.intro-actions .next-btn { margin-left: auto; }
+.intro-actions .btn { white-space: nowrap; }
+body.quiz .intro-card .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
+.route.drawn { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 1.4s ease-out forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
+/* Without motion the routes are simply there (the line must not stay hidden). */
+@media (prefers-reduced-motion: reduce) { .route.drawn { stroke-dashoffset: 0; } }
 
 /* ---------- chapter select */
 .map-head { text-align: center; margin: .2rem 0 1rem; }
@@ -319,7 +330,8 @@ body.quiz .sheet .btn.ghost:hover, body.quiz .end-card .btn.ghost:hover { backgr
 @media (min-width: 48rem) {
   .stage { padding-top: 1.5rem; }
   .q-card, .dyk-card, .end-card { padding-left: 2.4rem; padding-right: 2.4rem; }
-  .intro { grid-template-columns: 1.4fr 1fr; align-items: center; }
+  /* tablets: map on top, card below at a comfortable width */
+  .intro-card { max-width: 40rem; width: 100%; margin: .6rem auto 0; }
 }
 @media (max-width: 26rem) {
   .doors { gap: .45rem; }
@@ -383,7 +395,11 @@ body.quiz .label { text-transform: none; letter-spacing: 0; font-style: italic; 
 @media (min-width: 64rem) {
   .stage { max-width: 78rem; padding-left: 2rem; padding-right: 2rem; }
   /* screens that read best as one column keep a comfortable width */
-  .screen.opening, .screen.dyk, .screen.journal, .screen.intro { max-width: 60rem; margin: 0 auto; }
+  .screen.opening, .screen.dyk, .screen.journal { max-width: 60rem; margin: 0 auto; }
+  /* desktop: side by side and centred; the map is the taller column, so it never moves */
+  .screen.intro { max-width: 74rem; margin: 0 auto; min-height: calc(100dvh - 4rem); align-content: center;
+    grid-template-columns: 1.5fr 1fr; align-items: center; gap: 1.8rem; }
+  .screen.intro .intro-card { margin: 0; max-width: none; }
   .screen.journal { max-width: 52rem; }
 
   /* ---- question: card centred until answered, then question and answer side by side */

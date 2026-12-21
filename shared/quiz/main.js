@@ -536,45 +536,69 @@ function showRoundEnd(chapter, asked, stars) {
 
 // ------------------------------------------------------------------ migration intro
 
+// Each slide zooms to its own places (`lit`); its routes are drawn in one after another.
 const INTRO_STEPS = [
   { lit: ['cordoba', 'seville', 'lisbon'], routes: [] },
   { lit: ['seville', 'lisbon', 'fez'], routes: [['seville', 'lisbon'], ['seville', 'fez']] },
-  { lit: ['seville', 'lisbon', 'amsterdam', 'salonica', 'constantinople', 'curacao', 'newyork', 'baghdad', 'fez'],
-    routes: [['lisbon', 'amsterdam'], ['seville', 'salonica'], ['seville', 'constantinople'], ['amsterdam', 'curacao'], ['amsterdam', 'newyork']] },
+  { lit: ['seville', 'lisbon', 'amsterdam', 'salonica', 'constantinople', 'curacao', 'newyork', 'fez'],
+    routes: [['seville', 'fez'], ['seville', 'salonica'], ['seville', 'constantinople'], ['lisbon', 'amsterdam'], ['amsterdam', 'curacao'], ['amsterdam', 'newyork']] },
+  // Fez and Aleppo: older communities that Sephardi exiles joined (Aleppo: Encyclopaedia Judaica).
+  { lit: ['seville', 'fez', 'aleppo'], routes: [['seville', 'fez'], ['seville', 'aleppo']] },
 ];
+const INTRO_ASPECT = 2; // taller than the default map, yet wide enough for the whole world on slide 3
+const INTRO_SCALE = 1.7; // dots and labels large enough to read at that size
 
 function showIntro(step = 0) {
   highlightsNow = false;
   const card = Q.intro[step];
-  const last = step === Q.intro.length - 1;
+  const total = Q.intro.length;
+  const last = step === total - 1;
   const toRoundTwo = Boolean(getProgress().firstRound);
+  const nextLabel = last ? (toRoundTwo ? Q.introToRoundTwo : Q.introDone) : Q.introNext;
   const root = show(`
     <div class="intro-map"></div>
     <article class="intro-card">
-      <p class="intro-step" aria-hidden="true">${Q.intro.map((_, i) => `<span class="${i === step ? 'now' : ''}"></span>`).join('')}</p>
+      <div class="intro-rosette">${rosette()}</div>
+      <p class="intro-step"><span class="intro-dots" aria-hidden="true">${Q.intro.map((_, i) => `<span class="${i === step ? 'now' : i < step ? 'past' : ''}"></span>`).join('')}</span>
+        <span class="intro-count">${esc(t(Q.introStep, { n: step + 1, total }))}</span></p>
       <h1 data-autofocus>${esc(card.title)}</h1>
-      <p>${esc(card.text)}</p>
-      <button type="button" class="btn primary">${esc(last ? (toRoundTwo ? Q.introToRoundTwo : Q.introDone) : Q.introNext)}</button>
+      <p class="intro-text">${esc(card.text)}</p>
+      <div class="intro-actions">
+        ${step > 0 ? `<button type="button" class="btn ghost back-btn">${esc(Q.introBack)}</button>` : ''}
+        <button type="button" class="btn primary next-btn">${esc(nextLabel)}</button>
+      </div>
     </article>`, 'intro');
-  const all = [...new Set(INTRO_STEPS.flatMap((s) => s.lit))];
-  const map = quiet(createMap({ places: all, labels: true, title: Q.mapHeading }));
   const s = INTRO_STEPS[step];
+  const all = [...new Set(INTRO_STEPS.flatMap((x) => x.lit))];
+  const map = quiet(createMap({ places: all, focus: s.lit, labels: true, title: Q.mapHeading, aspect: INTRO_ASPECT, scale: INTRO_SCALE, names: { constantinople: 'Istanbul' } }));
   all.forEach((id) => map.setClass(id, s.lit.includes(id) ? 'done' : 'pending'));
   s.routes.forEach((r) => map.drawRoute(r));
-  map.el.querySelectorAll('.route').forEach((r) => r.classList.add('drawn'));
+  // Draw the routes in one after another, as the story moves.
+  map.el.querySelectorAll('.route').forEach((r, i) => { r.classList.add('drawn'); r.style.animationDelay = `${0.3 + i * 0.45}s`; });
   root.querySelector('.intro-map').append(map.el);
-  const go = () => {
+  let gone = false;
+  const go = (to) => {
+    if (gone) return;
+    gone = true;
+    if (to < step) { showIntro(to); return; }
     if (!last) { showIntro(step + 1); return; }
     update((p) => { p.introSeen = true; });
     if (toRoundTwo) playSecondRound(); else showChapterMap();
   };
-  const next = root.querySelector('.intro-card button');
-  next.addEventListener('click', go, { once: true });
+  const next = root.querySelector('.next-btn');
+  next.addEventListener('click', () => go(step + 1), { once: true });
+  root.querySelector('.back-btn')?.addEventListener('click', () => go(step - 1));
   if (getProgress().scholar) autoAdvance(next);
-  // Swipe left to go on.
+  // Swipe left to go on, right to go back.
   let x0 = null;
   root.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
-  root.addEventListener('pointerup', (e) => { if (x0 !== null && x0 - e.clientX > 60) go(); x0 = null; });
+  root.addEventListener('pointerup', (e) => {
+    if (x0 === null) return;
+    const dx = x0 - e.clientX;
+    x0 = null;
+    if (dx > 60) go(step + 1);
+    else if (dx < -60 && step > 0) go(step - 1);
+  });
 }
 
 // ------------------------------------------------------------------ chapter map
