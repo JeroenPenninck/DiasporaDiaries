@@ -10,7 +10,9 @@
 //   more        the "Tell me more" text (in-game overlay)
 //   quote       optional documented words: { text, cite }
 //   route       place ids (shared/data/places.js) drawn on the reveal map, in order
-//   source      [{ label, url? }]; urls appear only in the journal
+//   source      [{ label, url?, notRead? }]; urls appear only in the journal. Never cite Wikipedia or
+//               Wiktionary: cite the works they rely on. notRead: true marks a print or paywalled work
+//               taken from Wikipedia's footnotes without being read (not shown to players).
 // Per format
 //   choice: options [3 strings], answer (index)
 //   myth:   answer ('fact' | 'myth'), verdict (optional label instead of plain Myth/Fact)
@@ -281,7 +283,8 @@ export const QUESTIONS = [
     source: [
       { label: 'The New York Times, "The Paper Trail of Jerry Seinfeld Leads Back to Ellis Island and Beyond" (24 April 2009)', url: 'https://www.nytimes.com/2009/04/24/nyregion/24records.html' },
       { label: 'The New York Times, City Room, "Seinfeld\'s Back Story, About Something" (23 April 2009)', url: 'https://cityroom.blogs.nytimes.com/2009/04/23/seinfelds-back-story-about-something/' },
-      { label: 'Wikipedia, "Syrian Jews"', url: 'https://en.wikipedia.org/wiki/Syrian_Jews' },
+      { label: 'Yaron Harel, "The Controversy over Rabbi Ephraim Laniado\'s Inheritance of the Rabbinate in Aleppo", Jewish History 13 (1999), p. 83', url: 'https://doi.org/10.1007/BF02337431', notRead: true },
+      { label: 'Encyclopaedia Judaica, 2nd ed., "Aleppo", via Encyclopedia.com', url: 'https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/aleppo' },
     ],
   },
   {
@@ -299,7 +302,13 @@ export const QUESTIONS = [
     route: ['safi', 'tiberias', 'eilat'],
     source: [
       { label: 'Sephardi Spaces Archive, "Gadi Eisenkot"', url: 'https://sepharad.miami.edu/character/320/' },
-      { label: 'Wikipedia, "Gadi Eisenkot"', url: 'https://en.wikipedia.org/wiki/Gadi_Eisenkot' },
+      { label: 'Cindy Riechau, "Woher der deutsch klingende Name Eisenkot stammt – und was er bedeutet", Jüdische Allgemeine (December 2026)', url: 'https://www.juedische-allgemeine.de/israel/woher-der-deutsch-klingende-name-eisenkot-stammt-und-was-er-bedeutet/' },
+      { label: 'JNS, "Eisenkot\'s premiership has special meaning for Morocco, says King Mohammed VI" (13 December 2026)', url: 'https://www.jns.org/news/israel-news/eisenkots-premiership-has-special-meaning-for-morocco-says-king-mohammed-vi' },
+      { label: 'ANU Museum of the Jewish People, family name database, "Azencot"', url: 'https://dbs.anumuseum.org.il/skn/en/c6/e249122/Family_Name/AZENCOT' },
+      { label: 'Judy Maltz, "In Eilat, Gadi Eisenkot Has the Hometown Advantage", Haaretz (15 October 2026)', url: 'https://www.haaretz.com/israel-news/elections/2026-10-15/ty-article-magazine/.premium/in-eilat-gadi-eisenkot-has-the-hometown-advantage-can-he-shake-netanyahu/000001a1-2b43-d5c3-a5a9-2fffaa680000', notRead: true },
+      { label: 'Mitch Ginsburg, "Maj. Gen. Gadi Eisenkot to be named 21st commander of IDF", Times of Israel (28 November 2014)', url: 'https://www.timesofisrael.com/maj-gen-gadi-eizenkot-to-be-named-21st-commander-of-idf/' },
+      { label: 'Ynetnews, "Gadi Eisenkot becomes Israel\'s 15th prime minister in 58-50 Knesset vote" (10 December 2026)', url: 'https://ynetnews.com/article/sy9fswug7e' },
+      { label: 'Mohammad Mansour, "Rise of Eisenkot, Israel\'s first Mizrahi premier, not an \'Obama moment\'", Al Jazeera (11 December 2026)', url: 'https://www.aljazeera.com/news/2026/12/11/rise-of-eisenkot-israels-first-mizrahi-premier-not-an-obama-moment' },
     ],
   },
   {
@@ -319,23 +328,20 @@ export const QUESTIONS = [
     more: 'The same dish under four names: meat, chickpeas, potatoes and whole eggs, sealed before Shabbat and cooked slowly overnight so it can be eaten hot on Saturday without lighting a fire.\n• Hamin: Hebrew for "hot"; the general Sephardi and Israeli name.\n• Dafina: from Arabic for "covered" or "buried", after the pots buried in the embers; the Moroccan name. In medieval Spain it was called adafina, and in northern Morocco, around Tangier and Tetouan, it still is.\n• Skhina: from Arabic for "hot", a word-for-word translation of hamin; the other common name in Morocco.\n• Tfina: the name used by the Jews of Tunisia and Libya, from the same Arabic word as dafina. A well-known Tunisian version is tfina pkaila, with spinach or chard fried slowly until almost black, meat and white beans.\nOther local names: Iraqi Jews make t\'bit (also tebit, from Arabic for "leaving overnight"), a whole chicken stuffed with rice, and their relatives in India call it hameem; Bukharan Jews make oshi sabo (osh savo), a "meal in a pot" with meat, rice, vegetables and fruit; the Jews of Shiraz in Persia make khaleh bibi, "aunt-grandmother"; Egyptian Jews made ferik, with green wheat; Persian Jews also eat haleem on Shabbat, really a different dish, a slow-cooked porridge of wheat or barley, lentils and meat, eaten in its place; and in Spain hamin was also called trasnochado, "overnighted".\nAnd cholent? That\'s the Ashkenazi relative of the dish. It grew out of hamin among the Jews of France and Germany and spread across Central and Eastern Europe. Same idea, same overnight cooking for Shabbat, but usually with beans and barley instead of chickpeas. It isn\'t Sephardi, so it wasn\'t one of the options.',
     route: [],
     source: [
-      { label: 'Wikipedia, "Hamin"', url: 'https://en.wikipedia.org/wiki/Hamin' },
-      { label: 'Wikipedia, "Sabbath stew"', url: 'https://en.wikipedia.org/wiki/Sabbath_stew' },
-      { label: 'Wikipedia, "Moroccan Jews" (cuisine)', url: 'https://en.wikipedia.org/wiki/Moroccan_Jews' },
-      { label: 'Wikipedia, "Sephardic Jewish cuisine"', url: 'https://en.wikipedia.org/wiki/Sephardic_Jewish_cuisine' },
-      { label: 'Wikipedia, "Regional cuisines of medieval Europe" (adafina)', url: 'https://en.wikipedia.org/wiki/Regional_cuisines_of_medieval_Europe' },
-      { label: 'Wikipedia, "Pkaila"', url: 'https://en.wikipedia.org/wiki/Pkaila' },
       { label: 'My Jewish Learning (The Nosher), "Tfina Pkaila Is the Ultimate Tunisian Jewish Comfort Food"', url: 'https://www.myjewishlearning.com/the-nosher/tfina-pkaila-is-the-ultimate-tunisian-jewish-comfort-food/' },
       { label: 'Taste of Jewish Culture, "T\'fina Pkaila: Something Old-New for the New Year"', url: 'https://www.tasteofjew.com/tfina-pkaila-old-new-year/' },
-      { label: 'Wikipedia, "Bukharan Jewish cuisine"', url: 'https://en.wikipedia.org/wiki/Bukharan_Jewish_cuisine' },
-      { label: 'Wikipedia, "Haleem"', url: 'https://en.wikipedia.org/wiki/Haleem' },
-      { label: 'Hebrew Wikipedia, "חמין" (names of the dish, citing Claudia Roden, The Book of Jewish Food, and Gil Marks, Encyclopedia of Jewish Food)', url: 'https://he.wikipedia.org/wiki/%D7%97%D7%9E%D7%99%D7%9F' },
       { label: 'Joel Haber, "Persian (Shirazi) Khalebibi", ReformJudaism.org (2019)', url: 'https://reformjudaism.org/reform-jewish-life/food-recipes/persian-shirazi-khalebibi' },
       { label: 'Yaëlle Azagury, "Adafina Brings Alive Childhood Memories from Tangier" (2022)', url: 'https://yaelleazagury.com/2022/06/12/adafina/' },
       { label: 'eSefarad, "Recetas de Tetuán por Raquel Moryoussef de Fhima: Adafina"', url: 'https://esefarad.com/recetas-de-tetuan-por-raquel-moryoussef-de-fhima-adafina/' },
       { label: 'Elli Benaiah, "Recalling the legacy of Muslim cooks in Calcutta\'s Jewish homes", Scroll.in (2026)', url: 'https://scroll.in/article/1091056/as-a-new-lunar-month-begins-recalling-the-legacy-of-muslim-cooks-in-calcuttas-jewish-homes' },
       { label: 'Javier Zafra, "La dafina, adafina, hamin, caliente o trasnochada", Red de Juderías de España (2024)', url: 'https://saboresdesefarad.com/la-dafina-adafina-hamin-caliente-o-trasnochada/' },
-      { label: 'Wikipedia, "Cholent"', url: 'https://en.wikipedia.org/wiki/Cholent' },
+      { label: 'Joel Haber, Chulent & Hamin: The Ultimate Jewish Comfort Food, Taste of Jewish Culture e-book (2022)', url: 'https://www.tasteofjew.com/wp-content/uploads/2022/09/Chulent-Hamin.pdf' },
+      { label: 'Ana Gómez-Bravo, "Adafina: The Classic Sephardic Sabbath Stew", The Converso Cookbook, UW Stroum Center for Jewish Studies (2014)', url: 'https://jewishstudies.washington.edu/converso-cookbook/adafina' },
+      { label: 'Gil Marks, Encyclopedia of Jewish Food (2010), "Cholent", p. 40', notRead: true },
+      { label: 'Gil Marks, Encyclopedia of Jewish Food (2010), "Tebit", p. 586', notRead: true },
+      { label: 'John M. Efron, All Consuming: Germans, Jews, and the Meaning of Meat, Stanford University Press, 2025, p. 175', notRead: true },
+      { label: 'Jewish Food Society, "T\'bit: whole chicken stuffed with rice and spices"', url: 'https://www.jewishfoodsociety.org/recipes/tbit-whole-chicken-stuffed-with-rice-and-spices' },
+      { label: 'Ynet, oshi sabo recipe (Hebrew)', url: 'http://www.ynet.co.il/articles/0,7340,L-3040677,00.html', notRead: true },
     ],
   },
 
@@ -353,8 +359,12 @@ export const QUESTIONS = [
     more: 'After the expulsions from Spain and Portugal, so many Sephardi Jews settled in Ottoman Salonica that by 1519 they were 56% of its people, and by 1613 68%. They led the city\'s trade, and shipping and business stopped on Saturday, the Jewish Sabbath. That world ended in the Holocaust: from March 1943 the Germans deported most of the city\'s Jews, mainly to Auschwitz, where nearly all were murdered. The Sabbath still shapes business in some places today: in Antwerp\'s diamond district, where many dealers are Orthodox Jews, much of the trade stops on Saturdays.',
     route: ['seville', 'salonica'],
     source: [
-      { label: 'Wikipedia, "History of the Jews in Thessaloniki" (citing Gilles Veinstein, Salonique 1850–1918)', url: 'https://en.wikipedia.org/wiki/History_of_the_Jews_in_Thessaloniki' },
-      { label: 'Wikipedia, "Antwerp diamond district"', url: 'https://en.wikipedia.org/wiki/Antwerp_diamond_district' },
+      { label: 'Gilles Veinstein (ed.), Salonique 1850–1918, la « ville des Juifs » et le réveil des Balkans, Autrement, 1992, pp. 42–45', notRead: true },
+      { label: 'Minna Rozen, Facing the Sea: The Jews of Salonika in the Ottoman Era (1430–1912), 2011, pp. 4, 43', url: 'http://minnarozen.co.il/documents/facing%20the%20sea%202.pdf' },
+      { label: 'Mark Mazower, Salonica, City of Ghosts: Christians, Muslims and Jews 1430–1950, HarperCollins, 2004, Introduction', url: 'https://archive.org/details/salonicacityofgh00mazo' },
+      { label: 'United States Holocaust Memorial Museum, Holocaust Encyclopedia, "Salonika"', url: 'https://encyclopedia.ushmm.org/content/en/article/salonika' },
+      { label: 'Dan Bilefsky, "Indians Unseat Antwerp\'s Jews As the Biggest Diamond Traders", The Wall Street Journal (27 May 2003)' },
+      { label: 'Ben G. Frank, A Travel Guide to Jewish Europe, Pelican, 1992, p. 311', url: 'https://books.google.com/books?id=5azmtjTEQW4C&pg=PA311', notRead: true },
     ],
   },
 
@@ -415,7 +425,8 @@ export const QUESTIONS = [
     more: 'The exiles began arriving after 1492. By 1519 Jews were already 56% of the city, and by 1613 68%.',
     route: ['salonica'],
     source: [
-      { label: 'Wikipedia, "History of the Jews in Thessaloniki" (citing Gilles Veinstein)', url: 'https://en.wikipedia.org/wiki/History_of_the_Jews_in_Thessaloniki' },
+      { label: 'Gilles Veinstein (ed.), Salonique 1850–1918, la « ville des Juifs » et le réveil des Balkans, Autrement, 1992, pp. 42–45', notRead: true },
+      { label: 'Minna Rozen, Facing the Sea: The Jews of Salonika in the Ottoman Era (1430–1912), 2011, p. 4', url: 'http://minnarozen.co.il/documents/facing%20the%20sea%202.pdf' },
     ],
   },
 
@@ -489,8 +500,11 @@ export const QUESTIONS = [
     source: [
       { label: 'Sephardi Spaces, Ondas de Sefarad: "Los guisados de la berenjena"', url: 'https://sepharad.miami.edu/music/' },
       { label: 'Gerard Edery, The Ladino Song Project (lyrics and translation)', url: 'https://www.gerardedery.com/the-ladino-song-project' },
-      { label: 'Wiktionary, "bava" (grandma), "handrajo" (eggplant pastry filling), "almodrote"; Wikipedia, "Haminados" and "Dolma" (corrections to the translation)', url: 'https://en.wiktionary.org/wiki/handrajo' },
       { label: 'Wikimedia Commons, "Los guisados de la berengena. Música sefardí. Emilio Villalba & Sephardica" (CC BY)', url: 'https://commons.wikimedia.org/wiki/File:Los_guisados_de_la_berengena._M%C3%BAsica_sefard%C3%AD._Emilio_Villalba_%26_Sephardica.webm' },
+      { label: 'Trezoro de la Lengua Djudeoespanyola, Instituto Maale Adumim: "vavá", "handrajo", "almodrote", "enhaminado", "guevo", "dolmá", "merendjena", "kavakar" (corrections to the translation)', url: 'https://folkmasa.org/milon/yachad2.php?mishtane=handrajo' },
+      { label: 'Sarah Lohman, "Huevos Haminados: Seven Hour Eggs", American Jewish Historical Society (2021)', url: 'https://ajhs.org/huevos-haminados-seven-hour-eggs/' },
+      { label: 'Joel Haber, "The Long History of Huevos Haminados, Slow-Cooked Sephardi Eggs", The Nosher, My Jewish Learning (2020)', url: 'https://www.myjewishlearning.com/the-nosher/the-long-history-of-huevos-haminados-slow-cooked-sephardi-eggs/' },
+      { label: 'James W. Redhouse, A Turkish and English Lexicon (1890), "dolma", pp. 1261–62', url: 'https://books.google.com/books?id=mms7AQAAMAAJ&pg=PA1261' },
     ],
   },
 
@@ -531,10 +545,14 @@ export const QUESTIONS = [
     source: [
       { label: 'Col·lectivaT and Sephardic Center of Istanbul, Ladino TTS corpus (CC BY-NC 4.0): text and recording', url: 'https://huggingface.co/datasets/collectivat/ladino-karen-TTS' },
       { label: '"Preparing an Endangered Language for the Digital Age: The Case of Judeo-Spanish" (the corpus paper, EURALI 2022)', url: 'https://aclanthology.org/2022.eurali-1.18/' },
-      { label: 'Wikipedia, "El Amaneser"', url: 'https://en.wikipedia.org/wiki/El_Amaneser' },
-      { label: 'Wikipedia, "Judaeo-Spanish"', url: 'https://en.wikipedia.org/wiki/Judaeo-Spanish' },
-      { label: 'Wikipedia, "Haketia"', url: 'https://en.wikipedia.org/wiki/Haketia' },
-      { label: 'Wikipedia, "Aramaic" and "Kol Nidre"', url: 'https://en.wikipedia.org/wiki/Kol_Nidre' },
+      { label: 'Hürriyet Daily News (AFP), "Istanbul Jews fight to save their ancestral tongue" (3 January 2020)', url: 'https://www.hurriyetdailynews.com/istanbul-jews-fight-to-save-their-ancestral-tongue-150550' },
+      { label: 'Christopher Moseley (ed.), Atlas of the World\'s Languages in Danger, 3rd ed., UNESCO Publishing, 2010', notRead: true },
+      { label: 'Ora Schwarzwald, "Judeo-Spanish/Judezmo/Ladino", Jewish Language Website', url: 'https://www.jewishlanguages.org/judeo-spanish-judezmo-ladino' },
+      { label: 'Aldo Sevi et al., "Grafía del Djudeo-Espanyol Sigún el Método de Akí Yerushaláyim", Akí Yerushaláyim no. 113 (2024), pp. 117–120', notRead: true },
+      { label: 'Yaakov Bentolila, "Haketia", Jewish Language Website', url: 'https://www.jewishlanguages.org/haketia' },
+      { label: 'Yaakov Bentolila, "Ḥaketía", Encyclopaedia Judaica, 2nd ed. (2007), via Encyclopedia.com', url: 'https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/haketia' },
+      { label: 'Jewish Encyclopedia (1906), "Kol Nidre"', url: 'https://www.jewishencyclopedia.com/articles/9443-kol-nidre' },
+      { label: 'Michael Sokoloff, A Dictionary of Jewish Babylonian Aramaic of the Talmudic and Geonic Periods, Bar-Ilan University Press, 2002', url: 'https://books.google.com/books?id=4hdjAAAAMAAJ' },
     ],
   },
 
@@ -964,7 +982,9 @@ export const QUESTIONS = [
     route: ['baghdad'],
     source: [
       { label: 'United States Holocaust Memorial Museum, "The Farhud"', url: 'https://encyclopedia.ushmm.org/content/en/article/the-farhud' },
-      { label: 'Wikipedia, "Farhud" (casualty estimates)', url: 'https://en.wikipedia.org/wiki/Farhud' },
+      { label: 'Zvi Yehuda and Shmuel Moreh (eds.), Al-Farhud: The 1941 Pogrom in Iraq, Magnes Press, 2010, Foreword', url: 'https://magnespress.co.il/api/magnes/book/2437/preview' },
+      { label: 'BBC News, "Farhud memories" (1 June 2011)', url: 'https://www.bbc.co.uk/news/world-middle-east-13610702' },
+      { label: 'Itamar Levin, Locked Doors: The Seizure of Jewish Property in Arab Countries, Praeger, 2001, p. 6', notRead: true },
     ],
   },
 
@@ -981,7 +1001,12 @@ export const QUESTIONS = [
     reveal: 'Fact. In the riots of 5 to 7 November 1945 in British-run Tripolitania, more than 130 Jews were killed; most sources say over 140, though one calls that too high.',
     more: 'Hundreds more were injured, and Jewish homes, shops and synagogues were plundered. Further riots followed in 1948, and in the next few years most of Libya\'s Jews left for Israel.',
     route: ['tripoli'],
-    source: [{ label: 'Wikipedia, "1945 anti-Jewish riots in Tripolitania"', url: 'https://en.wikipedia.org/wiki/1945_anti-Jewish_riots_in_Tripolitania' }],
+    source: [
+      { label: 'Harvey E. Goldberg, Jewish Life in Muslim Libya: Rivals and Relatives, University of Chicago Press, 1990, pp. 112, 122', url: 'https://books.google.com/books?id=1_6XgrCXoTUC&pg=PA97', notRead: true },
+      { label: 'Norman A. Stillman, The Jews of Arab Lands in Modern Times, Jewish Publication Society, 1991, p. 145', notRead: true },
+      { label: 'Hansard, House of Commons written answer, "Tripolitania (Disturbance)", 27 November 1945', url: 'https://api.parliament.uk/historic-hansard/written_answers/1945/nov/27/tripolitania-disturbance' },
+      { label: '"History of the Jewish Community in Libya", Jews of Libya (Berkeley SunSITE, archived 2006)', url: 'https://web.archive.org/web/20060718035942/http://sunsite.berkeley.edu/JewsofLibya/LibyanJews/thejews.html' },
+    ],
   },
   {
     id: 'e-aleppo',
@@ -996,8 +1021,9 @@ export const QUESTIONS = [
     more: 'The riots followed the UN vote of 29 November 1947 to partition Palestine; homes, shops and synagogues were destroyed. Aleppo\'s community joined Jews who had lived there since antiquity, the Arabic-speaking Musta\'arabim, with Sephardi exiles who came after 1492, which is why it is described as both Sephardi and Mizrahi.',
     route: ['aleppo'],
     source: [
-      { label: 'Wikipedia, "1947 anti-Jewish riots in Aleppo"', url: 'https://en.wikipedia.org/wiki/1947_anti-Jewish_riots_in_Aleppo' },
-      { label: 'Encyclopedia.com, "Aleppo"', url: 'https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/aleppo' },
+      { label: 'Encyclopaedia Judaica, 2nd ed., "Aleppo", via Encyclopedia.com', url: 'https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/aleppo' },
+      { label: 'Colin Shindler, A History of Modern Israel, Cambridge University Press, 2008, p. 63', url: 'https://archive.org/details/historyofmoderni00shin/page/63', notRead: true },
+      { label: 'Benny Morris, 1948: A History of the First Arab-Israeli War, Yale University Press, 2008, p. 412', notRead: true },
     ],
   },
 ].map((q) => ({ status: 'draft', ...q }));

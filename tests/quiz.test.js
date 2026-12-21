@@ -296,3 +296,11 @@ test('the Sabbath stew question keeps its answers in their original order', () =
   assert.equal(q.fixedOrder, true);
   assert.deepEqual(q.options, ['Hamin', 'Dafina', 'Skhina', 'Tfina']);
 });
+
+test('no question or factoid cites Wikipedia or Wiktionary', () => {
+  for (const item of [...QUESTIONS, ...DID_YOU_KNOW]) {
+    (item.source || []).forEach((s) => {
+      assert.doesNotMatch(`${s.label} ${s.url || ''}`, /wikipedia|wiktionary/i, `${item.id} cites ${s.label}`);
+    });
+  }
+});
