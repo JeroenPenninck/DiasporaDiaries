@@ -1,6 +1,9 @@
 // Progress of the quiz, kept in this browser only.
 
-const KEY = 'dd.quiz.v1';
+let KEY = 'dd.quiz.v1';
+
+/** Keep progress under another key. Only for prototypes, so they never touch a player's real progress. */
+export function useProgressKey(key) { KEY = key; }
 
 const EMPTY = {
   discoveries: [], // question ids whose reveal the player has seen, in order
