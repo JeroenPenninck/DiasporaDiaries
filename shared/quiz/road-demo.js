@@ -16,7 +16,7 @@ import {
 } from './screens.js';
 import { CORE_SIZE, SIDE_STOPS, MILESTONES, T, coreOf, deeperOf, anyQuestion } from './road-data.js';
 import { OPTIONS, readOptions, optionsQuery, gateFor, comingBack, mixIn, offersEnding, scholarMarks, wrongQuestions } from './road-logic.js';
-import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, mainRoute, suggestion, moreSignal, nextSignal, slideSignal } from './road-nudge.js';
+import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, deeperPlace, isCurious, mainRoute, suggestion, moreSignal, nextSignal, slideSignal } from './road-nudge.js';
 import { souvenir, stamp } from './road-souvenirs.js';
 
 useProgressKey('dd.road-demo.v1');
@@ -42,6 +42,7 @@ const EMPTY_ROAD = {
   scholarPlayed: [], scholarRight: [], // questions answered, and answered right, in Scholar mode
   read: [], // stories whose "Tell me more" already counted for the nudge
   nudge: EMPTY_NUDGE,
+  curious: null, // judged once, when the road first appears
   lastDay: null,
 };
 const road = () => ({ ...EMPTY_ROAD, ...getProgress().road });
@@ -334,8 +335,14 @@ function showChapterEnd(id) {
   const marks = scholarMarks(options.scholar, ids, r.scholarRight, r.scholarPlayed);
   const canFinish = offersEnding(options.ending, r.done.length, MILESTONES);
   const short = next && canFinish && route() === 'short';
-  const going = next ? button('on', T.go, !short, t(T.goAt, { title: chapterOf(next).title })) : '';
-  const finish = canFinish ? button('finish', next ? T.finishHere : T.toEnding, short || !next, next ? T.finishNote : '') : '';
+  const place = more.length && !r.deeper.includes(id)
+    ? deeperPlace({ time: options.time, curious: r.curious, dug: r.deeper.length > 0, short }) : null;
+  const deeper = place ? button('deeper', t(T.deeper, { n: more.length }), place === 'main', '', place === 'link' ? 'link-btn' : '') : '';
+  const inRow = place === 'link' ? '' : deeper;
+  const main = place === 'main' ? 'deeper' : short || !next ? 'finish' : 'on';
+  const going = next ? button('on', T.go, main === 'on', t(T.goAt, { title: chapterOf(next).title })) : '';
+  const finish = canFinish ? button('finish', next ? T.finishHere : T.toEnding, main === 'finish', next ? T.finishNote : '') : '';
+  const row = { on: [going, inRow, finish], finish: [finish, inRow, going], deeper: [inRow, going, finish] }[main];
   const root = page('round-end chapter-end', chapter.title, `
     <article class="end-card">
       <div class="end-stamp">${stamp(chapter, { perfect: k === ids.length, scholar: marks.chapter })}</div>
@@ -346,9 +353,9 @@ function showChapterEnd(id) {
       ${marks.questions.length ? `<p class="note scholar-note">★ ${esc(T.scholarMark)}: ${marks.questions.length}</p>` : ''}
       ${again.length ? `<div class="second-offer"><p>${esc(again.length === 1 ? T.secondOfferOne : t(T.secondOffer, { n: again.length }))}</p>${button('again', T.second)}</div>` : ''}
       <div class="end-map"></div>
-      <div class="end-actions routes">${short ? finish + going : going + finish}</div>
+      <div class="end-actions routes">${row.join('')}</div>
       <div class="end-secondary">
-        ${more.length && !r.deeper.includes(id) ? button('deeper', t(T.deeper, { n: more.length }), false, '', 'link-btn') : ''}
+        ${place === 'link' ? deeper : ''}
         ${button('road', T.toRoad, false, '', 'link-btn')}
         ${button('journal', `${Q.journal} (${getProgress().discoveries.length})`, false, '', 'link-btn')}
       </div>
@@ -414,6 +421,11 @@ function showResult(title, text, ids, left = [], then = showRoad) {
 // ------------------------------------------------------------------ the road
 
 function toRoad() {
+  const r = road();
+  if (r.curious === null && !r.done.length && !r.current) {
+    change((x) => { x.curious = isCurious(x.nudge); });
+    drawNudge();
+  }
   if (options.time === 'ask' && !road().asked && !road().done.length) showAsk(); else showRoad();
 }
 
@@ -627,13 +639,14 @@ function drawPanel() {
 }
 
 function drawNudge() {
-  const { nudge } = road();
+  const { nudge, curious, deeper } = road();
   const guess = suggestion(nudge) === 'short' ? 'short route' : 'whole journey';
   const sign = (n) => `${n > 0 ? '+' : ''}${n}`.replace('-', '−');
   const last = nudge.log[0];
   proto.querySelector('.nudge-toggle').textContent = `Nudge ${sign(nudge.score)}: ${guess}${last ? ` · ${SIGNAL_NAMES[last.name]} ${sign(last.effect)}` : ''}`;
   proto.querySelector('#proto-nudge').innerHTML = `<p><strong>Score ${sign(nudge.score)}</strong>. The short route is suggested at ${sign(NUDGE.shortAt)} or lower.</p>
     <p>${options.time === 'nudge' ? '' : 'The nudge is switched off in the options; the score still runs. '}${nudge.scholarEver ? 'Scholar mode was on: never the short route. ' : ''}${road().route ? `The player chose the ${road().route === 'short' ? 'short route' : 'whole journey'}.` : ''}</p>
+    ${curious || deeper.length ? `<p>${deeper.length ? 'Digs deeper' : 'Curious after the opening'}: “Dig deeper” ${deeper.length ? 'is the main button, unless the short route is suggested' : options.time === 'nudge' ? 'gets a full button' : 'would get a full button'}.</p>` : ''}
     <ol>${nudge.log.map((x) => `<li>${esc(SIGNAL_NAMES[x.name])} <b>${sign(x.effect)}</b></li>`).join('') || '<li>No signals yet</li>'}</ol>`;
 }
 

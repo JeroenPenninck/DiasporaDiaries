@@ -7,7 +7,7 @@ import { CORE, CORE_SIZE, SIDE_STOPS, MILESTONES, coreOf, deeperOf, anyQuestion 
 import {
   OPTIONS, DEFAULTS, readOptions, optionsQuery, gateFor, wrongQuestions, comingBack, mixIn, offersEnding, scholarMarks, matchFigures,
 } from '../shared/quiz/road-logic.js';
-import { NUDGE, EMPTY_NUDGE, addSignal, suggestion, mainRoute, moreSignal, nextSignal, slideSignal, readingMs, SIGNAL_NAMES } from '../shared/quiz/road-nudge.js';
+import { NUDGE, EMPTY_NUDGE, addSignal, deeperPlace, isCurious, suggestion, mainRoute, moreSignal, nextSignal, slideSignal, readingMs, SIGNAL_NAMES } from '../shared/quiz/road-nudge.js';
 
 const order = CHAPTERS.map((c) => c.id);
 const core = Object.fromEntries(order.map((id) => [id, coreOf(id).map((q) => q.id)]));
@@ -194,6 +194,23 @@ test('nudge: the time option decides whether the score or the answer counts', ()
   assert.equal(mainRoute({ time: 'off', nudge: hurried }), 'long');
   assert.equal(mainRoute({ time: 'ask', asked: 'long', nudge: hurried }), 'long');
   assert.equal(mainRoute({ time: 'ask', asked: 'short', nudge: EMPTY_NUDGE }), 'short');
+});
+
+test('nudge: Dig deeper stands out for the curious, and leads once the player has dug deeper', () => {
+  const at = (score) => isCurious({ ...EMPTY_NUDGE, score });
+  assert.deepEqual([at(5.75), at(6), isCurious(undefined)], [false, true, false]);
+  const place = (curious, dug, short = false, time = 'nudge') => deeperPlace({ time, curious, dug, short });
+  assert.equal(place(false, false), 'link');
+  assert.equal(place(null, false), 'link', 'a save from before this rule');
+  assert.equal(place(true, false), 'button');
+  assert.equal(place(true, false, true), 'button');
+  assert.equal(place(false, true), 'main');
+  assert.equal(place(true, true), 'main');
+  assert.equal(place(true, true, true), 'button', 'the short route keeps the main button');
+  ['ask', 'off'].forEach((time) => {
+    assert.equal(place(true, false, false, time), 'link', 'no guessing with the nudge off');
+    assert.equal(place(false, true, false, time), 'main', "the player's own choice always counts");
+  });
 });
 
 test('progress: another key leaves the real game\'s progress alone', async () => {

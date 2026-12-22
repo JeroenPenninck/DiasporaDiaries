@@ -6,6 +6,7 @@
 export const NUDGE = {
   shortAt: -3, // at this score or lower, the short route becomes the main button
   lowest: -6, // the score never drops below this, so a player can climb back by reading
+  curiousAt: 6, // at this score or higher when the road first appears, "Dig deeper" gets a full button
   weights: {
     moreRead: 2, // "Tell me more" open for at least half its reading time
     moreSkimmed: 0.25, // opened and closed at once
@@ -96,6 +97,18 @@ export function mainRoute({ time, nudge, asked, scholarEver = false }) {
   if (time === 'nudge') return suggestion({ ...nudge, scholarEver: scholarEver || nudge?.scholarEver });
   if (time === 'ask') return asked === 'short' && !scholarEver && !nudge?.scholarEver ? 'short' : 'long';
   return 'long';
+}
+
+export const isCurious = (state) => ({ ...EMPTY_NUDGE, ...state }).score >= NUDGE.curiousAt;
+
+/**
+ * How "Dig deeper" shows at the end of a chapter: 'link', 'button' or 'main'. The opening can only
+ * guess who wants everything (`curious`); finishing one such round (`dug`) confirms it. It never
+ * takes the main button from the short route, and the guess counts only while the nudge is in use.
+ */
+export function deeperPlace({ time, curious, dug, short }) {
+  if (dug) return short ? 'button' : 'main';
+  return time === 'nudge' && curious ? 'button' : 'link';
 }
 
 export const SIGNAL_NAMES = {
