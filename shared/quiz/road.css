@@ -1,0 +1,146 @@
+/* The road prototype: only what quiz.css does not have. */
+
+/* ---------- buttons with a second line */
+body.quiz .btn.with-note { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.25; border-radius: 1.6rem; }
+.btn-note { font-size: .82rem; opacity: .92; }
+.end-actions.stack { display: flex; flex-direction: column; align-items: stretch; gap: .2rem; max-width: 24rem; margin: 1rem auto 0; }
+.end-actions.routes { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem .6rem; }
+body.quiz .end-actions .btn { margin-right: 0; }
+
+/* ---------- the road */
+.road-actions .second-note { font-size: .88rem; color: var(--gold-soft); margin: 0; }
+.road-actions { text-align: center; margin: 0 0 1rem; }
+.road { list-style: none; margin: 1rem auto; padding: 0; max-width: 34rem; }
+.stop, .side-stop { position: relative; display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: .9rem; padding-bottom: 1.3rem; }
+/* the road itself: a line from one mark to the next, solid where the player has been */
+.stop::before, .side-stop::before {
+  content: ""; position: absolute; left: 2.7rem; top: 1rem; bottom: -1rem; width: 0; transform: translateX(-50%);
+  border-left: 4px dotted rgba(214,178,94,.55);
+}
+.stop.done::before, .side-stop.past::before { border-left-style: solid; border-left-color: var(--gold); }
+.road > :last-child::before { display: none; }
+.stop-mark { position: relative; z-index: 1; display: grid; place-items: start center; }
+.stop-mark .ch-num { width: 2.6rem; height: 2.6rem; margin: .5rem; background: var(--indigo-deep); color: var(--gold-soft); border-color: var(--gold); }
+.stop-mark .ch-num > span { transform: rotate(-45deg); }
+.stop.here .ch-num { background: var(--terracotta); color: #fff; box-shadow: 0 0 0 4px rgba(214,178,94,.35); }
+.stop-body { border-radius: .9rem; padding: .7rem 1rem; background: rgba(18,24,54,.72); border: 1px solid rgba(214,178,94,.4); }
+.stop-body h2 { font-size: 1.15rem; font-weight: normal; margin: 0; color: var(--gold-soft); }
+.stop-body p { margin: .15rem 0 0; }
+.stop-status { font-size: .88rem; color: var(--gold); }
+.stop.here .stop-body { background: var(--parchment); color: var(--ink); border: 2px solid var(--gold); }
+.stop.here .stop-body h2 { color: var(--ink); }
+.stop.here .stop-status { color: var(--terracotta-text); font-weight: bold; }
+.stop.closed .stop-body { background: rgba(18,24,54,.45); border-style: dashed; }
+.stop .link-btn { margin-right: 1rem; }
+.side-stop { align-items: center; color: var(--gold-soft); font-style: italic; }
+.side-stop .link-btn { justify-self: start; }
+.side-mark { position: relative; z-index: 1; justify-self: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; background: #0f3f3d; border: 1px solid var(--gold); color: var(--gold); --indigo: #0f3f3d; }
+.side-mark .rosette { width: 1.4rem; height: 1.4rem; }
+
+/* ---------- stamps */
+.stamp-mark { position: relative; display: inline-grid; place-items: center; width: 5.2rem; height: 5.2rem; flex: none; color: var(--stamp); transform: rotate(-7deg); }
+.stamp-mark svg { grid-area: 1 / 1; width: 100%; height: 100%; }
+.stamp-mark circle { fill: var(--parchment); stroke: currentColor; stroke-width: 2; }
+.stamp-mark .stamp-edge { stroke-width: 4; stroke-dasharray: 5 3; }
+.stamp-mark path { fill: currentColor; opacity: .16; }
+.stamp-mark.perfect circle { fill: #f3d98b; }
+.stamp-mark.perfect path { opacity: .3; }
+.stamp-place { grid-area: 1 / 1; z-index: 1; font-size: .7rem; font-weight: bold; text-align: center; line-height: 1.05; max-width: 4rem; }
+.stamp-scholar { position: absolute; top: -.2rem; right: -.2rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; background: var(--indigo); color: var(--gold); font-size: .9rem; }
+.end-stamp .stamp-mark { width: 8rem; height: 8rem; animation: stamp-down .45s ease-out; }
+.end-stamp .stamp-place { font-size: 1.1rem; max-width: 7rem; }
+@keyframes stamp-down { from { transform: rotate(-7deg) scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .end-stamp .stamp-mark { animation: none; } }
+.stars-line .scholar { color: var(--terracotta-text); text-decoration: underline; text-underline-offset: .25em; }
+.end-card .note { color: var(--ink-soft); font-size: .9rem; margin: 0 0 .6rem; }
+.second-offer { background: var(--parchment-dark); border-radius: .7rem; padding: .7rem 1rem; margin: 0 0 .8rem; }
+.second-offer p { margin: 0 0 .2rem; }
+
+/* ---------- gates */
+.gate-arch { width: 4.2rem; height: 5.4rem; margin: -1.4rem auto .3rem; border: 3px solid var(--gold-line); border-bottom-width: 5px; border-radius: 50% 50% .3rem .3rem / 42% 42% .3rem .3rem;
+  background: repeating-linear-gradient(90deg, transparent 0 .62rem, var(--gold-line) .62rem .75rem), var(--parchment-dark); }
+.meter { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: .8rem 0; }
+.meter span { position: relative; width: 1.1rem; height: 1.1rem; border: 2px solid var(--gold-line); transform: rotate(45deg); border-radius: 3px; }
+.meter span.on { background: var(--ok); border-color: var(--ok); }
+.meter span.need { outline: 2px solid var(--terracotta); outline-offset: 2px; }
+.is-placeholder { --terracotta: #6b5a45; }
+.is-placeholder .prompt { font-style: italic; }
+
+/* ---------- souvenirs */
+.souvenir { background: var(--parchment); color: var(--ink); border: 3px solid var(--gold); border-radius: 1rem; padding: 1.2rem; margin: 0 0 1.2rem; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+.souvenir h2 { text-align: center; font-weight: normal; font-size: 1.5rem; margin: 0 0 .8rem; color: var(--terracotta-text); }
+.souvenir h2 .rosette { width: 1.1rem; height: 1.1rem; --indigo: var(--parchment); }
+.souvenir h3 { font-weight: normal; font-size: 1.2rem; margin: 0; }
+.souvenir-note { text-align: center; font-size: .92rem; color: var(--ink-soft); margin: .6rem 0 0; }
+.souvenir .label { color: var(--ink-soft); }
+body.quiz .souvenir .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
+.diary { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
+.diary-page { background: #fffaf0; border: 1px solid var(--gold-line); border-radius: .3rem .8rem .8rem .3rem; border-left: 6px double var(--gold-line); padding: .9rem 1rem .6rem; display: flex; flex-direction: column; break-inside: avoid; }
+.diary-top { display: flex; gap: .8rem; align-items: center; }
+.diary-era { font-size: .82rem; color: var(--ink-soft); margin: .15rem 0 0; }
+.diary-story { display: flex; gap: .8rem; margin: .8rem 0; align-items: flex-start; line-height: 1.4; flex: 1; }
+.diary-story .arch-window { flex: 0 0 4.4rem; }
+.diary-story p { margin: 0; }
+.diary-story.none { font-style: italic; color: var(--ink-soft); }
+.diary-foot { margin: 0; font-size: .85rem; color: var(--ink-soft); text-align: right; }
+.gold-map { border-radius: .6rem; border: 1px solid var(--gold); }
+.gold-map .sea { fill: #121836; }
+.gold-map .land { fill: #34407c; stroke: #55619e; }
+.gold-map .land-shadow { opacity: 0; }
+.gold-map .grat line { stroke: rgba(214,178,94,.12); }
+.gold-map .route { stroke: #f0c964; stroke-dasharray: none; }
+.gold-map .city .dot, .gold-map .city.done .dot { fill: #f0c964; stroke: #121836; }
+.gold-map .city.unshared .dot { fill: #8f98c4; }
+body.quiz .gold-map .city-label { fill: #fbf3dc; stroke: #121836; }
+body.quiz .gold-map .credit { fill: #cfc7ae; }
+.mosaic { display: block; width: min(100%, 30rem); margin: 0 auto; }
+.mosaic-bed { fill: #e6d6b0; stroke: var(--gold); stroke-width: 3; }
+.mosaic-heart, .tile-star { fill: #e9bf55; }
+.mosaic-heart { stroke: #9a7b3c; stroke-width: 1.5; }
+.tile-dot { fill: rgba(255,250,240,.55); }
+.mosaic-key { list-style: none; padding: 0; margin: .9rem 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1rem; font-size: .88rem; }
+.mosaic-key span { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .35rem; vertical-align: -.05rem; }
+.life { max-width: 40rem; margin: 0 auto; line-height: 1.5; }
+.life h3 { font-size: 1.5rem; }
+.life-why { background: var(--parchment-dark); border-radius: .6rem; padding: .6rem .8rem; }
+.ending-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .3rem .6rem; }
+.ending .explore, .ending .explore .label { border-color: rgba(214,178,94,.35); color: var(--gold-soft); text-align: center; }
+.ending .explore a { color: var(--gold-soft); }
+
+/* ---------- the prototype's own controls: plain on purpose, so they never pass for the game */
+.road-page .stage { padding-bottom: 5rem; }
+.proto { position: fixed; left: .6rem; bottom: 1.1rem; z-index: 30; font: 14px/1.4 system-ui, sans-serif; color: #16181d; max-width: calc(100vw - 1.2rem); display: flex; flex-direction: column-reverse; gap: .4rem; }
+.proto-bar { display: flex; gap: .4rem; }
+.proto button, .proto select { font: inherit; color: inherit; }
+.proto-toggle, .proto-box button { background: #fff; border: 1px solid #70757f; border-radius: .4rem; padding: .45rem .7rem; cursor: pointer; }
+.nudge-toggle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.proto-box { background: #fff; border: 1px solid #70757f; border-radius: .6rem; padding: .8rem; width: min(22rem, calc(100vw - 1.2rem)); max-height: min(70dvh, 40rem); overflow: auto; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+.proto-box label { display: block; margin: 0 0 .5rem; }
+.proto-box > label select { display: block; width: 100%; padding: .3rem; }
+.proto-box fieldset { border: 1px solid #b6bac2; border-radius: .4rem; margin: .6rem 0; }
+.proto-box button { display: block; margin: .3rem 0; }
+.proto-box p { margin: .2rem 0; } .proto-box ol { margin: .3rem 0; padding-left: 1.2rem; }
+body.quiz .proto :focus-visible { outline: 3px solid #1a5fd0; }
+
+@media (min-width: 64rem) {
+  .screen.road-screen { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 2.4rem; align-items: start; }
+  .screen.road-screen > .hud, .screen.road-screen > .map-head, .screen.road-screen > .road-actions, .screen.road-screen > .map-foot { grid-column: 1 / -1; }
+  .screen.road-screen > .chapter-map { position: sticky; top: 1.5rem; margin-top: 1rem; }
+  .road { width: 100%; }
+  .gate-card, .side-card { display: block; max-width: 40rem; margin: 2rem auto 0; text-align: center; }
+  .side-card .end-rosette .rosette { margin-top: -1rem; }
+  .chapter-end .end-actions.routes { justify-content: flex-start; }
+  .round-end .end-actions.stack { margin-left: 0; }
+  .end-card:not(:has(.end-map)) { display: block; max-width: 44rem; margin: 0 auto; text-align: center; }
+  .end-card:not(:has(.end-map)) .routes, .end-card:not(:has(.end-map)) .end-secondary { justify-content: center; }
+  .end-card:not(:has(.end-map)) .stack { margin-left: auto; }
+  .screen.ending { max-width: 66rem; margin: 0 auto; }
+  .souvenirs.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
+}
+
+@media print {
+  body.quiz.road-page { background: #fff; color: #000; }
+  .proto, .hud, .ending-actions, .road-actions, .explore, .auto-next { display: none !important; }
+  .road-page .map-head h1, .road-page .map-head p { color: #000; }
+  .souvenir { box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

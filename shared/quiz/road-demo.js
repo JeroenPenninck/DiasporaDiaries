@@ -1,0 +1,720 @@
+// Prototype of the game's road (road.html): the real questions and screens in a new order, with the
+// undecided choices as switches. Not linked from the game; progress is kept under its own key.
+// Flow: Who Knew? round 1 → slides → Who Knew? round 2 → the road → chapters of five, with side
+// stops → an ending with a souvenir, after any number of chapters.
+import { S, t } from '../strings.js';
+import { esc } from '../ui.js';
+import { createMap } from '../map.js';
+import { rosette } from './emblems.js';
+import { CHAPTERS, HIGHLIGHTS, EXPLORE_LINKS } from './data/chapters.js';
+import { questionById, questionsFor, OPENINGS, OPENERS, FIRST_ROUND, DOORS_OPENER } from './data/questions.js';
+import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, planRound, FOLLOW } from './adaptive.js';
+import { getProgress, update, addDiscovery, finishRound, resetProgress, useProgressKey } from './progress.js';
+import {
+  configureScreens, setHighlights, show, pick, askQuestion, showDidYouKnow, showIntro, showJournal,
+  counters, menuButton, wireMenu, quiet, paths,
+} from './screens.js';
+import { CORE_SIZE, SIDE_STOPS, MILESTONES, T, coreOf, deeperOf, anyQuestion } from './road-data.js';
+import { OPTIONS, readOptions, optionsQuery, gateFor, comingBack, mixIn, offersEnding, scholarMarks, wrongQuestions } from './road-logic.js';
+import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, mainRoute, suggestion, moreSignal, slideSignal } from './road-nudge.js';
+import { souvenir, stamp } from './road-souvenirs.js';
+
+useProgressKey('dd.road-demo.v1');
+
+const Q = S.quiz;
+const ORDER = CHAPTERS.map((c) => c.id);
+const CORE_IDS = Object.fromEntries(ORDER.map((id) => [id, coreOf(id).map((q) => q.id)]));
+const chapterOf = (id) => CHAPTERS.find((c) => c.id === id);
+const params = new URLSearchParams(location.search);
+let options = readOptions(location.search);
+
+// ------------------------------------------------------------------ the road's own progress
+
+const EMPTY_ROAD = {
+  done: [], // finished chapters
+  current: null, // a chapter under way: { id, list, n }
+  passed: [], // chapters whose gate was passed
+  sides: [], // side stops visited or walked past, by position
+  deeper: [], // chapters with Dig deeper finished
+  bonus: 0, // points from Who Knew? not used yet
+  route: null, // 'short' or 'long', once the player said so
+  asked: false, // "How much time do you have?" was answered
+  scholarPlayed: [], scholarRight: [], // questions answered, and answered right, in Scholar mode
+  read: [], // stories whose "Tell me more" already counted for the nudge
+  nudge: EMPTY_NUDGE,
+  lastDay: null,
+};
+const road = () => ({ ...EMPTY_ROAD, ...getProgress().road });
+const change = (fn) => update((p) => { p.road = { ...EMPTY_ROAD, ...p.road }; fn(p.road, p); });
+const answers = () => getProgress().answers;
+const add = (list, id) => (list.includes(id) ? list : [...list, id]);
+
+/** Screens that can be drawn again when an option changes; null while a question is open. */
+let redraw = null;
+function view(fn, ...args) {
+  redraw = () => fn(...args);
+  setHighlights(false);
+}
+
+// ------------------------------------------------------------------ the quiet nudge
+
+function signal(name) {
+  if (!name) return;
+  change((r) => { r.nudge = addSignal(r.nudge, name); });
+  drawNudge();
+}
+
+const route = () => {
+  const r = road();
+  if (r.route) return r.nudge.scholarEver ? 'long' : r.route; // the player said so, no need to guess
+  return mainRoute({ time: options.time, nudge: r.nudge });
+};
+
+/** A clock that only runs while the tab is in view. */
+function viewClock() {
+  let total = 0;
+  let since = document.hidden ? null : performance.now();
+  const flip = () => {
+    if (document.hidden && since !== null) { total += performance.now() - since; since = null; }
+    else if (!document.hidden && since === null) since = performance.now();
+  };
+  document.addEventListener('visibilitychange', flip);
+  return () => {
+    document.removeEventListener('visibilitychange', flip);
+    return total + (since === null ? 0 : performance.now() - since);
+  };
+}
+
+const onSignal = {
+  question({ q, root }) {
+    redraw = null;
+    const audio = root.querySelector('audio');
+    if (audio) {
+      const heard = () => {
+        if (audio.currentTime < NUDGE.songSeconds) return;
+        audio.removeEventListener('timeupdate', heard);
+        signal('song');
+      };
+      audio.addEventListener('timeupdate', heard);
+      const lyrics = (e) => {
+        if (!e.isTrusted) return; // the answer opens the words by itself
+        root.querySelector('.read-btn').removeEventListener('click', lyrics);
+        signal('lyrics');
+      };
+      root.querySelector('.read-btn').addEventListener('click', lyrics);
+    }
+    if (q.placeholder) root.querySelector('.q-card').classList.add('is-placeholder');
+  },
+  answer({ q, correct }) {
+    const { scholar } = getProgress();
+    change((r, p) => {
+      // A placeholder is no discovery: it stays out of Your discoveries.
+      if (q.placeholder) p.discoveries = p.discoveries.filter((id) => id !== q.id);
+      r.scholarPlayed = scholar ? add(r.scholarPlayed, q.id) : r.scholarPlayed.filter((id) => id !== q.id);
+      r.scholarRight = scholar && correct ? add(r.scholarRight, q.id) : r.scholarRight.filter((id) => id !== q.id);
+    });
+  },
+  next({ byHand }) { signal(byHand ? 'nextEarly' : 'nextWaited'); },
+  slide({ card, byHand, ms }) { if (byHand) signal(slideSignal(`${card.title} ${card.text}`, ms)); },
+  more({ q, sheet }) {
+    const stop = viewClock();
+    sheet.addEventListener('close', () => {
+      const ms = stop();
+      if (q.placeholder || road().read.includes(q.id)) return;
+      const name = moreSignal(`${q.more} ${q.quote?.text || ''}`, ms);
+      if (name === 'moreRead') change((r) => { r.read = add(r.read, q.id); });
+      signal(name);
+    }, { once: true });
+  },
+};
+
+document.addEventListener('visibilitychange', () => { if (document.hidden) signal('leftTab'); });
+document.addEventListener('change', (e) => { if (e.target.name === 'scholar' && e.target.checked) signal('scholar'); });
+
+function openJournal() {
+  signal('journal');
+  showJournal();
+}
+
+// ------------------------------------------------------------------ rounds
+
+/** Ask a list of questions one after another. Returns how many were right. */
+async function ask(ids, chapter, { from = 0, kickers = {}, last = true, sub, onStep, dyk } = {}) {
+  let right = 0;
+  for (let n = from; n < ids.length; n++) {
+    setHighlights(chapter.id === HIGHLIGHTS.id);
+    const { correct } = await askQuestion(anyQuestion(ids[n]), n, ids.length, chapter, { kicker: kickers[ids[n]], sub, moreToCome: !last });
+    if (correct) right += 1;
+    onStep?.(n + 1);
+    if (dyk && n + 1 === DYK_AFTER) await showDidYouKnow(dyk, new Set());
+  }
+  return right;
+}
+
+/** The two opening rounds, as in the game: five fixed questions, then the doors and what follows. */
+async function playOpening() {
+  const carry = getProgress().firstRound;
+  const wanted = params.get('open');
+  const first = carry ? DOORS_OPENER : OPENERS[OPENINGS.includes(wanted) ? wanted : pick(OPENINGS)];
+  const plan = planRound(first, carry ? [] : FIRST_ROUND, DOORS_OPENER);
+  const before = carry ? carry.asked : [];
+  const pool = questionsFor(HIGHLIGHTS.id).filter((q) => q.format !== 'doors');
+  const planned = plan.filter((id) => id && id !== FOLLOW);
+  const asked = [];
+  const results = [];
+  let level = carry?.level || 1;
+  let streak = carry?.streak || 0;
+  let door = null;
+  for (let n = 0; n < ROUND_SIZE; n++) {
+    const id = plan[n] === FOLLOW ? door || pick(questionById(DOORS_OPENER).doors).id : plan[n];
+    const q = id ? questionById(id) : pickNext({
+      pool, used: [...before, ...asked, ...planned], level, anyLevel: Boolean(carry),
+      lastFormat: questionById(asked.at(-1))?.format, needVariety: needsVariety(asked.map(questionById)),
+    });
+    asked.push(q.id);
+    setHighlights(true);
+    const { correct, picked } = await askQuestion(q, before.length + n, before.length + ROUND_SIZE, HIGHLIGHTS,
+      { kicker: carry && n === 0 ? Q.roundTwoKicker : undefined, moreToCome: true });
+    if (q.format === 'doors') door = picked;
+    results.push(correct);
+    ({ level, streak } = nextLevel(level, streak, correct));
+  }
+  if (!carry) {
+    update((p) => { p.firstRound = { asked, results, level, streak, dyk: [] }; });
+    redraw = null;
+    showIntro();
+    return;
+  }
+  finishRound(HIGHLIGHTS.id, [...carry.results, ...results].filter(Boolean).length, level);
+  update((p) => { p.firstRound = null; });
+  toRoad();
+}
+
+// ------------------------------------------------------------------ gates
+
+function gate(id) {
+  const r = road();
+  if (r.done.includes(id) || r.passed.includes(id) || r.current?.id === id) return { open: true, bonus: 0 };
+  return gateFor({ gate: options.gate, index: ORDER.indexOf(id), order: ORDER, core: CORE_IDS, answers: answers(), done: r.done, bonus: options.bonus === 'on' ? r.bonus : 0 });
+}
+
+const nextChapter = () => ORDER.find((id) => !road().done.includes(id));
+
+/** The Who Knew? questions the player has not met yet. */
+const freshWhoKnew = () => questionsFor(HIGHLIGHTS.id).filter((q) => q.format !== 'doors' && !(q.id in answers()));
+
+/** The side stop waiting at this point of the road, if any: its position, else null. */
+function sideStopAt(position) {
+  return SIDE_STOPS[position] && !road().sides.includes(position) && freshWhoKnew().length ? position : null;
+}
+
+/** Walk on: past a side stop and through a gate, to the next chapter or the end of the road. */
+function goOn(skipSide = false) {
+  const id = nextChapter();
+  if (!id) { showEnding(); return; }
+  const position = ORDER.indexOf(id);
+  if (!skipSide && road().done.includes(ORDER[position - 1]) && sideStopAt(position)) { showSideStop(position); return; }
+  enter(id);
+}
+
+function enter(id, anyway = false) {
+  const g = gate(id);
+  if (!g.open && !anyway) { showGate(id); return; }
+  change((r) => { r.passed = add(r.passed, id); r.bonus -= g.open ? g.bonus : 0; });
+  playChapter(id);
+}
+
+function meter(have, total, need) {
+  return `<p class="meter" role="img" aria-label="${esc(t(T.right, { k: have, total }))}">${Array.from({ length: total }, (_, i) =>
+    `<span class="${i < have ? 'on' : ''} ${i + 1 === need ? 'need' : ''}"></span>`).join('')}</p>`;
+}
+
+function showGate(id) {
+  view(showGate, id);
+  const g = gate(id);
+  if (g.open) { enter(id); return; }
+  const chapter = chapterOf(id);
+  const missed = g.missed.length;
+  const canEarn = options.bonus === 'on' && freshWhoKnew().length > 0;
+  const root = page('gate-page', chapter.title, `
+    <article class="end-card gate-card">
+      <div class="gate-arch" aria-hidden="true"></div>
+      <h1 data-autofocus>${esc(g.soft ? T.softTitle : T.gateTitle)}</h1>
+      <p class="summary">${esc(t(g.soft ? T.softText : T.gateText, { title: chapter.title, need: g.need, have: g.have, total: g.total }))}</p>
+      ${meter(g.have, g.total, g.need)}
+      ${g.bonus ? `<p class="note">${esc(t(T.gateBonus, { n: g.bonus }))}</p>` : ''}
+      <div class="end-actions stack">
+        ${button('replay', missed === 1 ? T.gateReplayOne : t(T.gateReplay, { n: missed }), true)}
+        ${canEarn ? button('earn', T.gateEarn) : ''}
+        ${g.soft ? button('anyway', T.gateAnyway) : ''}
+        ${offersEnding(options.ending, road().done.length, MILESTONES) ? button('finish', T.finishHere) : ''}
+        ${button('road', T.toRoad)}
+      </div>
+    </article>`);
+  wire(root, {
+    async replay() { await ask(g.missed, { id: 'second', title: T.second }); goOn(true); },
+    earn: () => playWhoKnew(3, T.earnSub, () => goOn(true)),
+    anyway: () => enter(id, true),
+    finish: showEnding,
+    road: showRoad,
+  });
+}
+
+// ------------------------------------------------------------------ Who Knew? beside the road
+
+async function playWhoKnew(size, sub, then) {
+  const pool = freshWhoKnew();
+  const ids = [];
+  while (ids.length < Math.min(size, pool.length)) {
+    ids.push(pickNext({ pool, used: ids, level: 1, anyLevel: true, lastFormat: questionById(ids.at(-1))?.format }).id);
+  }
+  const right = await ask(ids, HIGHLIGHTS, { sub, last: false });
+  change((r) => { r.bonus += right; });
+  then();
+}
+
+function showSideStop(position) {
+  view(showSideStop, position);
+  setHighlights(true);
+  const n = Math.min(SIDE_STOPS[position], freshWhoKnew().length);
+  const root = page('side-page', HIGHLIGHTS.title, `
+    <article class="end-card side-card">
+      <div class="end-rosette">${rosette()}</div>
+      <h1 data-autofocus>${esc(T.sideIntroTitle)}</h1>
+      <p class="summary">${esc(t(T.sideIntro, { n }))}</p>
+      ${options.bonus === 'on' && ['points', 'soft'].includes(options.gate) ? `<p class="note">${esc(T.sideBonus)}</p>` : ''}
+      <div class="end-actions stack">${button('visit', T.sideGo, true)}${button('skip', T.sideSkip)}</div>
+    </article>`);
+  const pass = () => change((r) => { r.sides = add(r.sides, position); });
+  wire(root, {
+    visit: () => playWhoKnew(n, T.sideSub, () => { pass(); goOn(true); }),
+    skip: () => { pass(); goOn(true); },
+  });
+}
+
+// ------------------------------------------------------------------ chapters
+
+async function playChapter(id) {
+  let { current } = road();
+  if (current?.id !== id) {
+    const extra = comingBack({ option: options.wrong, moment: 'chapterStart', met: met(), answers: answers(), chapterCore: CORE_IDS[id] });
+    current = { id, list: mixIn(CORE_IDS[id], extra), n: 0 };
+    change((r) => { r.current = current; });
+  }
+  const kickers = Object.fromEntries(current.list.filter((q) => !CORE_IDS[id].includes(q)).map((q) => [q, T.earlier]));
+  await ask(current.list, chapterOf(id), { from: current.n, kickers, dyk: id, onStep: (n) => change((r) => { r.current = { ...current, n }; }) });
+  finishChapter(id);
+}
+
+function finishChapter(id) {
+  change((r) => { r.done = add(r.done, id); r.current = null; });
+  finishRound(id, rightIn(CORE_IDS[id]), getProgress().level);
+  showChapterEnd(id);
+}
+
+const rightIn = (ids) => ids.filter((id) => answers()[id]).length;
+/** Every question answered so far, in the order of the game; placeholders included. */
+const met = () => Object.keys(answers());
+
+function showChapterEnd(id) {
+  view(showChapterEnd, id);
+  const chapter = chapterOf(id);
+  const r = road();
+  const ids = CORE_IDS[id];
+  const k = rightIn(ids);
+  const next = nextChapter();
+  const more = deeperOf(id);
+  const again = comingBack({ option: options.wrong, moment: 'chapterEnd', met: met(), answers: answers(), chapterCore: ids });
+  const marks = scholarMarks(options.scholar, ids, r.scholarRight, r.scholarPlayed);
+  const canFinish = offersEnding(options.ending, r.done.length, MILESTONES);
+  const short = next && canFinish && route() === 'short';
+  const going = next ? button('on', T.go, !short, t(T.goAt, { title: chapterOf(next).title })) : '';
+  const finish = canFinish ? button('finish', next ? T.finishHere : T.toEnding, short || !next, next ? T.finishNote : '') : '';
+  const root = page('round-end chapter-end', chapter.title, `
+    <article class="end-card">
+      <div class="end-stamp">${stamp(chapter, { perfect: k === ids.length, scholar: marks.chapter })}</div>
+      <h1 data-autofocus>${esc(t(T.stampTitle, { title: chapter.title }))}</h1>
+      <p class="summary">${esc(k === ids.length ? t(T.stampPerfect, { total: ids.length }) : t(T.stampText, { k, total: ids.length }))}</p>
+      <p class="stars-line" role="img" aria-label="${esc(t(T.right, { k, total: ids.length }))}">${ids.map((q) =>
+        `<span class="${marks.questions.includes(q) ? 'scholar' : ''}">${answers()[q] ? '★' : '☆'}</span>`).join('')}</p>
+      ${marks.questions.length ? `<p class="note scholar-note">★ ${esc(T.scholarMark)}: ${marks.questions.length}</p>` : ''}
+      ${again.length ? `<div class="second-offer"><p>${esc(again.length === 1 ? T.secondOfferOne : t(T.secondOffer, { n: again.length }))}</p>${button('again', T.second)}</div>` : ''}
+      <div class="end-map"></div>
+      <div class="end-actions routes">${short ? finish + going : going + finish}</div>
+      <div class="end-secondary">
+        ${more.length && !r.deeper.includes(id) ? button('deeper', t(T.deeper, { n: more.length }), false, '', 'link-btn') : ''}
+        ${button('road', T.toRoad, false, '', 'link-btn')}
+        ${button('journal', `${Q.journal} (${getProgress().discoveries.length})`, false, '', 'link-btn')}
+      </div>
+    </article>`);
+  litMap(root.querySelector('.end-map'), ids.map(anyQuestion));
+  wire(root, {
+    on: () => goOn(),
+    finish: showEnding,
+    again: () => secondChances(again, () => showChapterEnd(id)),
+    deeper: () => playDeeper(id),
+    road: showRoad,
+    journal: openJournal,
+  });
+}
+
+function litMap(slot, questions) {
+  const places = [...new Set(questions.flatMap((q) => [...paths(q.route).flat(), ...(q.format === 'map' ? [q.answer] : [])]))];
+  if (!places.length) { slot.remove(); return; }
+  const map = quiet(createMap({ places, title: Q.mapHeading }));
+  places.forEach((p) => map.setClass(p, 'done'));
+  questions.forEach((q) => paths(q.route).forEach((r) => { if (r.length > 1) map.drawRoute(r); }));
+  map.el.classList.add('lit-map');
+  slot.append(map.el);
+}
+
+async function playDeeper(id) {
+  const ids = deeperOf(id).map((q) => q.id);
+  const chapter = chapterOf(id);
+  await ask(ids, { ...chapter, title: `${chapter.title} · ${T.deeper.split(' (')[0]}` });
+  change((r) => { r.deeper = add(r.deeper, id); });
+  showResult(T.deeperEnd, t(T.deeperEndText, { k: rightIn(ids), total: ids.length, title: chapter.title }), ids);
+}
+
+// ------------------------------------------------------------------ second chances
+
+async function secondChances(ids, then) {
+  const k = await ask(ids, { id: 'second', title: T.second });
+  const left = wrongQuestions(ids, answers());
+  showResult(T.secondEnd, left.length ? t(T.secondEndText, { k, total: ids.length, left: left.length }) : T.secondEndAll, ids, left, then);
+}
+
+/** The end of an extra round: what came of it, then back. */
+function showResult(title, text, ids, left = [], then = showRoad) {
+  view(showResult, title, text, ids, left, then);
+  const next = nextChapter();
+  const root = page('round-end', title, `
+    <article class="end-card">
+      <div class="end-rosette">${rosette()}</div>
+      <h1 data-autofocus>${esc(title)}</h1>
+      <p class="summary">${esc(text)}</p>
+      <p class="stars-line" role="img" aria-label="${esc(t(T.right, { k: rightIn(ids), total: ids.length }))}">${ids.map((q) => (answers()[q] ? '★' : '☆')).join('')}</p>
+      <div class="end-map"></div>
+      <div class="end-actions stack">
+        ${left.length ? button('again', T.secondAgain, true) : ''}
+        ${then === showRoad && next && road().done.length ? button('on', T.go, !left.length, t(T.goAt, { title: chapterOf(next).title })) : ''}
+        ${button('back', then === showRoad ? T.toRoad : Q.continue, !left.length && !(then === showRoad && next))}
+      </div>
+    </article>`);
+  litMap(root.querySelector('.end-map'), ids.map(anyQuestion));
+  wire(root, { again: () => secondChances(left, then), on: () => goOn(), back: then });
+}
+
+// ------------------------------------------------------------------ the road
+
+function toRoad() {
+  if (options.time === 'ask' && !road().asked && !road().done.length) showAsk(); else showRoad();
+}
+
+function showAsk() {
+  view(toRoad);
+  const root = page('ask-page', Q.title, `
+    <article class="end-card side-card">
+      <div class="end-rosette">${rosette()}</div>
+      <h1 data-autofocus>${esc(T.askTitle)}</h1><p class="summary">${esc(T.askText)}</p>
+      <div class="end-actions routes">${button('short', T.askShort, false, T.askShortNote)}${button('long', T.askLong, false, T.askLongNote)}</div>
+    </article>`);
+  const choose = (which) => () => { change((r) => { r.asked = true; r.route = which; }); showRoad(); };
+  wire(root, { short: choose('short'), long: choose('long') });
+}
+
+function showRoad() {
+  view(showRoad);
+  const r = road();
+  const p = getProgress();
+  const next = nextChapter();
+  const all = !next;
+  const fresh = !r.done.length && !r.current;
+  const wrong = comingBack({ option: options.wrong, moment: all ? 'roadEnd' : 'road', met: met(), answers: answers() });
+  const canFinish = offersEnding(options.ending, r.done.length, MILESTONES);
+  const short = !all && route() === 'short' && (canFinish || (fresh && options.ending !== 'menu'));
+  let actions;
+  if (all) actions = button('finish', T.toEnding, true);
+  else if (fresh) {
+    const long = button('on', T.start, !short, t(T.startAt, { title: chapterOf(next).title }));
+    // Without an ending after one chapter there is no short trip to offer.
+    const trip = options.ending === 'chapter' ? button('short', T.startShort, short, T.shortNote) : '';
+    actions = short ? trip + long : long + trip;
+  } else {
+    const long = button('on', T.go, !short, t(T.goAt, { title: chapterOf(next).title }));
+    const finish = canFinish ? button('finish', T.finishHere, short, T.finishNote) : '';
+    actions = short ? finish + long : long + finish;
+  }
+  const root = page('road-screen', Q.title, `
+    <header class="map-head"><h1 data-autofocus>${esc(T.roadTitle)}</h1><p>${esc(all ? T.roadDone : T.roadIntro)}</p></header>
+    <div class="road-actions"><div class="end-actions routes">${actions}</div>
+      ${wrong.length ? `${button('second', t(T.secondN, { n: wrong.length }), false, '', 'link-btn')}${fresh ? '' : `<p class="second-note">${esc(T.secondSub)}</p>`}` : ''}</div>
+    <div class="chapter-map"></div>
+    <ol class="road">${CHAPTERS.map((c, i) => roadStop(c, i, next)).join('')}</ol>
+    <div class="map-foot">${button('journal', `${Q.journal} (${p.discoveries.length})`)}</div>`);
+  const map = createMap({ places: CHAPTERS.map((c) => c.anchor), title: Q.mapHeading });
+  CHAPTERS.forEach((c) => map.setClass(c.anchor, r.done.includes(c.id) ? 'done' : c.id === next ? 'hint' : 'soon'));
+  quiet(map);
+  root.querySelector('.chapter-map').append(map.el);
+  wire(root, {
+    on: () => goOn(),
+    short: () => { change((x) => { x.route = 'short'; }); goOn(); },
+    finish: showEnding,
+    second: () => secondChances(wrong, showRoad),
+    journal: openJournal,
+  });
+  root.querySelectorAll('[data-chapter]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.chapter === next && options.gate !== 'open') goOn(); else enter(b.dataset.chapter);
+  }));
+  root.querySelectorAll('[data-deeper]').forEach((b) => b.addEventListener('click', () => playDeeper(b.dataset.deeper)));
+  root.querySelectorAll('[data-side]').forEach((b) => b.addEventListener('click', () => showSideStop(Number(b.dataset.side))));
+}
+
+function roadStop(c, i, next) {
+  const r = road();
+  const done = r.done.includes(c.id);
+  const here = c.id === next;
+  const g = gate(c.id);
+  const reachable = done || here || g.open;
+  const k = rightIn(CORE_IDS[c.id]);
+  const marks = scholarMarks(options.scholar, CORE_IDS[c.id], r.scholarRight, r.scholarPlayed);
+  const deeper = done ? deeperOf(c.id) : [];
+  const position = i + 1;
+  const side = SIDE_STOPS[position];
+  const sideOpen = side && done && sideStopAt(position);
+  const label = done ? T.replay : T.play;
+  const status = done ? `${t(T.right, { k, total: CORE_SIZE })}${marks.questions.length ? ` · ★ ${T.scholarMark}: ${marks.questions.length}` : ''}`
+    : here ? T.here : reachable ? '' : T.closed;
+  return `<li class="stop ${done ? 'done' : ''} ${here ? 'here' : ''} ${reachable ? '' : 'closed'} ${i % 2 ? 'odd' : ''}" ${here ? 'aria-current="step"' : ''}>
+      <span class="stop-mark" aria-hidden="true">${done ? stamp(c, { perfect: k === CORE_SIZE, scholar: marks.chapter }) : `<span class="ch-num"><span>${position}</span></span>`}</span>
+      <div class="stop-body"><h2><span class="visually-hidden">${esc(t(T.chapterN, { n: position }))}: </span>${esc(c.title)}</h2>
+        <p class="ch-era">${esc(c.era)}</p>
+        ${here ? `<p class="ch-teaser">${esc(c.teaser)}</p>` : ''}
+        ${status ? `<p class="stop-status">${esc(status)}</p>` : ''}
+        ${reachable && !here ? `<button type="button" class="link-btn" data-chapter="${c.id}">${esc(label)}<span class="visually-hidden">: ${esc(c.title)}</span></button>` : ''}
+        ${deeper.length ? (r.deeper.includes(c.id) ? `<span class="stop-status">${esc(T.deeperDone)}</span>`
+    : `<button type="button" class="link-btn" data-deeper="${c.id}">${esc(t(T.deeper, { n: deeper.length }))}</button>`) : ''}</div>
+    </li>
+    ${side ? `<li class="side-stop ${sideOpen ? 'open' : ''}"><span class="side-mark" aria-hidden="true">${rosette()}</span>
+      ${sideOpen ? `<button type="button" class="link-btn" data-side="${position}">${esc(T.sideStop)}</button>`
+    : `<span>${esc(r.sides.includes(position) ? T.sideDone : T.sideAhead)}</span>`}</li>` : ''}`;
+}
+
+// ------------------------------------------------------------------ the ending
+
+/** What the player did, stop by stop, for the souvenirs. */
+function journey() {
+  const r = road();
+  const a = answers();
+  const stopOf = (chapter, ids) => ({
+    chapter,
+    met: ids.map(anyQuestion),
+    right: ids.filter((id) => a[id]),
+    total: ids.length,
+    scholar: scholarMarks(options.scholar, ids, r.scholarRight, r.scholarPlayed).chapter,
+  });
+  const whoKnew = questionsFor(HIGHLIGHTS.id).map((q) => q.id).filter((id) => id in a);
+  const stops = r.done.length ? ORDER.filter((id) => r.done.includes(id)) : [];
+  return {
+    answers: a,
+    stops: [
+      ...(whoKnew.length ? [stopOf(HIGHLIGHTS, whoKnew)] : []),
+      ...stops.map((id) => stopOf(chapterOf(id), [...CORE_IDS[id], ...deeperOf(id).map((q) => q.id).filter((q) => q in a)])),
+    ],
+  };
+}
+
+function showEnding(compare = false) {
+  view(showEnding, compare);
+  const r = road();
+  const j = journey();
+  const n = r.done.length;
+  const all = n === ORDER.length;
+  const stories = getProgress().discoveries.length;
+  const holders = j.stops.flatMap((s) => s.met).filter((q) => q.placeholder).length;
+  const wrong = comingBack({ option: options.wrong, moment: 'roadEnd', met: met(), answers: answers() });
+  const everything = all && !wrongQuestions(met(), answers()).length;
+  const title = all ? T.endLongTitle : n === 1 ? T.endOneTitle : n ? t(T.endShortTitle, { n }) : T.endFirstTitle;
+  const names = new Intl.ListFormat('en').format(ORDER.filter((id) => r.done.includes(id)).map((id) => chapterOf(id).title));
+  const kinds = compare ? Object.keys(T.souvenir) : [options.souvenir];
+  const root = page('ending', Q.title, `
+    <header class="map-head"><h1 data-autofocus>${esc(title)}</h1>
+      <p>${esc(t(T.endText, { n: stories }))} ${holders ? esc(t(T.endPlaceholders, { n: holders })) : ''} ${esc(everything ? T.endAllRight : !all && n ? t(T.endChapters, { list: names }) : '')}</p></header>
+    <div class="souvenirs ${compare ? 'compare' : ''}"></div>
+    ${all && wrong.length ? `<div class="road-actions">${button('second', t(T.secondN, { n: wrong.length }), false, T.secondSub)}</div>` : ''}
+    <div class="end-actions ending-actions">
+      ${button('print', T.endPrint, true)}${button('road', T.endBack)}${button('journal', `${Q.journal} (${getProgress().discoveries.length})`)}
+      ${compare ? '' : button('compare', T.endAllSouvenirs, false, '', 'link-btn')}
+    </div>
+    <nav class="explore" aria-label="${esc(Q.explore)}"><p class="label">${esc(Q.explore)}</p>
+      <ul>${EXPLORE_LINKS.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`).join('')}</ul></nav>`);
+  kinds.forEach((kind) => root.querySelector('.souvenirs').append(souvenir(kind, j)));
+  wire(root, {
+    print: () => window.print(),
+    road: showRoad,
+    journal: openJournal,
+    compare: () => showEnding(true),
+    second: () => secondChances(wrong, () => showEnding(compare)),
+  });
+}
+
+// ------------------------------------------------------------------ small parts
+
+function page(cls, title, body) {
+  const root = show(`<div class="hud"><span class="hud-chapter">${esc(title)}</span><span class="hud-right">${counters()}${menuButton()}</span></div>${body}`, cls);
+  wireMenu(root);
+  return root;
+}
+
+function button(go, label, primary = false, note = '', cls = '') {
+  return `<button type="button" class="${cls || `btn ${primary ? 'primary' : 'ghost'}`} ${note ? 'with-note' : ''}" data-go="${go}">${esc(label)}${note ? `<span class="btn-note">${esc(note)}</span>` : ''}</button>`;
+}
+
+function wire(root, actions) {
+  root.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => actions[b.dataset.go]()));
+}
+
+// ------------------------------------------------------------------ the prototype's panel
+
+const proto = document.getElementById('proto');
+const openingDone = () => Boolean(getProgress().chapters.highlights);
+
+function drawPanel() {
+  proto.innerHTML = `
+    <div class="proto-bar">
+      <button type="button" class="proto-toggle" aria-expanded="false" aria-controls="proto-panel">Prototype options</button>
+      <button type="button" class="proto-toggle nudge-toggle" aria-expanded="false" aria-controls="proto-nudge"></button>
+    </div>
+    <div id="proto-nudge" class="proto-box" hidden></div>
+    <div id="proto-panel" class="proto-box" hidden>
+      ${Object.entries(OPTIONS).map(([k, o]) => `<label>${esc(o.label)}<select name="${k}">${Object.entries(o.values).map(([v, name], i) =>
+        `<option value="${v}" ${options[k] === v ? 'selected' : ''}>${esc(name)}${i ? '' : ' (R)'}</option>`).join('')}</select></label>`).join('')}
+      <fieldset><legend>Jump ahead</legend>
+        <button type="button" data-jump="opening">Skip the opening</button>
+        <label>Finish this chapter with <select name="right">${[0, 1, 2, 3, 4, 5].map((n) => `<option ${n === 3 ? 'selected' : ''}>${n}</option>`).join('')}</select> of 5 right</label>
+        <button type="button" data-jump="chapter">Finish this chapter</button>
+        <label>Chapter <select name="to">${CHAPTERS.map((c, i) => `<option value="${i}">${i + 1}. ${esc(c.title)}</option>`).join('')}</select></label>
+        <button type="button" data-jump="to">Jump to this chapter</button>
+        <button type="button" data-jump="ending">Go to the ending</button>
+        <button type="button" data-jump="everything">Everything done and right</button>
+      </fieldset>
+      <button type="button" data-jump="link">Copy link to these options</button>
+      <button type="button" data-jump="reset">Reset the prototype</button>
+      <p class="proto-note" aria-live="polite"></p>
+    </div>`;
+  proto.querySelectorAll('.proto-toggle').forEach((b) => b.addEventListener('click', () => {
+    proto.querySelectorAll('.proto-toggle').forEach((x) => {
+      const open = x === b && x.getAttribute('aria-expanded') === 'false';
+      x.setAttribute('aria-expanded', String(open));
+      document.getElementById(x.getAttribute('aria-controls')).hidden = !open;
+    });
+  }));
+  proto.querySelectorAll(Object.keys(OPTIONS).map((k) => `select[name="${k}"]`).join()).forEach((s) => s.addEventListener('change', () => {
+    options = { ...options, [s.name]: s.value };
+    history.replaceState(null, '', optionsQuery(options) + (params.has('open') ? `&open=${encodeURIComponent(params.get('open'))}` : ''));
+    redraw?.();
+    s.focus({ preventScroll: true });
+    drawNudge();
+  }));
+  proto.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => jumps[b.dataset.jump]()));
+  drawNudge();
+}
+
+function drawNudge() {
+  const { nudge } = road();
+  const guess = suggestion(nudge) === 'short' ? 'short route' : 'whole journey';
+  const sign = (n) => `${n > 0 ? '+' : ''}${n}`.replace('-', '−');
+  const last = nudge.log[0];
+  proto.querySelector('.nudge-toggle').textContent = `Nudge ${sign(nudge.score)}: ${guess}${last ? ` · ${SIGNAL_NAMES[last.name]} ${sign(last.effect)}` : ''}`;
+  proto.querySelector('#proto-nudge').innerHTML = `<p><strong>Score ${sign(nudge.score)}</strong>. The short route is suggested at ${sign(NUDGE.shortAt)} or lower.</p>
+    <p>${options.time === 'nudge' ? '' : 'The nudge is switched off in the options; the score still runs. '}${nudge.scholarEver ? 'Scholar mode was on: never the short route. ' : ''}${road().route ? `The player chose the ${road().route === 'short' ? 'short route' : 'whole journey'}.` : ''}</p>
+    <ol>${nudge.log.map((x) => `<li>${esc(SIGNAL_NAMES[x.name])} <b>${sign(x.effect)}</b></li>`).join('') || '<li>No signals yet</li>'}</ol>`;
+}
+
+// Jumps answer the questions for the player; they never touch the nudge.
+function answerAll(ids, right) {
+  ids.forEach((id, i) => {
+    addDiscovery(id, i < right);
+    if (anyQuestion(id).placeholder) update((p) => { p.discoveries = p.discoveries.filter((d) => d !== id); });
+  });
+}
+function skipOpening(right = 7) {
+  if (openingDone()) return;
+  const free = questionsFor(HIGHLIGHTS.id).map((q) => q.id).filter((id) => id !== DOORS_OPENER && !FIRST_ROUND.includes(id));
+  answerAll([...FIRST_ROUND, DOORS_OPENER, ...free.slice(0, 4)], right);
+  finishRound(HIGHLIGHTS.id, right, 1);
+  update((p) => { p.firstRound = null; p.introSeen = true; });
+}
+function skipChapter(id, right) {
+  answerAll(CORE_IDS[id], right);
+  change((r) => { r.done = add(r.done, id); r.passed = add(r.passed, id); r.current = null; });
+}
+const chosenRight = () => Number(proto.querySelector('[name="right"]').value);
+const jumps = {
+  opening() { skipOpening(); toRoad(); },
+  chapter() {
+    skipOpening();
+    const id = road().current?.id || nextChapter();
+    if (!id) { showEnding(); return; }
+    skipChapter(id, chosenRight());
+    showChapterEnd(id);
+  },
+  to() {
+    skipOpening();
+    const index = Number(proto.querySelector('[name="to"]').value);
+    ORDER.slice(0, index).filter((id) => !road().done.includes(id)).forEach((id) => skipChapter(id, chosenRight()));
+    change((r) => { r.current = null; });
+    playChapter(ORDER[index]);
+  },
+  ending() { skipOpening(); showEnding(); },
+  everything() {
+    skipOpening();
+    answerAll(questionsFor(HIGHLIGHTS.id).map((q) => q.id), 99);
+    ORDER.forEach((id) => { skipChapter(id, 99); answerAll(deeperOf(id).map((q) => q.id), 99); });
+    change((r) => { r.deeper = ORDER.filter((id) => deeperOf(id).length); r.sides = Object.keys(SIDE_STOPS).map(Number); });
+    showEnding();
+  },
+  async link() {
+    const url = location.origin + location.pathname + optionsQuery(options);
+    const note = proto.querySelector('.proto-note');
+    try { await navigator.clipboard.writeText(url); note.textContent = 'Link copied.'; } catch { note.textContent = url; }
+  },
+  reset() { resetProgress(); drawNudge(); home(); },
+};
+
+// ------------------------------------------------------------------ start
+
+function home() {
+  const p = getProgress();
+  if (openingDone()) {
+    const { current } = road();
+    if (current) playChapter(current.id); else toRoad();
+  } else if (p.firstRound && !p.introSeen) { redraw = null; showIntro(); }
+  else playOpening();
+}
+
+configureScreens({
+  onMenu(go) {
+    if (go === 'journal') openJournal();
+    if (go === 'map') { if (openingDone()) showRoad(); else home(); }
+    if (go === 'restart') { resetProgress(); drawNudge(); home(); }
+    if (go === 'finish') showEnding();
+    if (go === 'second') secondChances(wrongQuestions(met(), answers()), showRoad);
+  },
+  menuExtra() {
+    const wrong = options.wrong === 'anytime' && openingDone() ? wrongQuestions(met(), answers()).length : 0;
+    return [
+      ...(wrong ? [{ id: 'second', label: t(T.secondN, { n: wrong }) }] : []),
+      ...(options.ending === 'menu' && openingDone() ? [{ id: 'finish', label: T.finishHere }] : []),
+    ];
+  },
+  onBack: home,
+  onIntroDone: playOpening,
+  onSignal: (name, detail) => onSignal[name]?.(detail),
+});
+
+const today = new Date().toLocaleDateString('sv'); // the player's own day, as 2026-12-22
+drawPanel();
+if (road().lastDay && road().lastDay !== today) signal('anotherDay');
+change((r) => { r.lastDay = today; });
+home();

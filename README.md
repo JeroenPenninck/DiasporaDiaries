@@ -24,6 +24,14 @@ All 42 questions (6 of them for chapters that are not yet playable) and 6 "Did y
 - **Images:** give the image an entry in `shared/quiz/data/images.js` (caption, credit, license, Commons page, and a `note` if the likeness is uncertain), link it to a question in `QUESTION_IMAGES`, and save the file as `assets/quiz/<key>.jpg` (JPEG, at most 900 px on its longest side). Until the file is there, list the key in `PENDING` so the game shows the line emblem instead.
 - **Interface text:** all wording is in `shared/strings.js` (the `quiz` section), ready for translation.
 
+## The road (prototype, not linked)
+`road.html` tries out one coherent route through the game: both "Who Knew?" rounds, then a road of ten chapters with five core questions each, side stops, and an ending with a souvenir after any number of chapters. The undecided choices are switches in the "Prototype options" panel and in the address, e.g. `road.html?gate=points&souvenir=mosaic&wrong=chapter`. The panel can also jump ahead and reset. Progress is kept under its own key (`dd.road-demo.v1`), apart from the real game. Missing questions are labelled placeholders.
+
+- `shared/quiz/road-demo.js`: the flow; `road-logic.js`: options, gates, returning questions
+- `shared/quiz/road-nudge.js`: the quiet nudge, with all its weights at the top
+- `shared/quiz/road-data.js`: the provisional core questions, side stops and texts
+- `shared/quiz/road-souvenirs.js`, `road-rings.js`, `road.css`: the souvenirs and styles
+
 ## Earlier prototypes (not linked)
 These still work at their own addresses but are no longer linked from the front page:
 
@@ -35,7 +43,8 @@ These still work at their own addresses but are no longer linked from the front 
 
 ## Layout
 - `index.html` + `shared/quiz/`: the quiz
-  - `main.js`: the game flow (opening, rounds, reveal, intro, chapter map, journal, menu)
+  - `main.js`: the game flow (opening, rounds, round end, chapter map)
+  - `screens.js`: the screens shared with the road prototype (question and reveal, slides, journal, menu)
   - `formats/`: the four question formats
   - `adaptive.js`: adaptive difficulty and round assembly; `progress.js`: progress saved in the browser
   - `data/`: chapters, questions, "Did you know?" cards and images
