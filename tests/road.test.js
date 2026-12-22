@@ -7,7 +7,7 @@ import { CORE, CORE_SIZE, SIDE_STOPS, MILESTONES, coreOf, deeperOf, anyQuestion 
 import {
   OPTIONS, DEFAULTS, readOptions, optionsQuery, gateFor, wrongQuestions, comingBack, mixIn, offersEnding, scholarMarks, matchFigures,
 } from '../shared/quiz/road-logic.js';
-import { NUDGE, EMPTY_NUDGE, addSignal, deeperPlace, isCurious, suggestion, mainRoute, moreSignal, nextSignal, slideSignal, readingMs, SIGNAL_NAMES } from '../shared/quiz/road-nudge.js';
+import { NUDGE, EMPTY_NUDGE, addSignal, deeperPlace, fadeScore, isCurious, suggestion, mainRoute, moreSignal, nextSignal, slideSignal, readingMs, SIGNAL_NAMES } from '../shared/quiz/road-nudge.js';
 
 const order = CHAPTERS.map((c) => c.id);
 const core = Object.fromEntries(order.map((id) => [id, coreOf(id).map((q) => q.id)]));
@@ -194,6 +194,14 @@ test('nudge: the time option decides whether the score or the answer counts', ()
   assert.equal(mainRoute({ time: 'off', nudge: hurried }), 'long');
   assert.equal(mainRoute({ time: 'ask', asked: 'long', nudge: hurried }), 'long');
   assert.equal(mainRoute({ time: 'ask', asked: 'short', nudge: EMPTY_NUDGE }), 'short');
+});
+
+test('nudge: a plus fades after a chapter, a minus stays', () => {
+  const after = (score) => fadeScore({ ...EMPTY_NUDGE, score }).score;
+  assert.deepEqual([after(8), after(2.5), after(0.25), after(0), after(-2), after(-6)], [4, 1.25, 0, 0, -2, -6]);
+  assert.equal(fadeScore(undefined).score, 0);
+  assert.equal(fadeScore({ ...EMPTY_NUDGE, score: 8 }).log[0].name, 'fade');
+  assert.ok(SIGNAL_NAMES.fade);
 });
 
 test('nudge: Dig deeper stands out for the curious, and leads once the player has dug deeper', () => {

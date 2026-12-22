@@ -7,6 +7,7 @@ export const NUDGE = {
   shortAt: -3, // at this score or lower, the short route becomes the main button
   lowest: -6, // the score never drops below this, so a player can climb back by reading
   curiousAt: 6, // at this score or higher when the road first appears, "Dig deeper" gets a full button
+  fade: 0.5, // what is left of a plus score after each chapter, so recent behaviour counts most
   weights: {
     moreRead: 2, // "Tell me more" open for at least half its reading time
     moreSkimmed: 0.25, // opened and closed at once
@@ -86,6 +87,18 @@ export function addSignal(state, name) {
   };
 }
 
+/**
+ * A chapter is finished: older points fade, so a player who has grown tired is noticed. Only a plus
+ * fades. A minus is small already, and halving it too would keep a hurried player from ever
+ * reaching the short route; reading brings that player back.
+ */
+export function fadeScore(state) {
+  const s = { ...EMPTY_NUDGE, ...state };
+  if (s.score <= 0) return s;
+  const score = Math.floor(s.score * NUDGE.fade * 4) / 4; // in quarters, to keep it readable
+  return { ...s, score, log: [{ name: 'fade', effect: score - s.score }, ...s.log].slice(0, LOG_SIZE) };
+}
+
 /** 'short' or 'long': which route gets the main button. Scholar mode, once on, rules out 'short'. */
 export function suggestion(state) {
   const s = { ...EMPTY_NUDGE, ...state };
@@ -122,4 +135,5 @@ export const SIGNAL_NAMES = {
   slideFast: 'Tapped through a slide',
   leftTab: 'Left the tab',
   scholar: 'Scholar mode on',
+  fade: 'Chapter finished, older points fade',
 };

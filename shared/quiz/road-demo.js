@@ -16,7 +16,7 @@ import {
 } from './screens.js';
 import { CORE_SIZE, SIDE_STOPS, MILESTONES, T, coreOf, deeperOf, anyQuestion } from './road-data.js';
 import { OPTIONS, readOptions, optionsQuery, gateFor, comingBack, mixIn, offersEnding, scholarMarks, wrongQuestions } from './road-logic.js';
-import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, deeperPlace, isCurious, mainRoute, suggestion, moreSignal, nextSignal, slideSignal } from './road-nudge.js';
+import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, deeperPlace, fadeScore, isCurious, mainRoute, suggestion, moreSignal, nextSignal, slideSignal } from './road-nudge.js';
 import { souvenir, stamp } from './road-souvenirs.js';
 
 useProgressKey('dd.road-demo.v1');
@@ -314,7 +314,12 @@ async function playChapter(id) {
 }
 
 function finishChapter(id) {
-  change((r) => { r.done = add(r.done, id); r.current = null; });
+  change((r) => {
+    if (!r.done.includes(id)) r.nudge = fadeScore(r.nudge); // not again when a chapter is replayed
+    r.done = add(r.done, id);
+    r.current = null;
+  });
+  drawNudge();
   finishRound(id, rightIn(CORE_IDS[id]), getProgress().level);
   showChapterEnd(id);
 }
