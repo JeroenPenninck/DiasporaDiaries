@@ -5,8 +5,9 @@ import { questionById, questionsFor } from '../shared/quiz/data/questions.js';
 import { FIGURES } from '../shared/data/figures.js';
 import { CORE, CORE_SIZE, SIDE_STOPS, MILESTONES, coreOf, deeperOf, anyQuestion } from '../shared/quiz/road-data.js';
 import {
-  OPTIONS, DEFAULTS, readOptions, optionsQuery, gateFor, wrongQuestions, comingBack, mixIn, offersEnding, scholarMarks, matchFigures,
+  OPTIONS, DEFAULTS, readOptions, optionsQuery, gateFor, wrongQuestions, comingBack, mixIn, offersEnding, scholarMarks, matchFigures, openingAnswer,
 } from '../shared/quiz/road-logic.js';
+import { nextLevel } from '../shared/quiz/adaptive.js';
 import { NUDGE, EMPTY_NUDGE, addSignal, deeperPlace, fadeScore, isCurious, suggestion, mainRoute, moreSignal, nextSignal, slideSignal, readingMs, SIGNAL_NAMES } from '../shared/quiz/road-nudge.js';
 
 const order = CHAPTERS.map((c) => c.id);
@@ -207,6 +208,7 @@ test('nudge: a plus fades after a chapter, a minus stays', () => {
 test('nudge: Dig deeper stands out for the curious, and leads once the player has dug deeper', () => {
   const at = (score) => isCurious({ ...EMPTY_NUDGE, score });
   assert.deepEqual([at(5.75), at(6), isCurious(undefined)], [false, true, false]);
+  assert.equal(isCurious(EMPTY_NUDGE, true), true, 'one look at Your discoveries is enough');
   const place = (curious, dug, short = false, time = 'nudge') => deeperPlace({ time, curious, dug, short });
   assert.equal(place(false, false), 'link');
   assert.equal(place(null, false), 'link', 'a save from before this rule');
@@ -219,6 +221,15 @@ test('nudge: Dig deeper stands out for the curious, and leads once the player ha
     assert.equal(place(true, false, false, time), 'link', 'no guessing with the nudge off');
     assert.equal(place(false, true, false, time), 'main', "the player's own choice always counts");
   });
+});
+
+test('opening: every answer is kept, so the round can go on where it was', () => {
+  const start = { second: false, plan: ['a', 'b'], asked: [], results: [], level: 1, streak: 0, door: null };
+  const one = openingAnswer(start, 'a', true, nextLevel);
+  const two = openingAnswer(JSON.parse(JSON.stringify(one)), 'b', false, nextLevel);
+  assert.deepEqual([two.asked, two.results, two.plan], [['a', 'b'], [true, false], ['a', 'b']]);
+  assert.deepEqual({ level: one.level, streak: one.streak }, nextLevel(1, 0, true));
+  assert.deepEqual(start.asked, [], 'the earlier state is left alone');
 });
 
 test('progress: another key leaves the real game\'s progress alone', async () => {

@@ -120,3 +120,16 @@ export function matchFigures(figures, visited) {
   const best = Math.max(0, ...scored.map((m) => m.places.length));
   return scored.filter((m) => m.places.length === best);
 }
+
+/**
+ * An opening round under way, kept after every answer so that a look at Your discoveries or a
+ * reload carries on at the same place: { second, plan, asked, results, level, streak, door }.
+ */
+export function openingAnswer(opening, id, correct, nextLevel) {
+  return {
+    ...opening,
+    asked: [...opening.asked, id],
+    results: [...opening.results, Boolean(correct)],
+    ...nextLevel(opening.level, opening.streak, correct),
+  };
+}

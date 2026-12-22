@@ -15,7 +15,7 @@ import {
   counters, menuButton, wireMenu, quiet, paths,
 } from './screens.js';
 import { CORE_SIZE, SIDE_STOPS, MILESTONES, T, coreOf, deeperOf, anyQuestion } from './road-data.js';
-import { OPTIONS, readOptions, optionsQuery, gateFor, comingBack, mixIn, offersEnding, scholarMarks, wrongQuestions } from './road-logic.js';
+import { OPTIONS, readOptions, optionsQuery, gateFor, comingBack, mixIn, offersEnding, scholarMarks, wrongQuestions, openingAnswer } from './road-logic.js';
 import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, deeperPlace, fadeScore, isCurious, mainRoute, suggestion, moreSignal, nextSignal, slideSignal } from './road-nudge.js';
 import { souvenir, stamp } from './road-souvenirs.js';
 
@@ -42,7 +42,8 @@ const EMPTY_ROAD = {
   scholarPlayed: [], scholarRight: [], // questions answered, and answered right, in Scholar mode
   read: [], // stories whose "Tell me more" already counted for the nudge
   nudge: EMPTY_NUDGE,
-  curious: null, // judged once, when the road first appears
+  curious: null, // judged when the road first appears, or true from the first look at Your discoveries
+  opening: null, // an opening round under way, see openingAnswer()
   lastDay: null,
 };
 const road = () => ({ ...EMPTY_ROAD, ...getProgress().road });
@@ -86,6 +87,7 @@ function viewClock() {
   };
 }
 
+let whenAnswered = null; // what an opening round keeps the moment a question is answered
 let answered = null; // the question just answered, whether it was right, and when its answer line appeared
 
 const onSignal = {
@@ -117,6 +119,7 @@ const onSignal = {
       r.scholarPlayed = scholar ? add(r.scholarPlayed, q.id) : r.scholarPlayed.filter((id) => id !== q.id);
       r.scholarRight = scholar && correct ? add(r.scholarRight, q.id) : r.scholarRight.filter((id) => id !== q.id);
     });
+    whenAnswered?.(q, correct);
   },
   next({ byHand }) {
     if (answered.q.placeholder) return; // no story to read, so nothing to hurry past
@@ -139,6 +142,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) signa
 document.addEventListener('change', (e) => { if (e.target.name === 'scholar' && e.target.checked) signal('scholar'); });
 
 function openJournal() {
+  change((r) => { r.curious = isCurious(r.nudge, true); });
   signal('journal');
   showJournal();
 }
@@ -148,6 +152,7 @@ function openJournal() {
 /** Ask a list of questions one after another. Returns how many were right. */
 async function ask(ids, chapter, { from = 0, kickers = {}, last = true, sub, onStep, dyk } = {}) {
   let right = 0;
+  whenAnswered = null;
   for (let n = from; n < ids.length; n++) {
     setHighlights(chapter.id === HIGHLIGHTS.id);
     const { correct } = await askQuestion(anyQuestion(ids[n]), n, ids.length, chapter, { kicker: kickers[ids[n]], sub, moreToCome: !last });
@@ -161,31 +166,38 @@ async function ask(ids, chapter, { from = 0, kickers = {}, last = true, sub, onS
 /** The two opening rounds, as in the game: five fixed questions, then the doors and what follows. */
 async function playOpening() {
   const carry = getProgress().firstRound;
-  const wanted = params.get('open');
-  const first = carry ? DOORS_OPENER : OPENERS[OPENINGS.includes(wanted) ? wanted : pick(OPENINGS)];
-  const plan = planRound(first, carry ? [] : FIRST_ROUND, DOORS_OPENER);
+  let round = road().opening;
+  if (!round || round.second !== Boolean(carry)) {
+    const wanted = params.get('open');
+    const first = carry ? DOORS_OPENER : OPENERS[OPENINGS.includes(wanted) ? wanted : pick(OPENINGS)];
+    round = {
+      second: Boolean(carry), plan: planRound(first, carry ? [] : FIRST_ROUND, DOORS_OPENER),
+      asked: [], results: [], level: carry?.level || 1, streak: carry?.streak || 0, door: null,
+    };
+  }
+  const save = (next) => { round = next; change((r) => { r.opening = next; }); };
   const before = carry ? carry.asked : [];
   const pool = questionsFor(HIGHLIGHTS.id).filter((q) => q.format !== 'doors');
-  const planned = plan.filter((id) => id && id !== FOLLOW);
-  const asked = [];
-  const results = [];
-  let level = carry?.level || 1;
-  let streak = carry?.streak || 0;
-  let door = null;
-  for (let n = 0; n < ROUND_SIZE; n++) {
-    const id = plan[n] === FOLLOW ? door || pick(questionById(DOORS_OPENER).doors).id : plan[n];
+  for (let n = round.results.length; n < ROUND_SIZE; n++) {
+    const planned = round.plan.filter((id) => id && id !== FOLLOW);
+    const id = round.plan[n] === FOLLOW ? round.door || pick(questionById(DOORS_OPENER).doors).id : round.plan[n];
     const q = id ? questionById(id) : pickNext({
-      pool, used: [...before, ...asked, ...planned], level, anyLevel: Boolean(carry),
-      lastFormat: questionById(asked.at(-1))?.format, needVariety: needsVariety(asked.map(questionById)),
+      pool, used: [...before, ...round.asked, ...planned], level: round.level, anyLevel: Boolean(carry),
+      lastFormat: questionById(round.asked.at(-1))?.format, needVariety: needsVariety(round.asked.map(questionById)),
     });
-    asked.push(q.id);
+    save({ ...round, plan: round.plan.map((x, i) => (i === n ? q.id : x)) });
     setHighlights(true);
+    // Kept at once, not only after Next. The doors wait for Next: only then is the chosen door known.
+    whenAnswered = (answer, correct) => {
+      if (answer.id === q.id && q.format !== 'doors') save(openingAnswer(round, q.id, correct, nextLevel));
+    };
     const { correct, picked } = await askQuestion(q, before.length + n, before.length + ROUND_SIZE, HIGHLIGHTS,
       { kicker: carry && n === 0 ? Q.roundTwoKicker : undefined, moreToCome: true });
-    if (q.format === 'doors') door = picked;
-    results.push(correct);
-    ({ level, streak } = nextLevel(level, streak, correct));
+    whenAnswered = null;
+    if (q.format === 'doors') save({ ...openingAnswer(round, q.id, correct, nextLevel), door: picked });
   }
+  const { asked, results, level, streak } = round;
+  change((r) => { r.opening = null; });
   if (!carry) {
     update((p) => { p.firstRound = { asked, results, level, streak, dyk: [] }; });
     redraw = null;
@@ -406,6 +418,7 @@ async function secondChances(ids, then) {
 function showResult(title, text, ids, left = [], then = showRoad) {
   view(showResult, title, text, ids, left, then);
   const next = nextChapter();
+  const canGoOn = then === showRoad && next && road().done.length > 0;
   const root = page('round-end', title, `
     <article class="end-card">
       <div class="end-rosette">${rosette()}</div>
@@ -415,8 +428,8 @@ function showResult(title, text, ids, left = [], then = showRoad) {
       <div class="end-map"></div>
       <div class="end-actions stack">
         ${left.length ? button('again', T.secondAgain, true) : ''}
-        ${then === showRoad && next && road().done.length ? button('on', T.go, !left.length, t(T.goAt, { title: chapterOf(next).title })) : ''}
-        ${button('back', then === showRoad ? T.toRoad : Q.continue, !left.length && !(then === showRoad && next))}
+        ${canGoOn ? button('on', T.go, !left.length, t(T.goAt, { title: chapterOf(next).title })) : ''}
+        ${button('back', then === showRoad ? T.toRoad : Q.continue, !left.length && !canGoOn)}
       </div>
     </article>`);
   litMap(root.querySelector('.end-map'), ids.map(anyQuestion));
@@ -651,7 +664,7 @@ function drawNudge() {
   proto.querySelector('.nudge-toggle').textContent = `Nudge ${sign(nudge.score)}: ${guess}${last ? ` · ${SIGNAL_NAMES[last.name]} ${sign(last.effect)}` : ''}`;
   proto.querySelector('#proto-nudge').innerHTML = `<p><strong>Score ${sign(nudge.score)}</strong>. The short route is suggested at ${sign(NUDGE.shortAt)} or lower.</p>
     <p>${options.time === 'nudge' ? '' : 'The nudge is switched off in the options; the score still runs. '}${nudge.scholarEver ? 'Scholar mode was on: never the short route. ' : ''}${road().route ? `The player chose the ${road().route === 'short' ? 'short route' : 'whole journey'}.` : ''}</p>
-    ${curious || deeper.length ? `<p>${deeper.length ? 'Digs deeper' : 'Curious after the opening'}: “Dig deeper” ${deeper.length ? 'is the main button, unless the short route is suggested' : options.time === 'nudge' ? 'gets a full button' : 'would get a full button'}.</p>` : ''}
+    ${curious || deeper.length ? `<p>${deeper.length ? 'Digs deeper' : 'Curious'}: “Dig deeper” ${deeper.length ? 'is the main button, unless the short route is suggested' : options.time === 'nudge' ? 'gets a full button' : 'would get a full button'}.</p>` : ''}
     <ol>${nudge.log.map((x) => `<li>${esc(SIGNAL_NAMES[x.name])} <b>${sign(x.effect)}</b></li>`).join('') || '<li>No signals yet</li>'}</ol>`;
 }
 
@@ -668,6 +681,7 @@ function skipOpening(right = 7) {
   answerAll([...FIRST_ROUND, DOORS_OPENER, ...free.slice(0, 4)], right);
   finishRound(HIGHLIGHTS.id, right, 1);
   update((p) => { p.firstRound = null; p.introSeen = true; });
+  change((r) => { r.opening = null; });
 }
 function skipChapter(id, right) {
   answerAll(CORE_IDS[id], right);
@@ -732,7 +746,7 @@ configureScreens({
       ...(options.ending === 'menu' && openingDone() ? [{ id: 'finish', label: T.finishHere }] : []),
     ];
   },
-  onBack: home,
+  onBack: () => (redraw || home)(), // from Your discoveries, back to the page it was opened from
   onIntroDone: playOpening,
   onSignal: (name, detail) => onSignal[name]?.(detail),
 });
