@@ -150,8 +150,8 @@ test('nudge: early taps count from the third in a row, and waiting or reading br
 
 test('nudge: Next counts as early only while the answer line is unread', () => {
   const line = 'word '.repeat(23); // six seconds at 230 words a minute
-  assert.equal(nextSignal(line, 5900), 'nextEarly');
-  assert.equal(nextSignal(line, 6000), 'nextRead');
+  assert.equal(nextSignal(line, 3500), 'nextEarly');
+  assert.equal(nextSignal(line, 3700), 'nextRead');
   assert.equal(run(...Array(20).fill('nextRead')).score, 0);
   assert.equal(run('nextEarly', 'nextEarly', 'nextRead', 'nextEarly').score, 0);
 });

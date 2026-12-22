@@ -23,7 +23,7 @@ export const NUDGE = {
   readCap: 2, // the reading clock stops at this many times the reading time
   songSeconds: 5,
   earlyFrom: 3,
-  nextShare: 1, // "unread" = under this share of the answer line's reading time; lower it for fast readers
+  nextShare: 0.6, // "unread" = under this share of the answer line's reading time, so fast readers don't count
   slideShare: 0.4, // "fast" = under this share of the slide's reading time
 };
 
