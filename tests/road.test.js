@@ -150,8 +150,10 @@ test('nudge: early taps count from the third in a row, and waiting or reading br
 
 test('nudge: Next counts as early only while the answer line is unread', () => {
   const line = 'word '.repeat(23); // six seconds at 230 words a minute
-  assert.equal(nextSignal(line, 3500), 'nextEarly');
-  assert.equal(nextSignal(line, 3700), 'nextRead');
+  assert.equal(nextSignal(line, 3500, false), 'nextEarly');
+  assert.equal(nextSignal(line, 3700, false), 'nextRead');
+  assert.equal(nextSignal(line, 3500, true), null, 'who knew the answer need not read it');
+  assert.equal(nextSignal(line, 3700, true), 'nextRead');
   assert.equal(run(...Array(20).fill('nextRead')).score, 0);
   assert.equal(run('nextEarly', 'nextEarly', 'nextRead', 'nextEarly').score, 0);
 });
@@ -164,6 +166,14 @@ test('nudge: the score has a floor, so a player can climb back by reading', () =
   // A save from before the floor existed gets no points back for hurrying.
   const old = { ...EMPTY_NUDGE, score: -16, sums: { nextEarly: -16 }, earlyRow: 18 };
   assert.equal(addSignal(old, 'nextEarly').score, -16);
+});
+
+test('nudge: the slides alone never give the short route', () => {
+  const tapped = run(...Array(9).fill('slideFast'));
+  assert.equal(tapped.score, NUDGE.limits.slideFast);
+  assert.equal(suggestion(tapped), 'long');
+  // A save from before this limit gets no points back.
+  assert.equal(addSignal({ ...EMPTY_NUDGE, score: -3, sums: { slideFast: -3 } }, 'slideFast').score, -3);
 });
 
 test('nudge: leaving the tab is at most a small push', () => {

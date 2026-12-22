@@ -85,7 +85,7 @@ function viewClock() {
   };
 }
 
-let answered = null; // the question just answered, and when its answer line appeared
+let answered = null; // the question just answered, whether it was right, and when its answer line appeared
 
 const onSignal = {
   question({ q, root }) {
@@ -108,7 +108,7 @@ const onSignal = {
     if (q.placeholder) root.querySelector('.q-card').classList.add('is-placeholder');
   },
   answer({ q, correct }) {
-    answered = { q, at: performance.now() };
+    answered = { q, correct, at: performance.now() };
     const { scholar } = getProgress();
     change((r, p) => {
       // A placeholder is no discovery: it stays out of Your discoveries.
@@ -119,7 +119,7 @@ const onSignal = {
   },
   next({ byHand }) {
     if (answered.q.placeholder) return; // no story to read, so nothing to hurry past
-    signal(byHand ? nextSignal(answered.q.reveal, performance.now() - answered.at) : 'nextWaited');
+    signal(byHand ? nextSignal(answered.q.reveal, performance.now() - answered.at, answered.correct) : 'nextWaited');
   },
   slide({ card, byHand, ms }) { if (byHand) signal(slideSignal(`${card.title} ${card.text}`, ms)); },
   more({ q, sheet }) {

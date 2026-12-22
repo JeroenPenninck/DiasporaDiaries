@@ -13,11 +13,11 @@ export const NUDGE = {
     song: 1.5, // a song played past its first seconds
     lyrics: 1, // the words of a song opened by hand
     anotherDay: 5, // came back on another day
-    nextEarly: -1, // Next before the answer line can be read, from the `earlyFrom`-th time in a row
+    nextEarly: -1, // after a wrong answer, Next before the answer line can be read; from the `earlyFrom`-th time in a row
     slideFast: -0.75, // tapped through a journey slide
     leftTab: -0.5,
   },
-  limits: { leftTab: -1, journal: 4 }, // the most a signal can add up to
+  limits: { slideFast: -2, leftTab: -1, journal: 4 }, // the most a signal can add up to
   wordsPerMinute: 230,
   readShare: 0.5, // "read" = open for this share of the reading time
   readCap: 2, // the reading clock stops at this many times the reading time
@@ -40,9 +40,13 @@ export function slideSignal(text, ms) {
   return ms < readingMs(text) * NUDGE.slideShare ? 'slideFast' : null;
 }
 
-/** Next tapped by hand, `ms` after the answer line appeared: could the line have been read? */
-export function nextSignal(text, ms) {
-  return ms < readingMs(text) * NUDGE.nextShare ? 'nextEarly' : 'nextRead';
+/**
+ * Next tapped by hand, `ms` after the answer line appeared: could the line have been read?
+ * After a right answer a quick tap says nothing: the player may simply have known it.
+ */
+export function nextSignal(text, ms, correct) {
+  if (ms >= readingMs(text) * NUDGE.nextShare) return 'nextRead';
+  return correct ? null : 'nextEarly';
 }
 
 export const EMPTY_NUDGE = { score: 0, sums: {}, earlyRow: 0, scholarEver: false, log: [] };
@@ -68,8 +72,8 @@ export function addSignal(state, name) {
   }
   const sum = s.sums[name] || 0;
   const limit = NUDGE.limits[name];
-  if (limit !== undefined) effect = limit < 0 ? Math.max(effect, limit - sum) : Math.min(effect, limit - sum);
-  // An older save may already be below the floor: it then stays where it is.
+  // An older save may already be past a limit or below the floor: it then stays where it is.
+  if (limit !== undefined) effect = limit < 0 ? Math.max(effect, Math.min(0, limit - sum)) : Math.min(effect, Math.max(0, limit - sum));
   if (effect < 0) effect = Math.max(effect, Math.min(0, NUDGE.lowest - s.score));
   effect += 0; // no minus zero
   return {
