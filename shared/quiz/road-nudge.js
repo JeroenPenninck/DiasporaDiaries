@@ -6,7 +6,7 @@
 export const NUDGE = {
   shortAt: -3, // at this score or lower, the short route becomes the main button
   lowest: -6, // the score never drops below this, so a player can climb back by reading
-  curiousAt: 6, // at this score or higher when the road first appears, or once Your discoveries was opened, "Dig deeper" gets a full button
+  curiousAt: 6, // at this score or higher when the road first appears, "Dig deeper" gets a full button; see isCurious() for the other signs
   fade: 0.5, // what is left of a plus score after each chapter, so recent behaviour counts most
   weights: {
     moreRead: 2, // "Tell me more" open for at least half its reading time
@@ -112,8 +112,15 @@ export function mainRoute({ time, nudge, asked, scholarEver = false }) {
   return 'long';
 }
 
-/** Opening Your discoveries is always the player's own idea, so once is enough. */
-export const isCurious = (state, openedJournal = false) => openedJournal || ({ ...EMPTY_NUDGE, ...state }).score >= NUDGE.curiousAt;
+/**
+ * Who may want extra questions? A reader (the score), whoever looks for more unasked (`wantsMore`:
+ * Your discoveries opened, or a round of second chances finished) and whoever tests themselves in
+ * Scholar mode, also after it is switched off. The last two are the player's own idea: once is enough.
+ */
+export function isCurious(state, wantsMore = false) {
+  const s = { ...EMPTY_NUDGE, ...state };
+  return wantsMore || s.scholarEver || s.score >= NUDGE.curiousAt;
+}
 
 /**
  * How "Dig deeper" shows at the end of a chapter: 'link', 'button' or 'main'. The opening can only

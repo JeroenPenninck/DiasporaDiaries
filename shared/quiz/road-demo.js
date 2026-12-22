@@ -42,7 +42,7 @@ const EMPTY_ROAD = {
   scholarPlayed: [], scholarRight: [], // questions answered, and answered right, in Scholar mode
   read: [], // stories whose "Tell me more" already counted for the nudge
   nudge: EMPTY_NUDGE,
-  curious: null, // judged when the road first appears, or true from the first look at Your discoveries
+  curious: null, // judged when the road first appears, or true from the first clear sign, see isCurious()
   opening: null, // an opening round under way, see openingAnswer()
   lastDay: null,
 };
@@ -62,8 +62,17 @@ function view(fn, ...args) {
 
 function signal(name) {
   if (!name) return;
-  change((r) => { r.nudge = addSignal(r.nudge, name); });
+  change((r) => {
+    r.nudge = addSignal(r.nudge, name);
+    if (name === 'scholar') r.curious = isCurious(r.nudge);
+  });
   drawNudge();
+}
+
+/** Scholar mode stays switched on after "Start over", so the road has to note it again. */
+function noteScholar() {
+  const { nudge, curious } = road();
+  if (getProgress().scholar && !(nudge.scholarEver && curious)) signal('scholar');
 }
 
 const route = () => {
@@ -410,6 +419,8 @@ async function playDeeper(id) {
 
 async function secondChances(ids, then) {
   const k = await ask(ids, { id: 'second', title: T.second });
+  change((r) => { r.curious = isCurious(r.nudge, true); });
+  drawNudge();
   const left = wrongQuestions(ids, answers());
   showResult(T.secondEnd, left.length ? t(T.secondEndText, { k, total: ids.length, left: left.length }) : T.secondEndAll, ids, left, then);
 }
@@ -717,7 +728,7 @@ const jumps = {
     const note = proto.querySelector('.proto-note');
     try { await navigator.clipboard.writeText(url); note.textContent = 'Link copied.'; } catch { note.textContent = url; }
   },
-  reset() { resetProgress(); drawNudge(); home(); },
+  reset() { resetProgress(); noteScholar(); drawNudge(); home(); },
 };
 
 // ------------------------------------------------------------------ start
@@ -735,7 +746,7 @@ configureScreens({
   onMenu(go) {
     if (go === 'journal') openJournal();
     if (go === 'map') { if (openingDone()) showRoad(); else home(); }
-    if (go === 'restart') { resetProgress(); drawNudge(); home(); }
+    if (go === 'restart') { resetProgress(); noteScholar(); drawNudge(); home(); }
     if (go === 'finish') showEnding();
     if (go === 'second') secondChances(wrongQuestions(met(), answers()), showRoad);
   },
@@ -755,4 +766,5 @@ const today = new Date().toLocaleDateString('sv'); // the player's own day, as 2
 drawPanel();
 if (road().lastDay && road().lastDay !== today) signal('anotherDay');
 change((r) => { r.lastDay = today; });
+noteScholar();
 home();

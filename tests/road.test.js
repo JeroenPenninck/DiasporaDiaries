@@ -208,7 +208,11 @@ test('nudge: a plus fades after a chapter, a minus stays', () => {
 test('nudge: Dig deeper stands out for the curious, and leads once the player has dug deeper', () => {
   const at = (score) => isCurious({ ...EMPTY_NUDGE, score });
   assert.deepEqual([at(5.75), at(6), isCurious(undefined)], [false, true, false]);
-  assert.equal(isCurious(EMPTY_NUDGE, true), true, 'one look at Your discoveries is enough');
+  assert.equal(isCurious(EMPTY_NUDGE, true), true, 'one look at Your discoveries or one round of second chances is enough');
+  assert.equal(isCurious(run('scholar')), true, 'Scholar mode');
+  assert.equal(isCurious(run('scholar', 'nextEarly', 'nextEarly', 'nextEarly')), true, 'also later on, with a low score');
+  assert.equal(isCurious(run('scholar'), true), true);
+  assert.equal(isCurious(run('nextEarly', 'nextEarly')), false);
   const place = (curious, dug, short = false, time = 'nudge') => deeperPlace({ time, curious, dug, short });
   assert.equal(place(false, false), 'link');
   assert.equal(place(null, false), 'link', 'a save from before this rule');
