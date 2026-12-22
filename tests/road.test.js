@@ -141,11 +141,11 @@ test('nudge: reading counts, opening and closing hardly does', () => {
   assert.equal(slideSignal(text, 13000), null);
 });
 
-test('nudge: early taps count from the third in a row, and waiting or reading breaks the row', () => {
-  assert.equal(run('nextEarly', 'nextEarly').score, 0);
-  assert.equal(run('nextEarly', 'nextEarly', 'nextEarly', 'nextEarly').score, 2 * NUDGE.weights.nextEarly);
-  assert.equal(run('nextEarly', 'nextEarly', 'nextWaited', 'nextEarly').score, 0);
-  assert.equal(run('nextEarly', 'nextEarly', 'moreRead', 'nextEarly').score, NUDGE.weights.moreRead);
+test('nudge: early taps count from the second in a row, and waiting or reading breaks the row', () => {
+  assert.equal(run('nextEarly').score, 0);
+  assert.equal(run('nextEarly', 'nextEarly', 'nextEarly').score, 2 * NUDGE.weights.nextEarly);
+  assert.equal(run('nextEarly', 'nextWaited', 'nextEarly').score, 0);
+  assert.equal(run('nextEarly', 'moreRead', 'nextEarly').score, NUDGE.weights.moreRead);
 });
 
 test('nudge: Next counts as early only while the answer line is unread', () => {
@@ -155,7 +155,7 @@ test('nudge: Next counts as early only while the answer line is unread', () => {
   assert.equal(nextSignal(line, 3500, true), null, 'who knew the answer need not read it');
   assert.equal(nextSignal(line, 3700, true), 'nextRead');
   assert.equal(run(...Array(20).fill('nextRead')).score, 0);
-  assert.equal(run('nextEarly', 'nextEarly', 'nextRead', 'nextEarly').score, 0);
+  assert.equal(run('nextEarly', 'nextRead', 'nextEarly').score, 0);
 });
 
 test('nudge: the score has a floor, so a player can climb back by reading', () => {
