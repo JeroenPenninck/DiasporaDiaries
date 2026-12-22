@@ -16,7 +16,7 @@ import {
 } from './screens.js';
 import { CORE_SIZE, SIDE_STOPS, MILESTONES, T, coreOf, deeperOf, anyQuestion } from './road-data.js';
 import { OPTIONS, readOptions, optionsQuery, gateFor, comingBack, mixIn, offersEnding, scholarMarks, wrongQuestions } from './road-logic.js';
-import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, mainRoute, suggestion, moreSignal, slideSignal } from './road-nudge.js';
+import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, mainRoute, suggestion, moreSignal, nextSignal, slideSignal } from './road-nudge.js';
 import { souvenir, stamp } from './road-souvenirs.js';
 
 useProgressKey('dd.road-demo.v1');
@@ -85,6 +85,8 @@ function viewClock() {
   };
 }
 
+let answered = null; // the question just answered, and when its answer line appeared
+
 const onSignal = {
   question({ q, root }) {
     redraw = null;
@@ -106,6 +108,7 @@ const onSignal = {
     if (q.placeholder) root.querySelector('.q-card').classList.add('is-placeholder');
   },
   answer({ q, correct }) {
+    answered = { q, at: performance.now() };
     const { scholar } = getProgress();
     change((r, p) => {
       // A placeholder is no discovery: it stays out of Your discoveries.
@@ -114,7 +117,10 @@ const onSignal = {
       r.scholarRight = scholar && correct ? add(r.scholarRight, q.id) : r.scholarRight.filter((id) => id !== q.id);
     });
   },
-  next({ byHand }) { signal(byHand ? 'nextEarly' : 'nextWaited'); },
+  next({ byHand }) {
+    if (answered.q.placeholder) return; // no story to read, so nothing to hurry past
+    signal(byHand ? nextSignal(answered.q.reveal, performance.now() - answered.at) : 'nextWaited');
+  },
   slide({ card, byHand, ms }) { if (byHand) signal(slideSignal(`${card.title} ${card.text}`, ms)); },
   more({ q, sheet }) {
     const stop = viewClock();

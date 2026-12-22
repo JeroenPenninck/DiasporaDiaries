@@ -5,6 +5,7 @@
 // Plus = the longer journey, minus = the short route.
 export const NUDGE = {
   shortAt: -3, // at this score or lower, the short route becomes the main button
+  lowest: -6, // the score never drops below this, so a player can climb back by reading
   weights: {
     moreRead: 2, // "Tell me more" open for at least half its reading time
     moreSkimmed: 0.25, // opened and closed at once
@@ -12,7 +13,7 @@ export const NUDGE = {
     song: 1.5, // a song played past its first seconds
     lyrics: 1, // the words of a song opened by hand
     anotherDay: 5, // came back on another day
-    nextEarly: -1, // Next before the bar ran out, from the `earlyFrom`-th time in a row
+    nextEarly: -1, // Next before the answer line can be read, from the `earlyFrom`-th time in a row
     slideFast: -0.75, // tapped through a journey slide
     leftTab: -0.5,
   },
@@ -22,6 +23,7 @@ export const NUDGE = {
   readCap: 2, // the reading clock stops at this many times the reading time
   songSeconds: 5,
   earlyFrom: 3,
+  nextShare: 1, // "unread" = under this share of the answer line's reading time; lower it for fast readers
   slideShare: 0.4, // "fast" = under this share of the slide's reading time
 };
 
@@ -38,6 +40,11 @@ export function slideSignal(text, ms) {
   return ms < readingMs(text) * NUDGE.slideShare ? 'slideFast' : null;
 }
 
+/** Next tapped by hand, `ms` after the answer line appeared: could the line have been read? */
+export function nextSignal(text, ms) {
+  return ms < readingMs(text) * NUDGE.nextShare ? 'nextEarly' : 'nextRead';
+}
+
 export const EMPTY_NUDGE = { score: 0, sums: {}, earlyRow: 0, scholarEver: false, log: [] };
 
 const LOG_SIZE = 6;
@@ -50,7 +57,8 @@ export function addSignal(state, name) {
   if (name === 'scholar') {
     return { ...s, scholarEver: true, log: [{ name, effect: 0 }, ...s.log].slice(0, LOG_SIZE) };
   }
-  if (name === 'nextWaited') return { ...s, earlyRow: 0 }; // the bar ran out: the row is broken
+  // The line was read, or the bar ran out: no effect, but the row is broken.
+  if (name === 'nextRead' || name === 'nextWaited') return { ...s, earlyRow: 0 };
   if (name === 'nextEarly') {
     earlyRow += 1;
     if (earlyRow >= NUDGE.earlyFrom) effect = NUDGE.weights.nextEarly;
@@ -61,6 +69,8 @@ export function addSignal(state, name) {
   const sum = s.sums[name] || 0;
   const limit = NUDGE.limits[name];
   if (limit !== undefined) effect = limit < 0 ? Math.max(effect, limit - sum) : Math.min(effect, limit - sum);
+  // An older save may already be below the floor: it then stays where it is.
+  if (effect < 0) effect = Math.max(effect, Math.min(0, NUDGE.lowest - s.score));
   effect += 0; // no minus zero
   return {
     ...s,
@@ -91,7 +101,7 @@ export const SIGNAL_NAMES = {
   song: 'Listened to a song',
   lyrics: 'Opened the lyrics',
   anotherDay: 'Came back another day',
-  nextEarly: 'Next before the bar ran out',
+  nextEarly: 'Next before the answer was read',
   slideFast: 'Tapped through a slide',
   leftTab: 'Left the tab',
   scholar: 'Scholar mode on',

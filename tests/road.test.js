@@ -7,7 +7,7 @@ import { CORE, CORE_SIZE, SIDE_STOPS, MILESTONES, coreOf, deeperOf, anyQuestion 
 import {
   OPTIONS, DEFAULTS, readOptions, optionsQuery, gateFor, wrongQuestions, comingBack, mixIn, offersEnding, scholarMarks, matchFigures,
 } from '../shared/quiz/road-logic.js';
-import { NUDGE, EMPTY_NUDGE, addSignal, suggestion, mainRoute, moreSignal, slideSignal, readingMs, SIGNAL_NAMES } from '../shared/quiz/road-nudge.js';
+import { NUDGE, EMPTY_NUDGE, addSignal, suggestion, mainRoute, moreSignal, nextSignal, slideSignal, readingMs, SIGNAL_NAMES } from '../shared/quiz/road-nudge.js';
 
 const order = CHAPTERS.map((c) => c.id);
 const core = Object.fromEntries(order.map((id) => [id, coreOf(id).map((q) => q.id)]));
@@ -146,6 +146,24 @@ test('nudge: early taps count from the third in a row, and waiting or reading br
   assert.equal(run('nextEarly', 'nextEarly', 'nextEarly', 'nextEarly').score, 2 * NUDGE.weights.nextEarly);
   assert.equal(run('nextEarly', 'nextEarly', 'nextWaited', 'nextEarly').score, 0);
   assert.equal(run('nextEarly', 'nextEarly', 'moreRead', 'nextEarly').score, NUDGE.weights.moreRead);
+});
+
+test('nudge: Next counts as early only while the answer line is unread', () => {
+  const line = 'word '.repeat(23); // six seconds at 230 words a minute
+  assert.equal(nextSignal(line, 5900), 'nextEarly');
+  assert.equal(nextSignal(line, 6000), 'nextRead');
+  assert.equal(run(...Array(20).fill('nextRead')).score, 0);
+  assert.equal(run('nextEarly', 'nextEarly', 'nextRead', 'nextEarly').score, 0);
+});
+
+test('nudge: the score has a floor, so a player can climb back by reading', () => {
+  const hurried = run(...Array(5).fill('slideFast'), ...Array(30).fill('nextEarly'), 'leftTab');
+  assert.equal(hurried.score, NUDGE.lowest);
+  assert.equal(suggestion(hurried), 'short');
+  assert.equal(suggestion(['moreRead', 'moreRead'].reduce(addSignal, hurried)), 'long');
+  // A save from before the floor existed gets no points back for hurrying.
+  const old = { ...EMPTY_NUDGE, score: -16, sums: { nextEarly: -16 }, earlyRow: 18 };
+  assert.equal(addSignal(old, 'nextEarly').score, -16);
 });
 
 test('nudge: leaving the tab is at most a small push', () => {
