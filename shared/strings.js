@@ -245,6 +245,7 @@ export const S = {
     play: 'Play',
     menu: 'Menu',
     scholar: 'Scholar mode: 20-second timer, no hints',
+    noTimeLimit: 'No time limit on sound questions',
     sfx: 'Sound effects',
     autoNext: 'Next question starts automatically',
     restart: 'Start over',

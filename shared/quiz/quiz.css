@@ -115,7 +115,9 @@ body.quiz .btn.ghost:hover { background: rgba(214,178,94,.1); }
 .q-portrait figcaption { color: var(--ink-soft); font-size: .7rem; text-align: center; margin-top: .35rem; }
 .kicker { font-style: italic; color: var(--ink-soft); margin: 0 0 .3rem; font-size: 1rem; }
 .prompt { font-size: clamp(1.35rem, 4.6vw, 1.85rem); line-height: 1.25; margin: 0 auto 1.1rem; max-width: 34rem; color: var(--ink); }
-.timer { margin: .6rem 0 0; color: var(--terracotta-text); font-weight: bold; min-height: 1.2em; }
+.timer { float: none; margin: .6rem 0 0; text-align: right; color: var(--terracotta-text); font-weight: bold; min-height: 1.2em; }
+.timer:empty { display: none; }
+.timer .no-limit { display: inline-block; padding: .25rem .8rem; border: 1px solid var(--gold-line); border-radius: 999px; background: var(--parchment-dark); font-size: .9rem; }
 
 /* answers */
 .answers { display: grid; gap: .6rem; max-width: 30rem; margin: 0 auto; }
