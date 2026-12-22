@@ -28,11 +28,16 @@ const FORMATS = { choice: renderChoice, myth: renderMyth, map: renderMap, order:
 const SCHOLAR_SECONDS = 20;
 const AUTO_NEXT_SECONDS = 10; // the next screen starts by itself after this
 
+/** Is a song or recording on the question card playing right now? */
+function soundPlaying() {
+  return [...document.querySelectorAll('audio')].some((a) => !a.paused && !a.ended && !a.error);
+}
+
 /**
  * The round transition, in every mode (user, 2026-12-21), after each answer, on the "Did you know?"
- * card and on the journey slides: a bar along the bottom of the screen runs down, then presses Next (or Continue). It pauses
- * while a sheet ("Tell me more", the menu) is open, and stops when the player moves on by hand or
- * leaves the screen.
+ * card and on the journey slides: a bar along the bottom of the screen runs down, then presses Next
+ * (or Continue). It pauses while a sheet ("Tell me more", the menu) is open or a song or recording
+ * is playing, and stops when the player moves on by hand or leaves the screen.
  */
 function autoAdvance(next, seconds = AUTO_NEXT_SECONDS) {
   const bar = document.createElement('div');
@@ -52,7 +57,7 @@ function autoAdvance(next, seconds = AUTO_NEXT_SECONDS) {
   let shown = seconds;
   const tick = (now) => {
     if (!next.isConnected) { bar.remove(); return; } // the screen was replaced
-    const paused = document.querySelector('dialog[open]');
+    const paused = document.querySelector('dialog[open]') || soundPlaying();
     if (!paused) left -= now - last;
     last = now;
     bar.classList.toggle('paused', !!paused);
