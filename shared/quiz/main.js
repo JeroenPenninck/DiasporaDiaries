@@ -55,11 +55,30 @@ function playSecondRound() {
   playRound('highlights', { carry, kicker: Q.roundTwoKicker, firstId: DOORS_OPENER, anyLevel: true });
 }
 
-async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHalf = false, carry = null, anyLevel = false } = {}) {
+// Back from Your discoveries, a round goes on where it was: at the same question, or at the next one
+// if this one was answered. Only while the page stays open; null when no round is under way.
+let resume = null;
+let whenAnswered = null; // what the round keeps the moment a question is answered
+
+/** Ask one question of a round. `record` keeps its answer, `again` and `onward` say where to go on. */
+async function askInRound(q, n, total, chapter, opts, { record, again, onward }) {
+  resume = again;
+  // The doors wait for Next: only then is the chosen door known.
+  whenAnswered = (answer, correct) => {
+    if (answer.id !== q.id || q.format === 'doors') return;
+    whenAnswered = null;
+    record(correct);
+    resume = onward;
+  };
+  const { correct, picked } = await askQuestion(q, n, total, chapter, opts);
+  whenAnswered = null;
+  if (q.format === 'doors') record(correct, picked);
+}
+
+function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHalf = false, carry = null, anyLevel = false } = {}) {
   const chapter = chapterById(chapterId);
   const pool = questionsFor(chapterId);
   const seen = getProgress().discoveries;
-  setHighlights(chapterId === HIGHLIGHTS.id);
   let level = carry ? carry.level : startLevel(chapterId, getProgress().level);
   let streak = carry ? carry.streak : 0;
   const before = carry ? carry.asked.map(questionById).filter(Boolean) : [];
@@ -76,51 +95,75 @@ async function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHa
   const planned = plan.filter((id) => id && id !== FOLLOW);
   const free = pool.filter((q) => q.format !== 'doors');
   let doorPick = null;
-  for (let n = 0; n < total; n++) {
+  const choose = (n) => {
     const step = plan[n];
-    const q = step === FOLLOW
+    return step === FOLLOW
       ? questionById(doorPick || pick(questionById(DOORS_OPENER).doors).id)
       : step
         ? questionById(step)
         : pickNext({ pool: free, used: [...before, ...asked].map((a) => a.id).concat(planned), seen, level, anyLevel, lastFormat: asked.at(-1)?.format, needVariety: needsVariety([...asked, ...plan.slice(n + 1).filter((id) => id && id !== FOLLOW).map(questionById)], total) });
-    if (!q) break;
-    asked.push(q);
-    const { correct, picked } = await askQuestion(q, offset + n, shownTotal, chapter, { kicker: n === 0 ? kicker : undefined, moreToCome: firstHalf });
-    if (q.format === 'doors') doorPick = picked;
-    results.push(correct);
-    ({ level, streak } = nextLevel(level, streak, correct));
-    // No "Did you know?" card in the opening round (user, 2026-12-21).
+  };
+  const play = async (from) => {
+    setHighlights(chapterId === HIGHLIGHTS.id);
+    for (let n = from; n < total; n++) {
+      const q = asked[n] || choose(n);
+      if (!q) break;
+      asked[n] = q;
+      await askInRound(q, offset + n, shownTotal, chapter, { kicker: n === 0 ? kicker : undefined, moreToCome: firstHalf }, {
+        record(correct, picked) {
+          if (q.format === 'doors') doorPick = picked;
+          results.push(correct);
+          ({ level, streak } = nextLevel(level, streak, correct));
+        },
+        again: () => play(n),
+        onward: async () => { await card(n); play(n + 1); },
+      });
+      await card(n);
+    }
+    finish();
+  };
+  // No "Did you know?" card in the opening round (user, 2026-12-21).
+  const card = async (n) => {
     if (!firstHalf && n + 1 === DYK_AFTER && n + 1 < total) await showDidYouKnow(chapterId, dykShown);
-  }
-  if (firstHalf) {
-    update((p) => { p.firstRound = { asked: asked.map((q) => q.id), results, level, streak, dyk: [...dykShown] }; });
-    showIntro();
-    return;
-  }
-  const all = [...before, ...asked];
-  const stars = [...(carry ? carry.results : []), ...results].filter(Boolean).length;
-  finishRound(chapterId, stars, level);
-  if (carry) update((p) => { p.firstRound = null; });
-  showRoundEnd(chapter, all, stars);
+  };
+  const finish = () => {
+    resume = null;
+    if (firstHalf) {
+      update((p) => { p.firstRound = { asked: asked.map((q) => q.id), results, level, streak, dyk: [...dykShown] }; });
+      showIntro();
+      return;
+    }
+    const all = [...before, ...asked];
+    const stars = [...(carry ? carry.results : []), ...results].filter(Boolean).length;
+    finishRound(chapterId, stars, level);
+    if (carry) update((p) => { p.firstRound = null; });
+    showRoundEnd(chapter, all, stars);
+  };
+  play(0);
 }
 
 // After a finished chapter, before the player moves on: a short Highlights break of questions
 // they have not met yet (user, 2026-12-18). No score screen; it ends where the player was going.
-async function playInterlude(then) {
+function playInterlude(then) {
   const seen = getProgress().discoveries;
   const pool = questionsFor(HIGHLIGHTS.id).filter((q) => q.format !== 'doors' && !seen.includes(q.id));
   const total = Math.min(INTERLUDE_SIZE, pool.length);
   if (total) {
-    setHighlights(true);
     const asked = [];
-    for (let n = 0; n < total; n++) {
-      const q = pickNext({ pool, used: asked.map((a) => a.id), level: 1, lastFormat: asked.at(-1)?.format });
-      asked.push(q);
-      await askQuestion(q, n, total, HIGHLIGHTS, { moreToCome: true, sub: Q.interludeSub });
-    }
-    setHighlights(false);
-  }
-  then();
+    const play = async (from) => {
+      setHighlights(true);
+      for (let n = from; n < total; n++) {
+        const q = asked[n] || pickNext({ pool, used: asked.map((a) => a.id), level: 1, lastFormat: asked.at(-1)?.format });
+        asked[n] = q;
+        await askInRound(q, n, total, HIGHLIGHTS, { moreToCome: true, sub: Q.interludeSub },
+          { record() {}, again: () => play(n), onward: () => play(n + 1) });
+      }
+      resume = null;
+      setHighlights(false);
+      then();
+    };
+    play(0);
+  } else then();
 }
 
 function nextReadyChapter(after) {
@@ -205,6 +248,7 @@ function showRoundEnd(chapter, asked, stars) {
 // ------------------------------------------------------------------ chapter map
 
 function showChapterMap() {
+  resume = null;
   setHighlights(false);
   const p = getProgress();
   const suggested = CHAPTERS.find((c) => isOpen(c) && !p.chapters[c.id])
@@ -272,7 +316,8 @@ configureScreens({
     if (go === 'map') showChapterMap();
     if (go === 'restart') { resetProgress(); startOpening(); }
   },
-  onBack: home,
+  onBack: () => (resume || home)(),
+  onSignal(name, detail) { if (name === 'answer') whenAnswered?.(detail.q, detail.correct); },
   onIntroDone(toRoundTwo) { if (toRoundTwo) playSecondRound(); else showChapterMap(); },
 });
 home();

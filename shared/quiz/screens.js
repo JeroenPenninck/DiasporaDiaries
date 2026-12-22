@@ -281,7 +281,11 @@ export function askQuestion(q, n, total, chapter, opts = {}) {
       // Listening takes longer than the timer allows, so sound questions have no limit; say so there.
       root.querySelector('.timer').innerHTML = `<span class="no-limit">${esc(Q.noTimeLimit)}</span>`;
     } else if (scholar) {
-      stop = startTimer(root.querySelector('.timer'), SCHOLAR_SECONDS, () => { timedOut = true; handle.lock(); });
+      stop = startTimer(root.querySelector('.timer'), SCHOLAR_SECONDS, () => {
+        if (!root.isConnected) return; // the player left this question, for instance for Your discoveries
+        timedOut = true;
+        handle.lock();
+      });
     }
   });
 }
