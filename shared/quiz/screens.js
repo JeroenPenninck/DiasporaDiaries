@@ -204,14 +204,18 @@ export function routeMap(route, extraCls = '') {
   return map;
 }
 
+// Lets the open question follow the Scholar switch in the menu at once; see askQuestion().
+let followScholar = null;
+
 export function askQuestion(q, n, total, chapter, opts = {}) {
   return new Promise((resolve) => {
     const dots = Array.from({ length: total }, (_, i) =>
       `<span class="dot ${i < n ? 'past' : ''} ${i === n ? 'now' : ''}"></span>`).join('');
     // Scholar mode keeps every hint back until the answer: the lead-in line, the archive label
     // and the card's portrait (shown as the emblem until then).
-    const scholar = getProgress().scholar;
+    let scholar = getProgress().scholar;
     const cardPhoto = portrait(q);
+    const drawing = `<div class="q-emblem">${emblem(q.emblem)}</div>`;
     const root = show(`
       <div class="hud">
         <span class="hud-chapter">${esc(chapter.title)}</span>
@@ -220,7 +224,7 @@ export function askQuestion(q, n, total, chapter, opts = {}) {
       </div>
       ${chapter.id === HIGHLIGHTS.id ? `<p class="hl-sub">${esc(opts.sub || Q.highlightsSub)}</p>` : ''}
       <article class="q-card fmt-${q.format}">
-        ${photoGrid(q) || soundBox(q) || (!scholar && cardPhoto) || `<div class="q-emblem">${emblem(q.emblem)}</div>`}
+        ${photoGrid(q) || soundBox(q) || (!scholar && cardPhoto) || drawing}
         <p class="kicker" ${scholar ? 'hidden' : ''}>${esc(opts.kicker || q.hook)}</p>
         ${classLabel(q)}
         <h1 class="prompt">${esc(q.prompt)}</h1>
@@ -233,7 +237,9 @@ export function askQuestion(q, n, total, chapter, opts = {}) {
     hooks.onSignal('question', { q, root });
     let stop = () => {};
     let timedOut = false;
+    let answered = false;
     const handle = FORMATS[q.format](q, root.querySelector('.fmt'), ({ correct, picked }) => {
+      answered = true;
       stop();
       playSfx(correct ? 'right' : 'wrong');
       root.querySelector('.timer').textContent = '';
@@ -277,16 +283,36 @@ export function askQuestion(q, n, total, chapter, opts = {}) {
       next.addEventListener('click', () => resolve({ correct, picked, discoveries: p.discoveries.length }), { once: true });
       autoAdvance(next);
     });
-    if (scholar && q.audio) {
-      // Listening takes longer than the timer allows, so sound questions have no limit; say so there.
-      root.querySelector('.timer').innerHTML = `<span class="no-limit">${esc(Q.noTimeLimit)}</span>`;
-    } else if (scholar) {
+    const startScholar = () => {
+      if (q.audio) {
+        // Listening takes longer than the timer allows, so sound questions have no limit; say so there.
+        root.querySelector('.timer').innerHTML = `<span class="no-limit">${esc(Q.noTimeLimit)}</span>`;
+        return;
+      }
       stop = startTimer(root.querySelector('.timer'), SCHOLAR_SECONDS, () => {
         if (!root.isConnected) return; // the player left this question, for instance for Your discoveries
         timedOut = true;
         handle.lock();
       });
-    }
+    };
+    if (scholar) startScholar();
+    // Switched in the menu while this question is open (user, 2026-12-23): the hints go or come back
+    // at once, and the timer gets its full time, counted from the moment the menu closes.
+    followScholar = (on, menu) => {
+      if (answered || !root.isConnected || on === scholar) return;
+      scholar = on;
+      stop();
+      root.querySelector('.timer').textContent = '';
+      root.querySelector('.kicker').hidden = on;
+      const label = root.querySelector('.q-class');
+      if (label) label.hidden = on;
+      const picture = root.querySelector(on ? '.q-portrait' : '.q-emblem');
+      if (cardPhoto && picture) picture.outerHTML = on ? drawing : cardPhoto;
+      handle.setScholar?.(on);
+      if (on) menu.addEventListener('close', () => {
+        if (scholar && !answered && root.isConnected) { stop(); startScholar(); }
+      }, { once: true });
+    };
   });
 }
 
@@ -333,12 +359,20 @@ function openMore(q) {
   hooks.onSignal('more', { q, sheet: d });
 }
 
+/** An on/off switch in the game's own style: an eight-pointed star slides along a tile. */
+function toggle(name, on, label, note = '') {
+  return `<label class="switch">
+    <span class="switch-text">${esc(label)}${note ? `<span class="switch-note">${esc(note)}</span>` : ''}</span>
+    <input type="checkbox" role="switch" name="${name}" ${on ? 'checked' : ''}>
+    <span class="switch-track" aria-hidden="true"><span class="switch-on">${esc(Q.switchOn)}</span><span class="switch-off">${esc(Q.switchOff)}</span><span class="switch-star">${rosette()}</span></span>
+  </label>`;
+}
+
 function openMenu() {
   const p = getProgress();
   const d = dialog(`
     <h2>${esc(Q.menu)}</h2>
-    <label class="menu-toggle"><input type="checkbox" name="scholar" ${p.scholar ? 'checked' : ''}> ${esc(Q.scholar)}</label>
-    <label class="menu-toggle"><input type="checkbox" name="sfx" ${p.sfx !== false ? 'checked' : ''}> ${esc(Q.sfx)}</label>
+    <div class="switches">${toggle('scholar', p.scholar, Q.scholar, Q.scholarNote)}${toggle('sfx', p.sfx !== false, Q.sfx)}</div>
     <div class="menu-links">
       <button type="button" class="btn ghost" data-go="journal">${esc(Q.journal)}</button>
       ${p.introSeen ? `<button type="button" class="btn ghost" data-go="map">${esc(Q.chooseChapter)}</button>` : ''}
@@ -346,7 +380,10 @@ function openMenu() {
       <button type="button" class="btn ghost" data-go="${x.id}">${esc(x.label)}</button>`).join('')}
     </div>
     <div class="sheet-actions"><button type="button" class="btn primary close-btn">${esc(Q.close)}</button></div>`, 'menu');
-  d.querySelector('input[name="scholar"]').addEventListener('change', (e) => update((x) => { x.scholar = e.target.checked; }));
+  d.querySelector('input[name="scholar"]').addEventListener('change', (e) => {
+    update((x) => { x.scholar = e.target.checked; });
+    followScholar?.(e.target.checked, d);
+  });
   d.querySelector('input[name="sfx"]').addEventListener('change', (e) => update((x) => { x.sfx = e.target.checked; }));
   d.querySelector('.close-btn').addEventListener('click', () => d.close());
   d.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
