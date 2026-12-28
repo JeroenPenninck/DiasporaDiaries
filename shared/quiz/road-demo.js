@@ -15,9 +15,10 @@ import {
   counters, menuButton, wireMenu, quiet, paths,
 } from './screens.js';
 import { CORE_SIZE, SIDE_STOPS, MILESTONES, T, coreOf, deeperOf, anyQuestion } from './road-data.js';
-import { OPTIONS, readOptions, optionsQuery, gateFor, comingBack, mixIn, offersEnding, wrongQuestions, openingAnswer, factAfter } from './road-logic.js';
+import { OPTIONS, readOptions, optionsQuery, gateFor, chapterChances, offersEnding, wrongQuestions, openingAnswer, factAfter } from './road-logic.js';
 import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, anyInterest, deeperPlace, endChapter, finishPlace, isCurious, moreSignal, nextSignal, slideSignal, startChapter, suggestsEnding, tripPlace } from './road-nudge.js';
-import { souvenir, stamp } from './road-souvenirs.js';
+import { souvenir, stamp, mosaicArt } from './road-souvenirs.js';
+import { mosaicTiles } from './road-rings.js';
 import { DID_YOU_KNOW } from './data/didyouknow.js';
 
 useProgressKey('dd.road-demo.v1');
@@ -44,6 +45,7 @@ const EMPTY_ROAD = {
   read: [], // stories whose "Tell me more" already counted for the nudge
   nudge: EMPTY_NUDGE,
   curious: null, // judged when the road first appears, or true from the first clear sign, see isCurious()
+  souvenir: false, // had a souvenir: from then on the mosaic shows at every chapter's end
   opening: null, // an opening round under way, see openingAnswer()
   lastDay: null,
 };
@@ -154,12 +156,12 @@ function openJournal() {
 // ------------------------------------------------------------------ rounds
 
 /** Ask a list of questions one after another. Returns how many were right. */
-async function ask(ids, chapter, { from = 0, kickers = {}, last = true, sub, onStep, fact } = {}) {
+async function ask(ids, chapter, { from = 0, last = true, sub, onStep, fact } = {}) {
   let right = 0;
   whenAnswered = null;
   for (let n = from; n < ids.length; n++) {
     setHighlights(chapter.id === HIGHLIGHTS.id);
-    const { correct } = await askQuestion(anyQuestion(ids[n]), n, ids.length, chapter, { kicker: kickers[ids[n]], sub, moreToCome: !last, factAfter: fact });
+    const { correct } = await askQuestion(anyQuestion(ids[n]), n, ids.length, chapter, { sub, moreToCome: !last, factAfter: fact });
     if (correct) right += 1;
     onStep?.(n + 1);
     if (fact && n + 1 === fact) await showDidYouKnow(chapter.id, new Set(), { title: chapter.title, after: fact, total: ids.length });
@@ -339,13 +341,11 @@ function showSideStop(position) {
 async function playChapter(id) {
   let { current } = road();
   if (current?.id !== id) {
-    const extra = comingBack({ option: options.wrong, moment: 'chapterStart', met: met(), answers: answers(), chapterCore: CORE_IDS[id] });
-    const list = mixIn(CORE_IDS[id], extra);
+    const list = CORE_IDS[id];
     current = { id, list, n: 0, fact: DID_YOU_KNOW.some((d) => d.chapter === id) ? factAfter(list.length) : null };
     change((r) => { r.current = current; r.nudge = startChapter(r.nudge); });
   }
-  const kickers = Object.fromEntries(current.list.filter((q) => !CORE_IDS[id].includes(q)).map((q) => [q, T.earlier]));
-  await ask(current.list, chapterOf(id), { from: current.n, kickers, fact: current.fact, onStep: (n) => change((r) => { r.current = { ...current, n }; }) });
+  await ask(current.list, chapterOf(id), { from: current.n, fact: current.fact, onStep: (n) => change((r) => { r.current = { ...current, n }; }) });
   finishChapter(id);
 }
 
@@ -376,7 +376,8 @@ function showChapterEnd(id) {
   const k = rightIn(ids);
   const next = nextChapter();
   const more = deeperOf(id);
-  const again = comingBack({ option: options.wrong, moment: 'chapterEnd', met: met(), answers: answers(), chapterCore: ids });
+  const again = chapterChances({ met: met(), answers: answers(), core: ids, last: !next });
+  const offer = next ? [T.secondOfferOne, T.secondOffer] : [T.secondOfferLastOne, T.secondOfferLast];
   const canFinish = offersEnding(options.ending, r.done.length, MILESTONES);
   const finishing = finishShown();
   const short = next && canFinish && finishing === 'main';
@@ -397,8 +398,8 @@ function showChapterEnd(id) {
       <div class="end-stamp">${stamp(chapter, { perfect: k === ids.length })}</div>
       <h1 data-autofocus>${esc(chapter.title)}</h1>
       ${stars(ids)}
-      ${again.length ? `<div class="second-offer"><p>${esc(again.length === 1 ? T.secondOfferOne : t(T.secondOffer, { n: again.length }))}</p>${button('again', T.second)}</div>` : ''}
-      <div class="end-map"></div>
+      ${again.length ? `<div class="second-offer"><p>${esc(again.length === 1 ? offer[0] : t(offer[1], { n: again.length }))}</p>${button('again', T.second)}</div>` : ''}
+      ${r.souvenir ? `<div class="end-mosaic">${mosaicArt(mosaic(), ids)}</div>` : '<div class="end-map"></div>'}
       ${tripDone ? `<p class="trip-done">${esc(T.tripDone)}</p>` : ''}
       <div class="end-actions routes">${row.join('')}</div>
       <div class="end-secondary">
@@ -408,7 +409,7 @@ function showChapterEnd(id) {
         ${locked && canFinish ? button('finish', T.finishHere, false, '', 'link-btn') : ''}
       </div>
     </article>`);
-  litMap(root.querySelector('.end-map'), ids.map(anyQuestion));
+  if (!r.souvenir) litMap(root.querySelector('.end-map'), ids.map(anyQuestion));
   wire(root, {
     on: () => goOn(),
     finish: showEnding,
@@ -500,7 +501,7 @@ function showRoad() {
   const next = nextChapter();
   const all = !next;
   const fresh = !r.done.length && !r.current;
-  const wrong = comingBack({ option: options.wrong, moment: all ? 'roadEnd' : 'road', met: met(), answers: answers() });
+  const wrong = wrongQuestions(met(), answers());
   const canFinish = offersEnding(options.ending, r.done.length, MILESTONES);
   const finishing = finishShown();
   const short = !all && canFinish && finishing === 'main';
@@ -578,6 +579,13 @@ function roadStop(c, i, next) {
 
 // ------------------------------------------------------------------ the ending
 
+/** Every stop with all its questions: the whole mosaic. */
+const PLAN = [
+  { chapter: HIGHLIGHTS, ids: questionsFor(HIGHLIGHTS.id).map((q) => q.id) },
+  ...CHAPTERS.map((c) => ({ chapter: c, ids: [...CORE_IDS[c.id], ...deeperOf(c.id).map((q) => q.id)] })),
+];
+const mosaic = () => mosaicTiles(PLAN, answers());
+
 /** What the player did, stop by stop, for the souvenirs. */
 function journey() {
   const r = road();
@@ -592,6 +600,7 @@ function journey() {
   const stops = r.done.length ? ORDER.filter((id) => r.done.includes(id)) : [];
   return {
     answers: a,
+    tiles: mosaic(),
     stops: [
       ...(whoKnew.length ? [stopOf(HIGHLIGHTS, whoKnew)] : []),
       ...stops.map((id) => stopOf(chapterOf(id), [...CORE_IDS[id], ...deeperOf(id).map((q) => q.id).filter((q) => q in a)])),
@@ -599,32 +608,51 @@ function journey() {
   };
 }
 
+/** What there still is to win after a souvenir: a line of text and the button that goes for it. */
+function playOn(wrong) {
+  const next = nextChapter();
+  if (next) {
+    const n = CORE_IDS[next].filter((id) => !(id in answers())).length;
+    return { text: n ? t(T.growNext, { n }) : '', go: button('on', T.go, true, t(T.goAt, { title: chapterOf(next).title })) };
+  }
+  if (wrong.length) return { text: T.growStars, go: button('second', t(T.secondN, { n: wrong.length }), true) };
+  const open = ORDER.find((id) => !road().deeper.includes(id) && deeperOf(id).length);
+  if (open) return { text: T.growDeeper, go: button('deeper', t(T.deeper, { n: deeperOf(open).length }), true, chapterOf(open).title), open };
+  return { text: mosaic().every((x) => x.right) ? T.growDone : T.growRest, go: '' };
+}
+
+/** The souvenir, then the mosaic that keeps growing: the reason to play on (user, 2026-12-28). */
 function showEnding(compare = false) {
   view(showEnding, compare);
+  if (!road().souvenir) change((r) => { r.souvenir = true; });
   const r = road();
   const j = journey();
   const n = r.done.length;
   const all = n === ORDER.length;
   const stories = getProgress().discoveries.length;
   const holders = j.stops.flatMap((s) => s.met).filter((q) => q.placeholder).length;
-  const wrong = comingBack({ option: options.wrong, moment: 'roadEnd', met: met(), answers: answers() });
-  const everything = all && !wrongQuestions(met(), answers()).length;
+  const wrong = wrongQuestions(met(), answers());
   const title = all ? T.endLongTitle : n === 1 ? T.endOneTitle : n ? t(T.endShortTitle, { n }) : T.endFirstTitle;
   const names = new Intl.ListFormat('en').format(ORDER.filter((id) => r.done.includes(id)).map((id) => chapterOf(id).title));
-  const kinds = compare ? Object.keys(T.souvenir) : [options.souvenir];
+  const kinds = compare ? Object.keys(T.souvenir) : [...new Set([options.souvenir, 'mosaic'])];
+  const more = playOn(wrong);
   const root = page('ending', Q.title, `
     <header class="map-head"><h1 data-autofocus>${esc(title)}</h1>
-      <p>${esc(t(T.endText, { n: stories }))} ${holders ? esc(t(T.endPlaceholders, { n: holders })) : ''} ${esc(everything ? T.endAllRight : !all && n ? t(T.endChapters, { list: names }) : '')}</p></header>
+      <p>${esc(t(T.endText, { n: stories }))} ${holders ? esc(t(T.endPlaceholders, { n: holders })) : ''} ${esc(all && !wrong.length ? T.endAllRight : !all && n ? t(T.endChapters, { list: names }) : '')}</p></header>
     <div class="souvenirs ${compare ? 'compare' : ''}"></div>
-    ${all && wrong.length ? `<div class="road-actions">${button('second', t(T.secondN, { n: wrong.length }), false, T.secondSub)}</div>` : ''}
+    <div class="play-on">${more.text ? `<p>${esc(more.text)}</p>` : ''}${more.go}</div>
     <div class="end-actions ending-actions">
-      ${button('print', T.endPrint, true)}${button('road', T.endBack)}${button('journal', `${Q.journal} (${getProgress().discoveries.length})`)}
+      ${button('print', T.endPrint, !more.go)}${button('road', T.endBack)}${button('journal', `${Q.journal} (${getProgress().discoveries.length})`)}
       ${compare ? '' : button('compare', T.endAllSouvenirs, false, '', 'link-btn')}
     </div>
     <nav class="explore" aria-label="${esc(Q.explore)}"><p class="label">${esc(Q.explore)}</p>
       <ul>${EXPLORE_LINKS.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`).join('')}</ul></nav>`);
   kinds.forEach((kind) => root.querySelector('.souvenirs').append(souvenir(kind, j)));
+  // The way on belongs to the mosaic: it stands on the same card.
+  if (!compare) root.querySelector('.souvenir-mosaic').append(root.querySelector('.play-on'));
   wire(root, {
+    on: () => goOn(),
+    deeper: () => playDeeper(more.open),
     print: () => window.print(),
     road: showRoad,
     journal: openJournal,
@@ -791,7 +819,7 @@ configureScreens({
     if (go === 'second') secondChances(wrongQuestions(met(), answers()), showRoad);
   },
   menuExtra() {
-    const wrong = options.wrong === 'anytime' && openingDone() ? wrongQuestions(met(), answers()).length : 0;
+    const wrong = openingDone() ? wrongQuestions(met(), answers()).length : 0;
     return [
       ...(wrong ? [{ id: 'second', label: t(T.secondN, { n: wrong }) }] : []),
       ...(options.ending === 'menu' && openingDone() ? [{ id: 'finish', label: T.finishHere }] : []),

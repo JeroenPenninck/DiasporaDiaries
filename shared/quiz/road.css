@@ -88,7 +88,7 @@ body.quiz .souvenir .btn.ghost { color: var(--terracotta-text); border-color: va
 .diary-story .arch-window { flex: 0 0 4.4rem; }
 .diary-story p { margin: 0; }
 .diary-story.none { font-style: italic; color: var(--ink-soft); }
-.diary-foot { margin: 0; font-size: .85rem; color: var(--ink-soft); text-align: right; }
+.diary-foot { margin: 0; font-size: .85rem; color: var(--ink-soft); text-align: right; letter-spacing: .1em; }
 .gold-map { border-radius: .6rem; border: 1px solid var(--gold); }
 .gold-map .sea { fill: #121836; }
 .gold-map .land { fill: #34407c; stroke: #55619e; }
@@ -103,6 +103,15 @@ body.quiz .gold-map .credit { fill: #cfc7ae; }
 .mosaic-bed { fill: #e6d6b0; stroke: var(--gold); stroke-width: 3; }
 .mosaic-heart, .tile-star { fill: #e9bf55; }
 .mosaic-heart { stroke: #9a7b3c; stroke-width: 1.5; }
+.tile-empty { fill: rgba(255,250,240,.35); stroke: rgba(154,123,60,.55); stroke-width: 1; }
+.tile-new { animation: tile-in .6s ease-out backwards; transform-box: fill-box; transform-origin: center; }
+.tile-new > path:first-child { stroke: #e9bf55; stroke-width: 3; }
+@keyframes tile-in { from { transform: scale(2.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tile-new { animation: none; } }
+.end-mosaic .mosaic { width: min(100%, 17rem); margin-bottom: .9rem; }
+.play-on { text-align: center; margin-top: 1rem; }
+.play-on p { margin: 0 0 .6rem; }
+.souvenirs.compare + .play-on { margin: 0 0 1rem; color: var(--gold-soft); }
 .tile-dot { fill: rgba(255,250,240,.55); }
 .mosaic-key { list-style: none; padding: 0; margin: .9rem 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1rem; font-size: .88rem; }
 .mosaic-key span { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .35rem; vertical-align: -.05rem; }
@@ -146,7 +155,7 @@ body.quiz .proto :focus-visible { outline: 3px solid #1a5fd0; }
 
 @media print {
   body.quiz.road-page { background: #fff; color: #000; }
-  .proto, .hud, .ending-actions, .road-actions, .explore, .auto-next { display: none !important; }
+  .proto, .hud, .ending-actions, .play-on, .road-actions, .explore, .auto-next { display: none !important; }
   .road-page .map-head h1, .road-page .map-head p { color: #000; }
   .souvenir { box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

@@ -25,9 +25,9 @@ All 42 questions (6 of them for chapters that are not yet playable) and 6 "Did y
 - **Interface text:** all wording is in `shared/strings.js` (the `quiz` section), ready for translation.
 
 ## The road (prototype, not linked)
-`road.html` tries out one coherent route through the game: both "Who Knew?" rounds, then a road of ten chapters with five core questions each, side stops, and an ending with a souvenir after any number of chapters. The undecided choices are switches in the "Prototype options" panel and in the address, e.g. `road.html?gate=points&souvenir=mosaic&wrong=chapter`. The panel can also jump ahead and reset. Progress is kept under its own key (`dd.road-demo.v1`), apart from the real game. Missing questions are labelled placeholders.
+`road.html` tries out one coherent route through the game: both "Who Knew?" rounds, then a road of ten chapters with five core questions each, side stops, and an ending with a souvenir after any number of chapters. The undecided choices are switches in the "Prototype options" panel and in the address, e.g. `road.html?gate=points&souvenir=map&time=ask`. The panel can also jump ahead and reset. Progress is kept under its own key (`dd.road-demo.v1`), apart from the real game. Missing questions are labelled placeholders.
 
-- `shared/quiz/road-demo.js`: the flow; `road-logic.js`: options, gates, returning questions, the place of "Did you know?"
+- `shared/quiz/road-demo.js`: the flow; `road-logic.js`: options, gates, missed questions, the place of "Did you know?"
 - `shared/quiz/road-nudge.js`: the quiet nudge, with all its weights at the top
 - `shared/quiz/road-data.js`: the provisional core questions, side stops and texts
 - `shared/quiz/road-souvenirs.js`, `road-rings.js`, `road.css`: the souvenirs and styles

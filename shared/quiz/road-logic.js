@@ -5,7 +5,6 @@ import { CHAPTERS } from './data/chapters.js';
 export const OPTIONS = {
   gate: { label: 'Opening the next chapter', values: { finish: 'Finishing opens it', points: 'Points: 3 of 5 right', soft: 'Soft gate before chapters 4, 7, 10', open: 'Everything open' } },
   souvenir: { label: 'Souvenir', values: { diary: 'Diary with stamps', map: 'Migration map in gold', mosaic: 'Tile mosaic', figure: 'Matching Sephardi figure' } },
-  wrong: { label: 'Wrong questions come back', values: { anytime: 'Second chances, any time', end: 'After the last chapter', chapter: 'At the end of each chapter', mixed: 'Mixed into later chapters' } },
   ending: { label: 'Ending for a short player', values: { chapter: 'Finish here after each chapter', milestones: 'At chapters 3, 6 and 10', menu: 'A button in the menu' } },
   bonus: { label: 'Bonus points in Who Knew?', values: { off: 'Off', on: 'On' } },
   time: { label: 'Time preference', values: { nudge: 'Quiet nudge', ask: 'Ask directly', off: 'Neither' } },
@@ -64,26 +63,13 @@ export function wrongQuestions(met, answers) {
   return met.filter((id) => answers[id] === false);
 }
 
-export const MIX_MAX = 2;
-
 /**
- * Which missed questions come back, and where, for each option.
- *   moment: 'road' (the road screen), 'chapterEnd', 'chapterStart' or 'roadEnd'
+ * The missed questions a finished chapter offers again: its own, and after the last chapter all that
+ * are left. At any other time they wait on the road and in the menu (user, 2026-12-28).
  */
-export function comingBack({ option, moment, met, answers, chapterCore = [] }) {
+export function chapterChances({ met, answers, core, last }) {
   const wrong = wrongQuestions(met, answers);
-  if (option === 'anytime') return moment === 'road' || moment === 'roadEnd' ? wrong : [];
-  if (option === 'end') return moment === 'roadEnd' ? wrong : [];
-  if (option === 'chapter') return moment === 'chapterEnd' ? wrong.filter((id) => chapterCore.includes(id)) : [];
-  if (option === 'mixed') return moment === 'chapterStart' ? wrong.filter((id) => !chapterCore.includes(id)).slice(0, MIX_MAX) : [];
-  return [];
-}
-
-/** The rounds' order with earlier misses spread between the core questions, never first or last. */
-export function mixIn(core, extra) {
-  const out = [...core];
-  extra.forEach((id, i) => out.splice(Math.min(2 + i * 2, out.length - 1), 0, id));
-  return out;
+  return last ? wrong : wrong.filter((id) => core.includes(id));
 }
 
 // ------------------------------------------------------------------ endings

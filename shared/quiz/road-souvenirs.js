@@ -1,6 +1,7 @@
 // The four souvenirs of the road prototype. Each takes the same journey and returns an element:
 //   stops    [{ chapter, met: [questions], right: [ids], total }], the opening first
 //   answers  question id -> right?
+//   tiles    every place of the mosaic, see mosaicTiles()
 // A souvenir shows only what the player did, so it is complete at any length.
 import { esc } from '../ui.js';
 import { t } from '../strings.js';
@@ -55,7 +56,7 @@ function diary({ stops, answers }) {
         <div><h3>${esc(s.chapter.id === HIGHLIGHTS.id ? T.diaryOpening : s.chapter.title)}</h3>
         <p class="diary-era">${esc(s.chapter.era)}</p></div></div>
       ${best ? `<div class="diary-story">${img ? archImage(img) : ''}<p>${esc(best.reveal)}</p></div>` : `<p class="diary-story none">${esc(T.diaryNoStory)}</p>`}
-      <p class="diary-foot">${esc(t(T.diaryRight, { k: right, total: s.total }))}</p>
+      <p class="diary-foot" role="img" aria-label="${esc(t(T.diaryRight, { k: right, total: s.total }))}">${s.met.map((q) => (answers[q.id] ? '★' : '☆')).join('')}</p>
     </li>`;
   });
   return el(`<ol class="diary">${pages.join('')}</ol>`);
@@ -83,9 +84,12 @@ function goldMap({ stops }) {
 
 // ------------------------------------------------------------------ the mosaic
 
-// A round of rings of tiles around a star: a plain design choice, not a documented Sephardi motif.
-function mosaic({ stops, answers }) {
-  const tiles = stops.flatMap((s) => s.met.map((q) => ({ colour: colourOf(s.chapter.id), right: answers[q.id] })));
+/**
+ * A round of rings of tiles around a star: a plain design choice, not a documented Sephardi motif.
+ * It has a place for every story of the game, so it grows as the player goes on. The tiles of the
+ * questions in `fresh` drop in.
+ */
+export function mosaicArt(tiles, fresh = []) {
   const rings = mosaicRings(tiles.length);
   const inner = 30;
   const depth = 34;
@@ -110,13 +114,19 @@ function mosaic({ stops, answers }) {
       const mid = (a0 + a1) / 2;
       const rm = (r0 + r1) / 2;
       const d = `M${at(r0, a0)}A${r0} ${r0} 0 ${big} 1 ${at(r0, a1)}L${at(r1, a1)}A${r1} ${r1} 0 ${big} 0 ${at(r1, a0)}Z`;
-      return `<path d="${d}" fill="${tile.colour}"/><path class="${tile.right ? 'tile-star' : 'tile-dot'}" d="${star(rm * Math.sin(mid), -rm * Math.cos(mid), tile.right ? 9 : 4)}"/>`;
+      if (!tile.id) return `<path class="tile-empty" d="${d}"/>`;
+      return `<g class="${fresh.includes(tile.id) ? 'tile-new' : ''}"><path d="${d}" fill="${colourOf(tile.chapter.id)}"/><path class="${tile.right ? 'tile-star' : 'tile-dot'}" d="${star(rm * Math.sin(mid), -rm * Math.cos(mid), tile.right ? 9 : 4)}"/></g>`;
     }).join('');
   }).join('');
+  const laid = tiles.filter((x) => x.id).length;
   const right = tiles.filter((x) => x.right).length;
-  return el(`<div><svg class="mosaic" viewBox="${-size} ${-size} ${2 * size} ${2 * size}" role="img"
-      aria-label="${esc(`${T.souvenir.mosaic}: ${tiles.length} tiles, ${right} with a gold star`)}">
-      <circle r="${size - 2}" class="mosaic-bed"/><path class="mosaic-heart" d="${star(0, 0, inner - 5)}"/>${body}</svg>
+  return `<svg class="mosaic" viewBox="${-size} ${-size} ${2 * size} ${2 * size}" role="img"
+      aria-label="${esc(`${T.souvenir.mosaic}: ${laid} tiles, ${right} with a gold star, ${tiles.length - laid} places still empty`)}">
+      <circle r="${size - 2}" class="mosaic-bed"/><path class="mosaic-heart" d="${star(0, 0, inner - 5)}"/>${body}</svg>`;
+}
+
+function mosaic({ stops, tiles }) {
+  return el(`<div>${mosaicArt(tiles)}
     <ul class="mosaic-key">${stops.map((s) => `<li><span style="background:${colourOf(s.chapter.id)}"></span>${esc(s.chapter.title)}</li>`).join('')}</ul>
     <p class="souvenir-note">${esc(T.mosaicNote)}</p></div>`);
 }

@@ -12,3 +12,17 @@ export function mosaicRings(n) {
   }
   return rings.filter(Boolean);
 }
+
+/**
+ * The tiles of the whole mosaic. `plan` lists every stop with all its questions: [{ chapter, ids }].
+ * A stop keeps its own places, so the mosaic grows where it is; within a stop the stories already met
+ * come first, in the order they were met. Returns [{ chapter, id, right }]; `id` is null for an
+ * empty place.
+ */
+export function mosaicTiles(plan, answers) {
+  const order = Object.keys(answers);
+  return plan.flatMap(({ chapter, ids }) => {
+    const met = order.filter((id) => ids.includes(id));
+    return ids.map((_, i) => ({ chapter, id: met[i] ?? null, right: i < met.length && Boolean(answers[met[i]]) }));
+  });
+}

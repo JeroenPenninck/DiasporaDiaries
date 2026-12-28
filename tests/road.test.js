@@ -5,7 +5,7 @@ import { questionById, questionsFor } from '../shared/quiz/data/questions.js';
 import { FIGURES } from '../shared/data/figures.js';
 import { CORE, CORE_SIZE, SIDE_STOPS, MILESTONES, coreOf, deeperOf, anyQuestion } from '../shared/quiz/road-data.js';
 import {
-  OPTIONS, DEFAULTS, readOptions, optionsQuery, gateFor, wrongQuestions, comingBack, mixIn, offersEnding, factAfter, matchFigures, openingAnswer,
+  OPTIONS, DEFAULTS, readOptions, optionsQuery, gateFor, wrongQuestions, chapterChances, offersEnding, factAfter, matchFigures, openingAnswer,
 } from '../shared/quiz/road-logic.js';
 import { nextLevel } from '../shared/quiz/adaptive.js';
 import { NUDGE, EMPTY_NUDGE, addSignal, INTEREST, anyInterest, deeperPlace, endChapter, finishPlace, isCurious, moreSignal, nextSignal, slideSignal, readingMs, startChapter, suggestsEnding, tripPlace, SIGNAL_NAMES } from '../shared/quiz/road-nudge.js';
@@ -89,18 +89,12 @@ test('wrong questions: only the latest answer counts, in the order they were met
   assert.deepEqual(wrongQuestions(met, { a: true, b: true, c: true, d: true }), []);
 });
 
-test('wrong questions: each option brings them back at its own moment only', () => {
+test('wrong questions: a chapter offers its own again, the last one everything that is left', () => {
   const met = ['a', 'b', 'c', 'd'];
   const answers = { a: false, b: false, c: false, d: true };
-  const at = (option, moment, chapterCore = ['c', 'd']) => comingBack({ option, moment, met, answers, chapterCore });
-  assert.deepEqual(at('anytime', 'road'), ['a', 'b', 'c']);
-  assert.deepEqual(at('anytime', 'chapterEnd'), []);
-  assert.deepEqual(at('end', 'road'), []);
-  assert.deepEqual(at('end', 'roadEnd'), ['a', 'b', 'c']);
-  assert.deepEqual(at('chapter', 'chapterEnd'), ['c']);
-  assert.deepEqual(at('chapter', 'roadEnd'), []);
-  assert.deepEqual(at('mixed', 'chapterStart'), ['a', 'b'], 'at most two');
-  assert.deepEqual(mixIn(['1', '2', '3', '4', '5'], ['a', 'b']), ['1', '2', 'a', '3', 'b', '4', '5']);
+  assert.deepEqual(chapterChances({ met, answers, core: ['c', 'd'], last: false }), ['c']);
+  assert.deepEqual(chapterChances({ met, answers, core: ['c', 'd'], last: true }), ['a', 'b', 'c']);
+  assert.deepEqual(chapterChances({ met, answers: { a: true }, core: ['a'], last: true }), []);
 });
 
 test('endings: after each chapter, at the milestones, or only in the menu', () => {
@@ -298,4 +292,14 @@ test('mosaic: every tile has a place and every ring is closed, at any number', a
     assert.ok(rings.every((c, i) => c > 0 && c <= 8 * (i + 1)), `${n}: ${rings}`);
   }
   assert.deepEqual(mosaicRings(80), [8, 16, 24, 32]);
+});
+
+test('mosaic: a place for every story of the game, and a tile never moves', async () => {
+  const { mosaicTiles } = await import('../shared/quiz/road-rings.js');
+  const plan = [{ chapter: 'one', ids: ['a', 'b', 'c'] }, { chapter: 'two', ids: ['d', 'e'] }];
+  const ids = (answers) => mosaicTiles(plan, answers).map((x) => x.id);
+  assert.deepEqual(ids({}), [null, null, null, null, null]);
+  assert.deepEqual(ids({ c: true }), ['c', null, null, null, null]);
+  assert.deepEqual(ids({ c: true, e: false, a: false }), ['c', 'a', null, 'e', null]);
+  assert.deepEqual(mosaicTiles(plan, { c: true, a: false }).map((x) => x.right), [true, false, false, false, false]);
 });
