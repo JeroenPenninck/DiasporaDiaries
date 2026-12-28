@@ -18,6 +18,7 @@ import { CORE_SIZE, SIDE_STOPS, MILESTONES, T, coreOf, deeperOf, anyQuestion } f
 import { OPTIONS, readOptions, optionsQuery, gateFor, chapterChances, offersEnding, wrongQuestions, openingAnswer, factAfter } from './road-logic.js';
 import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, anyInterest, deeperPlace, endChapter, finishPlace, isCurious, moreSignal, nextSignal, slideSignal, startChapter, suggestsEnding, tripPlace } from './road-nudge.js';
 import { souvenir, stamp, mosaicArt } from './road-souvenirs.js';
+import { moveToAnswer } from './road-bar.js';
 import { mosaicTiles } from './road-rings.js';
 import { DID_YOU_KNOW } from './data/didyouknow.js';
 
@@ -830,6 +831,7 @@ configureScreens({
   },
   onBack: () => (redraw || home)(), // from Your discoveries, back to the page it was opened from
   onIntroDone: playOpening,
+  toAnswer: (reveal) => moveToAnswer(reveal, options.scroll),
   onSignal: (name, detail) => onSignal[name]?.(detail),
 });
 

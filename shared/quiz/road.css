@@ -7,6 +7,33 @@
 .fact-mark.now { color: var(--gold-soft); }
 @media (max-width: 22rem) { .hud, .hud-right { gap: .4rem; } .progress { gap: .2rem; } }
 
+/* ---------- the bar with the way on, on phones; see road-bar.js */
+.way-on { position: fixed; left: 0; right: 0; bottom: 0; z-index: 19; display: flex; justify-content: center;
+  padding: .55rem 1rem max(.7rem, env(safe-area-inset-bottom)); background: var(--indigo-deep); border-top: 1px solid var(--gold); }
+.way-on[hidden] { display: none; }
+/* a soft fade: there is more to see above the bar */
+.way-on::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 1.6rem; pointer-events: none; background: linear-gradient(transparent, var(--indigo-deep)); opacity: .75; }
+body.quiz .way-on .btn { flex: 1; max-width: 30rem; margin: 0; }
+.has-way-on .stage { padding-bottom: calc(var(--way-on, 5rem) + 1.8rem); }
+/* "Tell me more" right under the answer line, the map below it */
+.has-way-on .reveal:not([hidden]) { display: flex; flex-direction: column; }
+.has-way-on .reveal-map { order: 1; }
+html:has(.has-way-on) { scroll-padding-bottom: calc(var(--way-on, 5rem) + 1rem); }
+.has-way-on > .auto-next { bottom: var(--way-on, 5rem); height: .45rem; padding-bottom: 0; }
+.has-way-on .screen { padding-bottom: 0 !important; }
+.road-page.has-way-on .proto { bottom: calc(var(--way-on, 5rem) + .8rem); }
+@media (max-height: 30rem) { .way-on { padding-top: .3rem; padding-bottom: max(.35rem, env(safe-area-inset-bottom)); }
+  body.quiz .way-on .btn, body.quiz .way-on .btn.with-note { flex-direction: row; justify-content: center; gap: .6rem; padding-top: .45rem; padding-bottom: .45rem; } }
+/* short screens: smaller photos and less air, so the answers stay in view */
+@media (max-width: 48rem) and (max-height: 45rem) {
+  .q-card { padding-top: 2.6rem; padding-bottom: 1.1rem; }
+  .q-emblem { width: 2.9rem; height: 2.9rem; }
+  .q-portrait { width: 7.5rem; }
+  .q-card .answer { min-height: 2.9rem; padding-top: .55rem; padding-bottom: .55rem; }
+  .q-photos { max-width: 17rem; }
+  .q-photo img, .q-photo .pic-placeholder { aspect-ratio: 5 / 3; }
+}
+
 /* ---------- buttons with a second line */
 body.quiz .btn.with-note { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.25; border-radius: 1.6rem; }
 .btn-note { font-size: .82rem; opacity: .92; }
@@ -163,7 +190,7 @@ body.quiz .proto :focus-visible { outline: 3px solid #1a5fd0; }
 
 @media print {
   body.quiz.road-page { background: #fff; color: #000; }
-  .proto, .hud, .ending-actions, .play-on, .diary-blank, .diary-count, .road-actions, .explore, .auto-next { display: none !important; }
+  .proto, .way-on, .hud, .ending-actions, .play-on, .diary-blank, .diary-count, .road-actions, .explore, .auto-next { display: none !important; }
   .road-page .map-head h1, .road-page .map-head p { color: #000; }
   .souvenir { box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

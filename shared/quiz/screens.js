@@ -76,9 +76,10 @@ export function autoAdvance(next, seconds = AUTO_NEXT_SECONDS) {
  *   menuExtra()    more menu buttons: [{ id, label }]
  *   onBack()       where Back in Your discoveries goes
  *   onIntroDone(toRoundTwo)  after the last journey slide
+ *   toAnswer(reveal)  moves the page to the answer; returns false to leave it to the usual scrolling
  *   onSignal(name, detail)   what the player does: question, answer, next, more, slide
  */
-const hooks = { onMenu() {}, menuExtra: () => [], onBack() {}, onIntroDone() {}, onSignal() {} };
+const hooks = { onMenu() {}, menuExtra: () => [], onBack() {}, onIntroDone() {}, toAnswer: () => false, onSignal() {} };
 export function configureScreens(h) { Object.assign(hooks, h); }
 
 const app = document.getElementById('app');
@@ -284,7 +285,7 @@ export function askQuestion(q, n, total, chapter, opts = {}) {
       const label = root.querySelector('.q-class');
       if (label) label.hidden = false; // Scholar mode keeps these back until now
       root.querySelector('.kicker').hidden = false;
-      reveal.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+      if (!hooks.toAnswer(reveal)) reveal.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
       reveal.querySelector('.more-btn').addEventListener('click', () => openMore(q));
       const next = reveal.querySelector('.next-btn');
       next.focus({ preventScroll: true });
