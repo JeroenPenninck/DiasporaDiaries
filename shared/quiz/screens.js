@@ -420,7 +420,7 @@ export function showDidYouKnow(chapterId, shown, row) {
         <p class="dyk-label" data-autofocus>${esc(Q.dykLabel)}</p>
         <p class="dyk-text">${esc(card.text)}</p>
         <p class="dyk-source">${card.source.map((s) => esc(s.label)).join(' · ')}</p>
-        <button type="button" class="btn primary">${esc(Q.continue)}</button>
+        <button type="button" class="btn primary">${esc(row ? Q.next : Q.continue)}</button>
       </article>`, 'dyk');
     wireMenu(root);
     const b = root.querySelector('.dyk-card button');

@@ -1,6 +1,7 @@
 // The bar along the bottom of the road prototype on phones: it holds the way on, whichever button is
 // the main one, so nobody has to scroll to find it (user, 2026-12-28). The button itself moves to
-// the bar and back; it is never copied. "Next" after a question stays with the answer.
+// the bar and back; it is never copied. "Next" stays on the card:
+// after a question, on "Did you know?" and on the slides.
 const BAR = {
   phones: '(max-width: 48rem), (max-height: 30rem) and (pointer: coarse)', // a phone, also held sideways
   deafMs: 500, // a tap this soon after the screen changed was meant for the screen before
@@ -24,7 +25,7 @@ function release() {
 }
 
 function settle() {
-  const button = phones.matches ? app.querySelector('.screen:not(.question) .btn.primary') : null;
+  const button = phones.matches ? app.querySelector('.screen:not(.question, .dyk, .intro) .btn.primary') : null;
   if (held && !button && held.mark.isConnected && phones.matches) return; // still the same screen
   const focused = document.activeElement;
   release();
