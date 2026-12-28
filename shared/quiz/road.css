@@ -7,6 +7,24 @@
 .fact-mark.now { color: var(--gold-soft); }
 @media (max-width: 22rem) { .hud, .hud-right { gap: .4rem; } .progress { gap: .2rem; } }
 
+/* ---------- the top line (chapter, progress, discoveries, stars, menu) stays while scrolling */
+.road-page { --hud: 3.75rem; --stage: 46rem; --side: 1rem; }
+.road-page .screen > .hud { position: fixed; z-index: 18; top: 0; left: 0; right: 0; width: auto; max-width: none; margin: 0; min-height: var(--hud);
+  padding: env(safe-area-inset-top) max(var(--side), calc((100% - var(--stage)) / 2 + var(--side))) 0; border-bottom: 1px solid transparent; }
+.road-page.scrolled .screen > .hud { background-color: var(--indigo-deep); border-color: var(--gold); }
+.road-page .stage:has(> .screen > .hud) { padding-top: calc(var(--hud) + env(safe-area-inset-top) + .4rem); }
+html:has(.road-page) { scroll-padding-top: 4.1rem; }
+/* The screen itself must not move, or the top line would move along: only what is under it slides in. */
+.road-page .screen { animation: none; }
+@media (prefers-reduced-motion: no-preference) { :where(.road-page .screen > :not(.hud)) { animation: rise .35s ease-out; } }
+@media (max-width: 48rem) and (max-height: 38rem) {
+  .road-page { --hud: 3rem; }
+  html:has(.road-page) { scroll-padding-top: 3.1rem; }
+  .reveal { padding: .7rem 1rem .6rem; }
+  .reveal-map .map { display: block; width: 72%; margin: 0 auto; }
+}
+@media (max-height: 30rem) { .road-page { --hud: 3rem; } html:has(.road-page) { scroll-padding-top: 3.1rem; } }
+
 /* ---------- the bar with the way on, on phones; see road-bar.js */
 .way-on { position: fixed; left: 0; right: 0; bottom: 0; z-index: 19; display: flex; justify-content: center;
   padding: .55rem 1rem max(.7rem, env(safe-area-inset-bottom)); background: var(--indigo-deep); border-top: 1px solid var(--gold); }
@@ -180,7 +198,8 @@ body.quiz .proto :focus-visible { outline: 3px solid #1a5fd0; }
 @media (min-width: 64rem) {
   .screen.road-screen { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 2.4rem; align-items: start; }
   .screen.road-screen > .hud, .screen.road-screen > .map-head, .screen.road-screen > .road-actions, .screen.road-screen > .map-foot { grid-column: 1 / -1; }
-  .screen.road-screen > .chapter-map { position: sticky; top: 1.5rem; margin-top: 1rem; }
+  .road-page { --hud: 4.6rem; --stage: 78rem; --side: 2rem; }
+  .screen.road-screen > .chapter-map { position: sticky; top: 5.4rem; margin-top: 1rem; }
   .road { width: 100%; }
   .gate-card, .side-card { display: block; max-width: 40rem; margin: 2rem auto 0; text-align: center; }
   .side-card .end-rosette .rosette { margin-top: -1rem; }

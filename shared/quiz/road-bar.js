@@ -45,6 +45,10 @@ function settle() {
 
 const measure = () => document.documentElement.style.setProperty('--way-on', `${bar.offsetHeight}px`);
 
+// The top line gets a background of its own once something slides under it.
+const scrolled = () => document.body.classList.toggle('scrolled', scrollY > 4);
+addEventListener('scroll', scrolled, { passive: true });
+
 // Runs after a screen is complete, with its buttons wired.
 new MutationObserver(settle).observe(app, { childList: true, subtree: true });
 phones.addEventListener('change', settle);
