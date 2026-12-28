@@ -46,6 +46,7 @@ const EMPTY_ROAD = {
   nudge: EMPTY_NUDGE,
   curious: null, // judged when the road first appears, or true from the first clear sign, see isCurious()
   souvenir: false, // had a souvenir: from then on the mosaic shows at every chapter's end
+  pages: [], // the diary pages the last souvenir showed
   opening: null, // an opening round under way, see openingAnswer()
   lastDay: null,
 };
@@ -601,6 +602,8 @@ function journey() {
   return {
     answers: a,
     tiles: mosaic(),
+    blank: CHAPTERS.filter((c) => !r.done.includes(c.id)),
+    fresh: r.pages.length ? stops.filter((id) => !r.pages.includes(id)) : [],
     stops: [
       ...(whoKnew.length ? [stopOf(HIGHLIGHTS, whoKnew)] : []),
       ...stops.map((id) => stopOf(chapterOf(id), [...CORE_IDS[id], ...deeperOf(id).map((q) => q.id).filter((q) => q in a)])),
@@ -624,9 +627,9 @@ function playOn(wrong) {
 /** The souvenir, then the mosaic that keeps growing: the reason to play on (user, 2026-12-28). */
 function showEnding(compare = false) {
   view(showEnding, compare);
-  if (!road().souvenir) change((r) => { r.souvenir = true; });
-  const r = road();
   const j = journey();
+  change((x) => { x.souvenir = true; x.pages = [HIGHLIGHTS.id, ...x.done]; });
+  const r = road();
   const n = r.done.length;
   const all = n === ORDER.length;
   const stories = getProgress().discoveries.length;

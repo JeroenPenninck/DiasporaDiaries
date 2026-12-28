@@ -1,8 +1,10 @@
 // The four souvenirs of the road prototype. Each takes the same journey and returns an element:
 //   stops    [{ chapter, met: [questions], right: [ids], total }], the opening first
+//   blank    the chapters not finished yet: the diary's empty pages
+//   fresh    ids of the chapters that are new since the last souvenir
 //   answers  question id -> right?
 //   tiles    every place of the mosaic, see mosaicTiles()
-// A souvenir shows only what the player did, so it is complete at any length.
+// The diary and the mosaic also show what is still missing: the reason to play on (user, 2026-12-28).
 import { esc } from '../ui.js';
 import { t } from '../strings.js';
 import { createMap } from '../map.js';
@@ -43,7 +45,7 @@ export function stamp(chapter, { perfect = false } = {}) {
 
 // ------------------------------------------------------------------ the diary
 
-function diary({ stops, answers }) {
+function diary({ stops, blank, fresh, answers }) {
   const pages = stops.map((s) => {
     const stories = s.met.filter((q) => !q.placeholder && q.format !== 'doors');
     // The page keeps one story: preferably one the player got right, with a picture.
@@ -51,7 +53,7 @@ function diary({ stops, answers }) {
     const best = [...stories].sort((a, b) => score(b) - score(a))[0];
     const img = best && imageFor(best);
     const right = s.right.length;
-    return `<li class="diary-page">
+    return `<li class="diary-page ${fresh.includes(s.chapter.id) ? 'new' : ''}">
       <div class="diary-top">${stamp(s.chapter, { perfect: right === s.total })}
         <div><h3>${esc(s.chapter.id === HIGHLIGHTS.id ? T.diaryOpening : s.chapter.title)}</h3>
         <p class="diary-era">${esc(s.chapter.era)}</p></div></div>
@@ -59,7 +61,11 @@ function diary({ stops, answers }) {
       <p class="diary-foot" role="img" aria-label="${esc(t(T.diaryRight, { k: right, total: s.total }))}">${s.met.map((q) => (answers[q.id] ? '★' : '☆')).join('')}</p>
     </li>`;
   });
-  return el(`<ol class="diary">${pages.join('')}</ol>`);
+  const empty = blank.map((c) => `<li><span class="blank-stamp" aria-hidden="true"></span>${esc(c.title)}</li>`);
+  const total = stops.length + blank.length;
+  return el(`<div><p class="diary-count">${esc(blank.length ? t(T.diaryPages, { k: stops.length, total }) : T.diaryFull)}</p>
+    <ol class="diary">${pages.join('')}</ol>
+    ${empty.length ? `<ul class="diary-blank" aria-label="${esc(T.diaryBlank)}">${empty.join('')}</ul>` : ''}</div>`);
 }
 
 // ------------------------------------------------------------------ the migration map

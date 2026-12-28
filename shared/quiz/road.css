@@ -82,6 +82,14 @@ body.quiz .end-actions .btn { margin-right: 0; }
 body.quiz .souvenir .btn.ghost { color: var(--terracotta-text); border-color: var(--terracotta-text); }
 .diary { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
 .diary-page { background: #fffaf0; border: 1px solid var(--gold-line); border-radius: .3rem .8rem .8rem .3rem; border-left: 6px double var(--gold-line); padding: .9rem 1rem .6rem; display: flex; flex-direction: column; break-inside: avoid; }
+.diary-page.new { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(214,178,94,.45); animation: page-in .6s ease-out backwards; }
+@keyframes page-in { from { transform: translateY(-1.5rem) rotate(-2deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .diary-page.new { animation: none; } }
+.diary-count { text-align: center; color: var(--ink-soft); margin: -.4rem 0 .8rem; }
+/* the pages still to win: empty places in an album */
+.diary-blank { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); }
+.diary-blank li { border: 2px dashed #b59a5c; border-radius: .3rem .8rem .8rem .3rem; padding: .7rem .4rem; text-align: center; font-size: .85rem; line-height: 1.25; color: var(--ink-soft); }
+.blank-stamp { display: block; width: 3rem; height: 3rem; margin: 0 auto .4rem; border: 2px dashed #b59a5c; border-radius: 50%; }
 .diary-top { display: flex; gap: .8rem; align-items: center; }
 .diary-era { font-size: .82rem; color: var(--ink-soft); margin: .15rem 0 0; }
 .diary-story { display: flex; gap: .8rem; margin: .8rem 0; align-items: flex-start; line-height: 1.4; flex: 1; }
@@ -155,7 +163,7 @@ body.quiz .proto :focus-visible { outline: 3px solid #1a5fd0; }
 
 @media print {
   body.quiz.road-page { background: #fff; color: #000; }
-  .proto, .hud, .ending-actions, .play-on, .road-actions, .explore, .auto-next { display: none !important; }
+  .proto, .hud, .ending-actions, .play-on, .diary-blank, .diary-count, .road-actions, .explore, .auto-next { display: none !important; }
   .road-page .map-head h1, .road-page .map-head p { color: #000; }
   .souvenir { box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
