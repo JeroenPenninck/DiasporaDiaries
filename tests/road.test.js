@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { CHAPTERS } from '../shared/quiz/data/chapters.js';
 import { questionById, questionsFor } from '../shared/quiz/data/questions.js';
 import { FIGURES } from '../shared/data/figures.js';
-import { CORE, CORE_SIZE, SIDE_STOPS, MILESTONES, coreOf, deeperOf, anyQuestion } from '../shared/quiz/road-data.js';
+import { CORE, CORE_SIZE, SIDE_STOPS, MILESTONES, TRIP, CALM, coreOf, deeperOf, anyQuestion } from '../shared/quiz/road-data.js';
 import {
-  OPTIONS, DEFAULTS, readOptions, optionsQuery, gateFor, wrongQuestions, chapterChances, offersEnding, factAfter, matchFigures, openingAnswer,
+  OPTIONS, DEFAULTS, readOptions, optionsQuery, gateFor, challengeAt, CHALLENGES, wrongQuestions, chapterChances, offersEnding, factAfter, matchFigures, openingAnswer,
 } from '../shared/quiz/road-logic.js';
 import { nextLevel } from '../shared/quiz/adaptive.js';
 import { NUDGE, EMPTY_NUDGE, addSignal, INTEREST, anyInterest, deeperPlace, endChapter, finishPlace, isCurious, moreSignal, nextSignal, slideSignal, readingMs, startChapter, suggestsEnding, tripPlace, SIGNAL_NAMES } from '../shared/quiz/road-nudge.js';
@@ -45,7 +45,7 @@ test('road: the side stops use exactly the Who Knew? questions the opening leave
 
 test('road options: every combination has a link that reads back the same', () => {
   assert.deepEqual(readOptions(''), DEFAULTS);
-  assert.deepEqual(readOptions('?gate=nonsense&bonus=toString'), DEFAULTS);
+  assert.deepEqual(readOptions('?souvenir=nonsense&time=toString'), DEFAULTS);
   for (const [k, o] of Object.entries(OPTIONS)) {
     for (const v of Object.keys(o.values)) {
       const options = { ...DEFAULTS, [k]: v };
@@ -54,28 +54,39 @@ test('road options: every combination has a link that reads back the same', () =
   }
 });
 
-test('gate: finishing opens the next chapter whatever the score, and only the next', () => {
-  const base = { gate: 'finish', order, core, answers: answersFor(order[0], 0) };
-  assert.equal(gateFor({ ...base, index: 0, done: [] }).open, true);
-  assert.equal(gateFor({ ...base, index: 1, done: [] }).open, false);
-  assert.equal(gateFor({ ...base, index: 1, done: [order[0]] }).open, true);
-  assert.equal(gateFor({ ...base, index: 2, done: [order[0]] }).open, false);
-  assert.equal(gateFor({ ...base, gate: 'open', index: 9, done: [] }).open, true);
+test('gate: Challenge mode asks for 4 of 5 in the chapter before; replaying makes up the difference', () => {
+  const at = (right, index = 1, done = [order[0]]) => gateFor({ mode: 'points', index, order, core, answers: answersFor(order[0], right), done });
+  assert.equal(at(4).open, true);
+  assert.equal(at(3).open, false);
+  assert.equal(at(3).missed.length, 2);
+  assert.equal(at(0, 0, []).open, true, 'the first chapter is always open');
+  assert.equal(at(5, 2).open, false, 'no chapter can be skipped');
+  assert.equal(gateFor({ mode: 'open', index: 9, order, core, answers: {}, done: [] }).open, true, 'a short trip opens everything');
 });
 
-test('gate: points ask for 3 of 5; replaying or bonus points make up the difference', () => {
-  const at = (right, bonus = 0) => gateFor({ gate: 'points', index: 1, order, core, answers: answersFor(order[0], right), done: [order[0]], bonus });
-  assert.equal(at(3).open, true);
-  assert.equal(at(2).open, false);
-  assert.equal(at(2).missed.length, 3);
-  assert.deepEqual([at(1, 1).open, at(1, 2).open], [false, true]);
-  assert.equal(at(2, 9).bonus, 1, 'only the points needed are used');
-  assert.equal(at(5, 9).bonus, 0);
+test('challenges: each Who Knew? stop opens in its own way, and Challenge mode asks for more', () => {
+  const base = { core, answers: { ...answersFor(order[0], 5), ...answersFor(order[1], 5), ...answersFor(order[2], 4) }, done: order.slice(0, 3), read: [...'abcdefgh'] };
+  const at = (position, x = {}) => challengeAt({ position, challenge: false, ...base, ...x });
+  assert.deepEqual(Object.keys(CHALLENGES), Object.keys(SIDE_STOPS));
+  assert.deepEqual(at(3), { kind: 'right', need: 15, have: 14, open: false });
+  assert.equal(at(3, { answers: { ...base.answers, x: true } }).open, true);
+  assert.deepEqual(at(6), { kind: 'perfect', need: 2, have: 2, open: true });
+  assert.equal(at(6, { done: [order[0], order[2]] }).have, 1, 'a chapter with a mistake left does not count');
+  assert.equal(at(9).open, true);
+  assert.equal(at(9, { read: ['a'] }).have, 1);
+  STOPS_HARDER.forEach((position) => assert.equal(at(position, { challenge: true }).open, false));
+});
+const STOPS_HARDER = [3, 6, 9];
+
+test('trip: at most one real question from each chapter, in road order', () => {
+  Object.entries(TRIP).forEach(([chapter, id]) => assert.equal(questionById(id)?.chapter, chapter));
+  assert.deepEqual(order.filter((id) => TRIP[id]), order.filter((id) => questionsFor(id).length), 'every chapter that has one');
+  CALM.forEach((id) => assert.ok(Object.values(TRIP).includes(id)));
 });
 
 test('gate: the soft gate looks at three chapters, only before chapters 4, 7 and 10', () => {
   const answers = Object.assign({}, ...order.map((id) => answersFor(id, 2)));
-  const at = (index, a = answers) => gateFor({ gate: 'soft', index, order, core, answers: a, done: order.slice(0, index) });
+  const at = (index, a = answers) => gateFor({ mode: 'soft', index, order, core, answers: a, done: order.slice(0, index) });
   const stops = order.map((_, i) => i).filter((i) => !at(i).open).map((i) => i + 1);
   assert.deepEqual(stops, [4, 7, 10]);
   assert.equal(at(3).soft, true);

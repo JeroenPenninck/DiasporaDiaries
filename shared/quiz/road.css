@@ -69,6 +69,12 @@ body.quiz .end-actions .btn { margin-right: 0; }
 .side-mark { position: relative; z-index: 1; justify-self: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; background: #0f3f3d; border: 1px solid var(--gold); color: var(--gold); --indigo: #0f3f3d; }
 .side-mark .rosette { width: 1.4rem; height: 1.4rem; }
 
+.side-stop.closed { opacity: .85; font-size: .95rem; }
+.side-stop.closed .side-mark { border-style: dashed; color: rgba(214,178,94,.6); }
+.trip-chapters { list-style: none; margin: .2rem 0 .6rem; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.1rem; }
+.trip-page .label { margin-top: 1rem; color: var(--ink-soft); }
+.trip-page .link-btn, .gate-card .link-btn { color: var(--terracotta-text); }
+
 /* ---------- stamps */
 .stamp-mark { position: relative; display: inline-grid; place-items: center; width: 5.2rem; height: 5.2rem; flex: none; color: var(--stamp); transform: rotate(-7deg); }
 .stamp-mark svg { grid-area: 1 / 1; width: 100%; height: 100%; }

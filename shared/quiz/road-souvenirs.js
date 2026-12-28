@@ -24,7 +24,7 @@ const el = (markup) => { const d = document.createElement('div'); d.innerHTML = 
 // One colour per stop, for stamps and tiles: tile glazes and inks that hold up on parchment.
 const COLOURS = {
   highlights: '#1f5f5b', sepharad: '#9e4526', expulsion: '#74293b', dutch: '#2b3670', italy: '#4e6b2f', ottoman: '#1d6a86',
-  newworld: '#8a5a14', east: '#6a3f7a', shoah: '#3d4152', after1948: '#2f6b4a', today: '#a03a55',
+  trip: '#5b4a2e', newworld: '#8a5a14', east: '#6a3f7a', shoah: '#3d4152', after1948: '#2f6b4a', today: '#a03a55',
 };
 export const colourOf = (id) => COLOURS[id] || COLOURS.dutch;
 
@@ -131,9 +131,10 @@ export function mosaicArt(tiles, fresh = []) {
       <circle r="${size - 2}" class="mosaic-bed"/><path class="mosaic-heart" d="${star(0, 0, inner - 5)}"/>${body}</svg>`;
 }
 
-function mosaic({ stops, tiles }) {
+function mosaic({ tiles }) {
+  const chapters = [...new Set(tiles.filter((x) => x.id).map((x) => x.chapter))];
   return el(`<div>${mosaicArt(tiles)}
-    <ul class="mosaic-key">${stops.map((s) => `<li><span style="background:${colourOf(s.chapter.id)}"></span>${esc(s.chapter.title)}</li>`).join('')}</ul>
+    <ul class="mosaic-key">${chapters.map((c) => `<li><span style="background:${colourOf(c.id)}"></span>${esc(c.title)}</li>`).join('')}</ul>
     <p class="souvenir-note">${esc(T.mosaicNote)}</p></div>`);
 }
 

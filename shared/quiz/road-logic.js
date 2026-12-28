@@ -3,10 +3,8 @@ import { CHAPTERS } from './data/chapters.js';
 
 /** The switches. The first value of each is the earlier recommendation and the default. */
 export const OPTIONS = {
-  gate: { label: 'Opening the next chapter', values: { finish: 'Finishing opens it', points: 'Points: 3 of 5 right', soft: 'Soft gate before chapters 4, 7, 10', open: 'Everything open' } },
   souvenir: { label: 'Souvenir', values: { diary: 'Diary with stamps', map: 'Migration map in gold', mosaic: 'Tile mosaic', figure: 'Matching Sephardi figure' } },
   ending: { label: 'Ending for a short player', values: { chapter: 'Finish here after each chapter', milestones: 'At chapters 3, 6 and 10', menu: 'A button in the menu' } },
-  bonus: { label: 'Bonus points in Who Knew?', values: { off: 'Off', on: 'On' } },
   time: { label: 'Time preference', values: { nudge: 'Quiet nudge', ask: 'Ask directly', off: 'Neither' } },
 };
 
@@ -28,32 +26,59 @@ export function optionsQuery(options) {
 
 // ------------------------------------------------------------------ gates
 
-export const GATE = { need: 3, softBefore: [4, 7, 10], softSpan: 3, softNeed: 8 };
+export const GATE = { need: 4, softBefore: [4, 7, 10], softSpan: 3, softNeed: 8 };
 
 /**
  * May the player go on to chapter `index` (0-based)?
+ *   mode    'soft' on the journey: a gentle stop now and then, never closed; 'points' in Challenge
+ *           mode: every chapter asks for enough right answers in the one before; 'open' on a short trip
  *   order   chapter ids in road order
  *   core    id -> its core question ids
  *   answers question id -> is the latest answer right?
  *   done    ids of finished chapters
- *   bonus   points from Who Knew? that count for this gate (0 when the option is off)
- * Returns { open, soft, need, have, total, missed, bonus }: `missed` are the questions to replay.
+ * Returns { open, soft, need, have, total, missed }: `missed` are the questions to replay.
  */
-export function gateFor({ gate, index, order, core, answers, done, bonus = 0 }) {
-  const pass = { open: true, soft: false, need: 0, have: 0, total: 0, missed: [], bonus: 0 };
-  if (index <= 0 || gate === 'open') return pass;
-  // Except when everything is open, the road is walked in order.
+export function gateFor({ mode, index, order, core, answers, done }) {
+  const pass = { open: true, soft: false, need: 0, have: 0, total: 0, missed: [] };
+  if (index <= 0 || mode === 'open') return pass;
+  // Except on a short trip, the road is walked in order.
   if (!order.slice(0, index).every((id) => done.includes(id))) return { ...pass, open: false, order: true };
-  if (gate === 'finish') return pass;
-  const soft = gate === 'soft';
+  const soft = mode === 'soft';
   if (soft && !GATE.softBefore.includes(index + 1)) return pass;
   const span = soft ? order.slice(Math.max(0, index - GATE.softSpan), index) : [order[index - 1]];
   const ids = span.flatMap((id) => core[id]);
   const missed = ids.filter((id) => !answers[id]);
   const need = soft ? GATE.softNeed : GATE.need;
-  const right = ids.length - missed.length;
-  const used = Math.min(bonus, Math.max(0, need - right));
-  return { open: right + used >= need, soft, need, have: right + used, total: ids.length, missed, bonus: used };
+  const have = ids.length - missed.length;
+  return { open: have >= need, soft, need, have, total: ids.length, missed };
+}
+
+// ------------------------------------------------------------------ challenges
+
+/** Challenge mode is offered to a player who did this well in the opening and chapter 1. */
+export const STRONG = { opening: 8, chapter: 4 };
+
+/**
+ * What opens the Who Knew? stops, by position on the road (user, 2026-12-28): right answers in all,
+ * chapters without mistakes (a corrected mistake counts as right) or stories read in "Tell me more".
+ * `hard` is the bar in Challenge mode.
+ */
+export const CHALLENGES = {
+  3: { kind: 'right', need: 15, hard: 25 },
+  6: { kind: 'perfect', need: 2, hard: 4 },
+  9: { kind: 'read', need: 8, hard: 12 },
+};
+
+/** How far is the player with the stop at `position`? Returns { kind, need, have, open }. */
+export function challengeAt({ position, challenge, core, answers, done, read }) {
+  const { kind, need: usual, hard } = CHALLENGES[position];
+  const need = challenge ? hard : usual;
+  const have = {
+    right: () => Object.values(answers).filter(Boolean).length,
+    perfect: () => done.filter((id) => core[id].every((q) => answers[q])).length,
+    read: () => read.length,
+  }[kind]();
+  return { kind, need, have: Math.min(have, need), open: have >= need };
 }
 
 // ------------------------------------------------------------------ wrong questions

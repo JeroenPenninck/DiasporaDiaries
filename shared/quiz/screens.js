@@ -218,6 +218,7 @@ function progressDots(n, total, { factAfter, factNow = false } = {}) {
   return dots.join('');
 }
 
+/** `opts.calm` ({ right, wrong }) asks without sounds, cheers or an automatic Next. */
 export function askQuestion(q, n, total, chapter, opts = {}) {
   return new Promise((resolve) => {
     // Scholar mode keeps every hint back until the answer: the lead-in line, the archive label
@@ -250,13 +251,13 @@ export function askQuestion(q, n, total, chapter, opts = {}) {
     const handle = FORMATS[q.format](q, root.querySelector('.fmt'), ({ correct, picked }) => {
       answered = true;
       stop();
-      playSfx(correct ? 'right' : 'wrong');
+      if (!opts.calm) playSfx(correct ? 'right' : 'wrong');
       root.querySelector('.timer').textContent = '';
       const p = addDiscovery(q.id, correct);
       hooks.onSignal('answer', { q, correct });
       root.querySelector('.hud-right').innerHTML = counters() + menuButton();
       wireMenu(root);
-      const feedback = timedOut ? Q.timeUp : correct ? pick(Q.right) : pick(Q.soft);
+      const feedback = timedOut ? Q.timeUp : opts.calm ? opts.calm[correct ? 'right' : 'wrong'] : correct ? pick(Q.right) : pick(Q.soft);
       const reveal = root.querySelector('.reveal');
       reveal.innerHTML = `
         <p class="feedback ${correct ? 'good' : 'soft'}">${verdictMark(correct)}<span>${esc(feedback)}</span></p>
@@ -290,7 +291,7 @@ export function askQuestion(q, n, total, chapter, opts = {}) {
       next.focus({ preventScroll: true });
       next.addEventListener('click', (e) => hooks.onSignal('next', { byHand: e.isTrusted }), { once: true });
       next.addEventListener('click', () => resolve({ correct, picked, discoveries: p.discoveries.length }), { once: true });
-      autoAdvance(next);
+      if (!opts.calm) autoAdvance(next);
     });
     const startScholar = () => {
       if (q.audio) {

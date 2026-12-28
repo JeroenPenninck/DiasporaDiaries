@@ -14,6 +14,19 @@ export const CORE = {
 /** Who Knew? stops beside the road: after this many chapters, this many questions. */
 export const SIDE_STOPS = { 3: 3, 6: 3, 9: 2 };
 
+/**
+ * The ten-question trip: one question from every chapter, in road order. A provisional choice. A
+ * chapter without a real question is left out until it has one.
+ */
+export const TRIP = {
+  sepharad: 'h-maimonides', expulsion: 'h-1492', dutch: 'd-amsterdam', italy: 'it-ferrara', ottoman: 'h-ladino',
+  newworld: 'n-washington', east: 'e-aleppo', shoah: 'sh-sarajevo', today: 'h-citizenship',
+};
+/** Asked without sounds, cheers or an automatic Next (user, 2026-12-28). */
+export const CALM = ['sh-sarajevo'];
+/** The trip's own page in the diary. */
+export const TRIP_STOP = { id: 'trip', title: 'A short trip', era: 'One story from each chapter' };
+
 /** Milestones: after these chapters the "milestones" option offers an ending. */
 export const MILESTONES = [3, 6, 10];
 
@@ -72,19 +85,39 @@ export const T = {
   roadDone: 'You have walked the whole road.',
   start: 'Start the journey',
   startAt: 'First stop: {title}',
-  startShort: 'A short trip: one chapter',
-  shortNote: 'About five questions, then your souvenir.',
+  startShort: 'A short trip',
+  shortNote: 'One question from each chapter, then your souvenir.',
+  tripText: 'See the whole road in a few minutes, or pick the one chapter you are curious about.',
+  tripTen: '{n} questions in a row',
+  tripTenNote: 'One from each chapter.',
+  tripGoOn: 'Go on with your short trip',
+  tripPick: 'Or choose one chapter',
+  tripAgain: 'Choose another chapter',
+  tripOpen: 'Every chapter is open to you.',
   stopAnytime: 'You can stop after any chapter and still get your souvenir.',
-  tripDone: 'That was your short trip. Your souvenir is ready, or you can walk on.',
+  tripDone: 'That was your short trip. Your souvenir is ready, or you can choose another chapter.',
   go: 'Continue the journey',
   goAt: 'Next stop: {title}',
   chapterN: 'Chapter {n}',
   here: 'You are here',
   closed: 'Opens later on the road',
   play: 'Play',
-  sideStop: 'Side stop: Who Knew?',
+  sideStop: 'Play this Who Knew? stop',
+  sideWants: {
+    right: 'Who Knew? opens at {need} right answers. You have {have}.',
+    perfect: 'Who Knew? opens after {need} chapters without mistakes. You have {have}.',
+    read: 'Who Knew? opens when you have read {need} stories in "Tell me more". You have read {have}.',
+  },
+  sideNews: 'You opened a Who Knew? stop.',
+  sidePlay: 'Play it now',
+  sideResult: 'Who Knew?',
+  calm: { right: 'That is right.', wrong: 'That is not right.' },
+  // Challenge mode
+  challengeOffer: 'Want it harder? In Challenge mode a chapter only opens with {need} of {total} right in the one before, and the Who Knew? stops ask for more.',
+  challengeOn: 'Turn on Challenge mode',
+  challengeOff: 'Turn off Challenge mode',
+  challengeIs: 'Challenge mode: a chapter opens with {need} of {total} right in the one before.',
   sideDone: 'Who Knew? visited',
-  sideAhead: 'Who Knew? on the way',
   deeper: 'Dig deeper ({n} more)',
   deeperDone: 'Dug deeper',
   replay: 'Play again',
@@ -106,10 +139,8 @@ export const T = {
   gateText: '{title} opens at {need} of {total} right. You have {have}.',
   softTitle: 'A moment before you go on',
   softText: 'You have {have} of the last {total} right. With {need} the road is easier to follow. You can also just go on.',
-  gateBonus: '{n} of these are points from Who Knew?.',
   gateReplay: 'Try the {n} you missed again',
   gateReplayOne: 'Try the one you missed again',
-  gateEarn: 'Earn points in Who Knew?',
   gateAnyway: 'Go on anyway',
   // second chances
   second: 'Second chances',
@@ -127,17 +158,16 @@ export const T = {
   deeperEnd: 'You dug deeper',
   deeperEndText: 'The extra stories of {title}.',
   // Who Knew? beside the road
-  sideIntroTitle: 'A side stop',
-  sideIntro: 'Here are {n} surprising questions. After that, your journey goes on.',
-  sideIntroOne: 'Here is one surprising question. After that, your journey goes on.',
-  sideBonus: 'Every right answer is a point towards the next gate.',
+  sideIntroTitle: 'You earned this stop',
+  sideIntro: 'Here are {n} surprising questions, and {n} new tiles for your mosaic.',
+  sideIntroOne: 'Here is one surprising question, and a new tile for your mosaic.',
   sideSub: 'A side stop: surprising facts and general knowledge.',
-  earnSub: 'Every right answer is a point towards the next stop.',
   // endings
   endOneTitle: 'A journey of one stop',
   endShortTitle: 'A journey of {n} stops',
   endLongTitle: 'You walked the whole road',
   endFirstTitle: 'You opened the first door',
+  endTripTitle: 'A short trip along the whole road',
   endText: 'You met {n} stories. This is yours to keep.',
   endPlaceholders: '(Plus {n} placeholders.)',
   endChapters: 'You stopped at {list}.',
@@ -158,6 +188,8 @@ export const T = {
   mosaicNote: 'One colour for each stop. A gold star marks the ones you got right.',
   // what is still to win after the first souvenir
   growNext: 'Every story you meet adds a tile. Your next stop adds {n}.',
+  growAny: 'Every story you meet adds a tile. A chapter adds up to five.',
+  growStops: 'The last empty places belong to the Who Knew? stops. The road shows what opens them.',
   growStars: 'You have walked the whole road. Get a missed question right, and its tile gets a gold star.',
   growDeeper: 'You have walked the whole road. The empty places are waiting in the extra stories.',
   growRest: 'You have walked the whole road.',

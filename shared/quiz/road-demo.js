@@ -1,7 +1,7 @@
 // Prototype of the game's road (road.html): the real questions and screens in a new order, with the
 // undecided choices as switches. Not linked from the game; progress is kept under its own key.
-// Flow: Who Knew? round 1 → slides → Who Knew? round 2 → the road → chapters of five, with side
-// stops → an ending with a souvenir, after any number of chapters.
+// Flow: Who Knew? round 1 → slides → Who Knew? round 2 → the road → chapters of five, or a short
+// trip → an ending with a souvenir, after any number of chapters. Side stops open by a challenge.
 import { S, t } from '../strings.js';
 import { esc } from '../ui.js';
 import { createMap } from '../map.js';
@@ -14,8 +14,8 @@ import {
   configureScreens, setHighlights, show, pick, askQuestion, showDidYouKnow, showIntro, showJournal,
   counters, menuButton, wireMenu, quiet, paths,
 } from './screens.js';
-import { CORE_SIZE, SIDE_STOPS, MILESTONES, T, coreOf, deeperOf, anyQuestion } from './road-data.js';
-import { OPTIONS, readOptions, optionsQuery, gateFor, chapterChances, offersEnding, wrongQuestions, openingAnswer, factAfter } from './road-logic.js';
+import { CORE_SIZE, SIDE_STOPS, MILESTONES, TRIP, TRIP_STOP, CALM, T, coreOf, deeperOf, anyQuestion } from './road-data.js';
+import { OPTIONS, readOptions, optionsQuery, gateFor, challengeAt, GATE, STRONG, chapterChances, offersEnding, wrongQuestions, openingAnswer, factAfter } from './road-logic.js';
 import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, anyInterest, deeperPlace, endChapter, finishPlace, isCurious, moreSignal, nextSignal, slideSignal, startChapter, suggestsEnding, tripPlace } from './road-nudge.js';
 import { souvenir, stamp, mosaicArt } from './road-souvenirs.js';
 import './road-bar.js';
@@ -40,7 +40,11 @@ const EMPTY_ROAD = {
   sides: [], // side stops visited, by position
   side: null, // a side stop under way: { position, list, n }
   deeper: [], // chapters with Dig deeper finished
-  bonus: 0, // points from Who Knew? not used yet
+  earned: [], // side stops opened, by position; they stay open
+  told: {}, // position -> the chapter whose end told the player
+  challenge: false, // Challenge mode
+  offered: null, // the chapter whose end offered it
+  trip: null, // the ten-question trip: { list, n, done }
   route: null, // 'short' or 'long', once the player said so
   asked: false, // "How much time do you have?" was answered
   read: [], // stories whose "Tell me more" already counted for the nudge
@@ -163,7 +167,7 @@ async function ask(ids, chapter, { from = 0, last = true, sub, onStep, fact } = 
   whenAnswered = null;
   for (let n = from; n < ids.length; n++) {
     setHighlights(chapter.id === HIGHLIGHTS.id);
-    const { correct } = await askQuestion(anyQuestion(ids[n]), n, ids.length, chapter, { sub, moreToCome: !last, factAfter: fact });
+    const { correct } = await askQuestion(anyQuestion(ids[n]), n, ids.length, chapter, { sub, moreToCome: !last, factAfter: fact, calm: chapter.id === TRIP_STOP.id && CALM.includes(ids[n]) ? T.calm : null });
     if (correct) right += 1;
     onStep?.(n + 1);
     if (fact && n + 1 === fact) await showDidYouKnow(chapter.id, new Set(), { title: chapter.title, after: fact, total: ids.length });
@@ -221,8 +225,9 @@ async function playOpening() {
 
 function gate(id) {
   const r = road();
-  if (r.done.includes(id) || r.passed.includes(id) || r.current?.id === id) return { open: true, bonus: 0 };
-  return gateFor({ gate: options.gate, index: ORDER.indexOf(id), order: ORDER, core: CORE_IDS, answers: answers(), done: r.done, bonus: options.bonus === 'on' ? r.bonus : 0 });
+  if (r.done.includes(id) || r.passed.includes(id) || r.current?.id === id) return { open: true };
+  const mode = r.challenge ? 'points' : r.route === 'short' ? 'open' : 'soft';
+  return gateFor({ mode, index: ORDER.indexOf(id), order: ORDER, core: CORE_IDS, answers: answers(), done: r.done });
 }
 
 const nextChapter = () => ORDER.find((id) => !road().done.includes(id));
@@ -237,19 +242,16 @@ function sideStopAt(position) {
   return SIDE_STOPS[position] && !sides.includes(position) && freshWhoKnew().length ? position : null;
 }
 
-/** Walk on: past a side stop and through a gate, to the next chapter or the end of the road. */
-function goOn(skipSide = false) {
+/** Walk on: through a gate to the next chapter, or to the end of the road. */
+function goOn() {
   const id = nextChapter();
-  if (!id) { showEnding(); return; }
-  const position = ORDER.indexOf(id);
-  if (!skipSide && road().done.includes(ORDER[position - 1]) && sideStopAt(position)) { showSideStop(position); return; }
-  enter(id);
+  if (id) enter(id); else showEnding();
 }
 
 function enter(id, anyway = false) {
   const g = gate(id);
   if (!g.open && !anyway) { showGate(id); return; }
-  change((r) => { r.passed = add(r.passed, id); r.bonus -= g.open ? g.bonus : 0; });
+  change((r) => { r.passed = add(r.passed, id); });
   playChapter(id);
 }
 
@@ -264,8 +266,7 @@ function showGate(id) {
   if (g.open) { enter(id); return; }
   const chapter = chapterOf(id);
   const missed = g.missed.length;
-  const canEarn = options.bonus === 'on' && freshWhoKnew().length > 0;
-  const canFinish = offersEnding(options.ending, road().done.length, MILESTONES);
+  const canFinish = canEnd();
   const locked = finishShown() === 'link';
   const root = page('gate-page', chapter.title, `
     <article class="end-card gate-card">
@@ -273,19 +274,18 @@ function showGate(id) {
       <h1 data-autofocus>${esc(g.soft ? T.softTitle : T.gateTitle)}</h1>
       <p class="summary">${esc(t(g.soft ? T.softText : T.gateText, { title: chapter.title, need: g.need, have: g.have, total: g.total }))}</p>
       ${meter(g.have, g.total, g.need)}
-      ${g.bonus ? `<p class="note">${esc(t(T.gateBonus, { n: g.bonus }))}</p>` : ''}
       <div class="end-actions stack">
         ${button('replay', missed === 1 ? T.gateReplayOne : t(T.gateReplay, { n: missed }), true)}
-        ${canEarn ? button('earn', T.gateEarn) : ''}
         ${g.soft ? button('anyway', T.gateAnyway) : ''}
         ${canFinish && !locked ? button('finish', T.finishHere) : ''}
         ${button('road', T.toRoad)}
       </div>
-      ${canFinish && locked ? `<div class="end-secondary">${button('finish', T.finishHere, false, '', 'link-btn')}</div>` : ''}
+      <div class="end-secondary">${g.soft ? '' : button('calm', T.challengeOff, false, '', 'link-btn')}
+        ${canFinish && locked ? button('finish', T.finishHere, false, '', 'link-btn') : ''}</div>
     </article>`);
   wire(root, {
-    async replay() { await ask(g.missed, { id: 'second', title: T.second }); goOn(true); },
-    earn: () => earnPoints(() => goOn(true)),
+    async replay() { await ask(g.missed, { id: 'second', title: T.second }); goOn(); },
+    calm: () => { setChallenge(false); goOn(); },
     anyway: () => enter(id, true),
     finish: showEnding,
     road: showRoad,
@@ -303,10 +303,24 @@ function pickWhoKnew(size) {
   return ids;
 }
 
-async function earnPoints(then) {
-  const right = await ask(pickWhoKnew(3), HIGHLIGHTS, { sub: T.earnSub, last: false });
-  change((r) => { r.bonus += right; });
-  then();
+/** How far the player is with the stop at this position. Once open, it stays open. */
+function stopAt(position) {
+  const { done, read, challenge, earned, sides } = road();
+  const at = challengeAt({ position, challenge, core: CORE_IDS, answers: answers(), done, read });
+  return { ...at, open: at.open || earned.includes(position), played: sides.includes(position) };
+}
+const STOPS = Object.keys(SIDE_STOPS).map(Number);
+
+/** Keep the stops that are open now. Returns the ones still to play. */
+function keepStops() {
+  const open = STOPS.filter((p) => stopAt(p).open);
+  if (open.some((p) => !road().earned.includes(p))) change((r) => { r.earned = open; });
+  return open.filter(sideStopAt);
+}
+
+function setChallenge(on) {
+  change((r) => { r.challenge = on; });
+  drawNudge();
 }
 
 /** The questions of a side stop. Left halfway, it goes on where it was. */
@@ -317,11 +331,11 @@ async function playSide(position) {
     change((r) => { r.side = side; });
   }
   await ask(side.list, HIGHLIGHTS, { from: side.n, sub: T.sideSub, last: false, onStep: (n) => change((r) => { r.side = { ...side, n }; }) });
-  change((r) => { r.bonus += rightIn(side.list); r.sides = add(r.sides, position); r.side = null; });
-  goOn(true);
+  change((r) => { r.sides = add(r.sides, position); r.side = null; });
+  showResult(T.sideResult, '', side.list);
 }
 
-/** A side stop introduces itself; it does not ask whether it may (user, 2026-12-28). */
+/** A side stop introduces itself; the player opened it and came here by choice. */
 function showSideStop(position) {
   if (road().side?.position === position) { playSide(position); return; }
   view(showSideStop, position);
@@ -332,11 +346,45 @@ function showSideStop(position) {
       <div class="end-rosette">${rosette()}</div>
       <h1 data-autofocus>${esc(T.sideIntroTitle)}</h1>
       <p class="summary">${esc(n === 1 ? T.sideIntroOne : t(T.sideIntro, { n }))}</p>
-      ${options.bonus === 'on' && ['points', 'soft'].includes(options.gate) ? `<p class="note">${esc(T.sideBonus)}</p>` : ''}
       <div class="end-actions stack">${button('visit', Q.continue, true)}</div>
     </article>`);
   wire(root, { visit: () => playSide(position) });
 }
+
+// ------------------------------------------------------------------ a short trip
+
+/** One question from every chapter in a row, or one chapter of the player's choice. */
+function showTrip() {
+  view(showTrip);
+  const n = tripList().length;
+  const root = page('trip-page', TRIP_STOP.title, `
+    <article class="end-card side-card">
+      <div class="end-rosette">${rosette()}</div>
+      <h1 data-autofocus>${esc(TRIP_STOP.title)}</h1>
+      <p class="summary">${esc(T.tripText)}</p>
+      <div class="end-actions stack">${button('ten', t(T.tripTen, { n }), true, T.tripTenNote)}</div>
+      <p class="label">${esc(T.tripPick)}</p>
+      <ul class="trip-chapters">${CHAPTERS.map((c) => `<li><button type="button" class="link-btn" data-chapter="${c.id}">${esc(c.title)}</button></li>`).join('')}</ul>
+      <div class="end-secondary">${button('road', T.toRoad, false, '', 'link-btn')}</div>
+    </article>`);
+  const short = () => change((r) => { r.route = 'short'; });
+  wire(root, { ten: () => { short(); playTrip(); }, road: showRoad });
+  root.querySelectorAll('[data-chapter]').forEach((b) => b.addEventListener('click', () => { short(); enter(b.dataset.chapter); }));
+}
+
+const tripList = () => ORDER.map((id) => TRIP[id]).filter(Boolean);
+
+/** The trip goes on where it was, and ends with the souvenir. No facts or side stops on the way. */
+async function playTrip() {
+  if (!road().trip) change((r) => { r.trip = { list: tripList(), n: 0, done: false }; });
+  const { trip } = road();
+  await ask(trip.list, TRIP_STOP, { from: trip.n, onStep: (n) => change((r) => { r.trip = { ...trip, n }; }) });
+  change((r) => { r.trip = { ...trip, n: trip.list.length, done: true }; });
+  showEnding();
+}
+
+/** Has the player seen enough for a souvenir? */
+const canEnd = () => Boolean(road().trip?.done) || offersEnding(options.ending, road().done.length, MILESTONES);
 
 // ------------------------------------------------------------------ chapters
 
@@ -380,20 +428,27 @@ function showChapterEnd(id) {
   const more = deeperOf(id);
   const again = chapterChances({ met: met(), answers: answers(), core: ids, last: !next });
   const offer = next ? [T.secondOfferOne, T.secondOffer] : [T.secondOfferLastOne, T.secondOfferLast];
-  const canFinish = offersEnding(options.ending, r.done.length, MILESTONES);
+  const canFinish = canEnd();
   const finishing = finishShown();
   const short = next && canFinish && finishing === 'main';
-  const tripDone = next && canFinish && r.route === 'short' && r.done.length === 1;
+  const trip = next && r.route === 'short'; // every chapter is open: the road is where to choose
+  const tripDone = trip && canFinish && r.done.length === 1 && !r.trip?.done;
+  // Said once, at the end of one chapter: a stop that opened, and the offer of Challenge mode.
+  const news = keepStops().filter((p) => (r.told[p] ?? id) === id);
+  const opening = rightIn(questionsFor(HIGHLIGHTS.id).map((q) => q.id));
+  const strong = r.nudge.scholarEver || (r.done.length === 1 && opening >= STRONG.opening && k >= STRONG.chapter);
+  const offered = next && !trip && !r.challenge && (r.offered ? r.offered === id : strong);
+  if (offered || news.some((p) => !r.told[p])) change((x) => { if (offered) x.offered = id; x.told = { ...x.told, ...Object.fromEntries(news.map((p) => [p, id])) }; });
   const place = more.length && !r.deeper.includes(id)
     ? deeperPlace({ time: options.time, curious: r.curious, dug: r.deeper.length > 0, short }) : null;
   const deeper = place ? button('deeper', t(T.deeper, { n: more.length }), place === 'main', '', place === 'link' ? 'link-btn' : '') : '';
   const inRow = place === 'link' ? '' : deeper;
   const main = place === 'main' ? 'deeper' : short || !next ? 'finish' : 'on';
-  const going = next ? button('on', T.go, main === 'on', t(T.goAt, { title: chapterOf(next).title })) : '';
+  const going = trip ? button('road', T.tripAgain, main === 'on', T.tripOpen) : next ? button('on', T.go, main === 'on', t(T.goAt, { title: chapterOf(next).title })) : '';
   // Once the player is on the journey, the road takes the clear button's place.
   const locked = next && finishing === 'link';
   const finish = !canFinish || locked ? '' : button('finish', next ? T.finishHere : T.toEnding, main === 'finish', next ? T.finishNote : '');
-  const clear = locked ? button('road', T.toRoad) : finish;
+  const clear = !locked ? finish : trip ? '' : button('road', T.toRoad);
   const row = { on: [going, inRow, clear], finish: [clear, inRow, going], deeper: [inRow, going, clear] }[main];
   const root = page('round-end chapter-end', chapter.title, `
     <article class="end-card">
@@ -401,12 +456,15 @@ function showChapterEnd(id) {
       <h1 data-autofocus>${esc(chapter.title)}</h1>
       ${stars(ids)}
       ${again.length ? `<div class="second-offer"><p>${esc(again.length === 1 ? offer[0] : t(offer[1], { n: again.length }))}</p>${button('again', T.second)}</div>` : ''}
+      ${news.length ? `<div class="second-offer"><p>${esc(T.sideNews)}</p>${button('side', T.sidePlay)}</div>` : ''}
+      ${offered ? `<div class="second-offer"><p>${esc(t(T.challengeOffer, { need: GATE.need, total: CORE_SIZE }))}</p>${button('challenge', T.challengeOn)}</div>` : ''}
+      ${r.challenge ? `<p class="note">${esc(t(T.challengeIs, { need: GATE.need, total: CORE_SIZE }))}</p>` : ''}
       ${r.souvenir ? `<div class="end-mosaic">${mosaicArt(mosaic(), ids)}</div>` : '<div class="end-map"></div>'}
       ${tripDone ? `<p class="trip-done">${esc(T.tripDone)}</p>` : ''}
       <div class="end-actions routes">${row.join('')}</div>
       <div class="end-secondary">
         ${place === 'link' ? deeper : ''}
-        ${locked ? '' : button('road', T.toRoad, false, '', 'link-btn')}
+        ${locked || trip ? '' : button('road', T.toRoad, false, '', 'link-btn')}
         ${button('journal', `${Q.journal} (${getProgress().discoveries.length})`, false, '', 'link-btn')}
         ${locked && canFinish ? button('finish', T.finishHere, false, '', 'link-btn') : ''}
       </div>
@@ -416,6 +474,8 @@ function showChapterEnd(id) {
     on: () => goOn(),
     finish: showEnding,
     again: () => secondChances(again, () => showChapterEnd(id)),
+    side: () => showSideStop(news[0]),
+    challenge: () => { setChallenge(true); showChapterEnd(id); },
     deeper: () => playDeeper(id),
     road: showRoad,
     journal: openJournal,
@@ -455,12 +515,12 @@ async function secondChances(ids, then) {
 function showResult(title, text, ids, left = [], then = showRoad) {
   view(showResult, title, text, ids, left, then);
   const next = nextChapter();
-  const canGoOn = then === showRoad && next && road().done.length > 0;
+  const canGoOn = then === showRoad && next && road().done.length > 0 && road().route !== 'short';
   const root = page('round-end', title, `
     <article class="end-card">
       <div class="end-rosette">${rosette()}</div>
       <h1 data-autofocus>${esc(title)}</h1>
-      <p class="summary">${esc(text)}</p>
+      ${text ? `<p class="summary">${esc(text)}</p>` : ''}
       ${stars(ids)}
       <div class="end-map"></div>
       <div class="end-actions stack">
@@ -502,9 +562,10 @@ function showRoad() {
   const p = getProgress();
   const next = nextChapter();
   const all = !next;
-  const fresh = !r.done.length && !r.current;
+  const fresh = !r.done.length && !r.current && !r.trip?.done;
+  keepStops();
   const wrong = wrongQuestions(met(), answers());
-  const canFinish = offersEnding(options.ending, r.done.length, MILESTONES);
+  const canFinish = canEnd();
   const finishing = finishShown();
   const short = !all && canFinish && finishing === 'main';
   let actions;
@@ -516,8 +577,9 @@ function showRoad() {
     const place = options.ending === 'chapter'
       ? tripPlace({ time: options.time, nudge: r.nudge, curious: r.curious, asked: r.route }) : null;
     const long = button('on', T.start, place !== 'main', t(T.startAt, { title: chapterOf(next).title }));
-    const trip = place === 'main' || place === 'button' ? button('short', T.startShort, place === 'main', T.shortNote) : '';
-    if (place === 'link') tripLink = button('short', T.startShort, false, '', 'link-btn');
+    const name = r.trip ? T.tripGoOn : T.startShort;
+    const trip = place === 'main' || place === 'button' ? button('short', name, place === 'main', T.shortNote) : '';
+    if (place === 'link') tripLink = button('short', name, false, '', 'link-btn');
     actions = place === 'main' ? trip + long : long + trip;
   } else {
     const long = button('on', T.go, !short, t(T.goAt, { title: chapterOf(next).title }));
@@ -526,7 +588,7 @@ function showRoad() {
     actions = short ? finish + long : long + finish;
   }
   const root = page('road-screen', Q.title, `
-    <header class="map-head"><h1 data-autofocus>${esc(T.roadTitle)}</h1><p>${esc(all ? T.roadDone : T.roadIntro)}</p></header>
+    <header class="map-head"><h1 data-autofocus>${esc(T.roadTitle)}</h1><p>${esc(all ? T.roadDone : T.roadIntro)}</p>${r.challenge ? `<p>${esc(t(T.challengeIs, { need: GATE.need, total: CORE_SIZE }))}</p>` : ''}</header>
     <div class="road-actions"><div class="end-actions routes">${actions}</div>
       ${fresh && options.ending === 'chapter' ? `<p class="second-note">${esc(T.stopAnytime)}</p>` : ''}${tripLink}
       ${wrong.length ? `${button('second', t(T.secondN, { n: wrong.length }), false, '', 'link-btn')}${fresh ? '' : `<p class="second-note">${esc(T.secondSub)}</p>`}` : ''}${finishLink}</div>
@@ -538,15 +600,13 @@ function showRoad() {
   quiet(map);
   root.querySelector('.chapter-map').append(map.el);
   wire(root, {
-    on: () => goOn(),
-    short: () => { change((x) => { x.route = 'short'; }); goOn(); },
+    on: () => { if (fresh) change((x) => { x.route = 'long'; }); goOn(); },
+    short: () => (r.trip ? playTrip() : showTrip()),
     finish: showEnding,
     second: () => secondChances(wrong, showRoad),
     journal: openJournal,
   });
-  root.querySelectorAll('[data-chapter]').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.chapter === next && options.gate !== 'open') goOn(); else enter(b.dataset.chapter);
-  }));
+  root.querySelectorAll('[data-chapter]').forEach((b) => b.addEventListener('click', () => enter(b.dataset.chapter)));
   root.querySelectorAll('[data-deeper]').forEach((b) => b.addEventListener('click', () => playDeeper(b.dataset.deeper)));
   root.querySelectorAll('[data-side]').forEach((b) => b.addEventListener('click', () => showSideStop(Number(b.dataset.side))));
 }
@@ -561,7 +621,8 @@ function roadStop(c, i, next) {
   const deeper = done ? deeperOf(c.id) : [];
   const position = i + 1;
   const side = SIDE_STOPS[position];
-  const sideOpen = side && done && sideStopAt(position);
+  const at = side && stopAt(position);
+  const sideOpen = side && at.open && sideStopAt(position);
   const label = done ? T.replay : T.play;
   const status = here ? T.here : reachable ? '' : T.closed;
   return `<li class="stop ${done ? 'done' : ''} ${here ? 'here' : ''} ${reachable ? '' : 'closed'} ${i % 2 ? 'odd' : ''}" ${here ? 'aria-current="step"' : ''}>
@@ -574,9 +635,9 @@ function roadStop(c, i, next) {
         ${deeper.length ? (r.deeper.includes(c.id) ? `<span class="stop-status">${esc(T.deeperDone)}</span>`
     : `<button type="button" class="link-btn" data-deeper="${c.id}">${esc(t(T.deeper, { n: deeper.length }))}</button>`) : ''}</div>
     </li>
-    ${side ? `<li class="side-stop ${sideOpen ? 'open' : ''}"><span class="side-mark" aria-hidden="true">${rosette()}</span>
+    ${side ? `<li class="side-stop ${sideOpen ? 'open' : at.played ? 'past' : 'closed'}"><span class="side-mark" aria-hidden="true">${rosette()}</span>
       ${sideOpen ? `<button type="button" class="link-btn" data-side="${position}">${esc(T.sideStop)}</button>`
-    : `<span>${esc(r.sides.includes(position) ? T.sideDone : T.sideAhead)}</span>`}</li>` : ''}`;
+    : `<span>${esc(at.open ? T.sideDone : t(T.sideWants[at.kind], at))}</span>`}</li>` : ''}`;
 }
 
 // ------------------------------------------------------------------ the ending
@@ -607,6 +668,7 @@ function journey() {
     fresh: r.pages.length ? stops.filter((id) => !r.pages.includes(id)) : [],
     stops: [
       ...(whoKnew.length ? [stopOf(HIGHLIGHTS, whoKnew)] : []),
+      ...(r.trip?.done ? [stopOf(TRIP_STOP, r.trip.list)] : []),
       ...stops.map((id) => stopOf(chapterOf(id), [...CORE_IDS[id], ...deeperOf(id).map((q) => q.id).filter((q) => q in a)])),
     ],
   };
@@ -615,6 +677,7 @@ function journey() {
 /** What there still is to win after a souvenir: a line of text and the button that goes for it. */
 function playOn(wrong) {
   const next = nextChapter();
+  if (next && road().route === 'short') return { text: T.growAny, go: button('road', T.tripAgain, true, T.tripOpen), road: true };
   if (next) {
     const n = CORE_IDS[next].filter((id) => !(id in answers())).length;
     return { text: n ? t(T.growNext, { n }) : '', go: button('on', T.go, true, t(T.goAt, { title: chapterOf(next).title })) };
@@ -622,6 +685,9 @@ function playOn(wrong) {
   if (wrong.length) return { text: T.growStars, go: button('second', t(T.secondN, { n: wrong.length }), true) };
   const open = ORDER.find((id) => !road().deeper.includes(id) && deeperOf(id).length);
   if (open) return { text: T.growDeeper, go: button('deeper', t(T.deeper, { n: deeperOf(open).length }), true, chapterOf(open).title), open };
+  const [stop] = keepStops();
+  if (stop) return { text: T.sideNews, go: button('side', T.sidePlay, true), stop };
+  if (STOPS.some(sideStopAt)) return { text: T.growStops, go: button('road', T.toRoad, true), road: true };
   return { text: mosaic().every((x) => x.right) ? T.growDone : T.growRest, go: '' };
 }
 
@@ -636,7 +702,7 @@ function showEnding(compare = false) {
   const stories = getProgress().discoveries.length;
   const holders = j.stops.flatMap((s) => s.met).filter((q) => q.placeholder).length;
   const wrong = wrongQuestions(met(), answers());
-  const title = all ? T.endLongTitle : n === 1 ? T.endOneTitle : n ? t(T.endShortTitle, { n }) : T.endFirstTitle;
+  const title = all ? T.endLongTitle : n === 1 ? T.endOneTitle : n ? t(T.endShortTitle, { n }) : r.trip?.done ? T.endTripTitle : T.endFirstTitle;
   const names = new Intl.ListFormat('en').format(ORDER.filter((id) => r.done.includes(id)).map((id) => chapterOf(id).title));
   const kinds = compare ? Object.keys(T.souvenir) : [...new Set([options.souvenir, 'mosaic'])];
   const more = playOn(wrong);
@@ -646,7 +712,7 @@ function showEnding(compare = false) {
     <div class="souvenirs ${compare ? 'compare' : ''}"></div>
     <div class="play-on">${more.text ? `<p>${esc(more.text)}</p>` : ''}${more.go}</div>
     <div class="end-actions ending-actions">
-      ${button('print', T.endPrint, !more.go)}${button('road', T.endBack)}${button('journal', `${Q.journal} (${getProgress().discoveries.length})`)}
+      ${button('print', T.endPrint, !more.go)}${more.road ? '' : button('road', T.endBack)}${button('journal', `${Q.journal} (${getProgress().discoveries.length})`)}
       ${compare ? '' : button('compare', T.endAllSouvenirs, false, '', 'link-btn')}
     </div>
     <nav class="explore" aria-label="${esc(Q.explore)}"><p class="label">${esc(Q.explore)}</p>
@@ -657,6 +723,7 @@ function showEnding(compare = false) {
   wire(root, {
     on: () => goOn(),
     deeper: () => playDeeper(more.open),
+    side: () => showSideStop(more.stop),
     print: () => window.print(),
     road: showRoad,
     journal: openJournal,
@@ -743,6 +810,7 @@ function drawNudge() {
     `<strong>Since the last chapter:</strong> ${early} wrong answers left unread, interest: ${interest ? 'yes' : 'no'}. The ending is suggested from chapter ${NUDGE.firstEnding}, at ${NUDGE.rushedTaps} or more without interest. From chapter ${NUDGE.lockedFrom} “Finish here” is a small link, unless the last chapter was rushed (${nudge.rushed ? 'it was' : 'it was not'}).`,
     options.time === 'nudge' ? '' : 'The nudge is switched off in the options; it still keeps count.',
     nudge.scholarEver ? 'Scholar mode was on: never the short route.' : '',
+    r.challenge ? 'Challenge mode is on.' : '',
     r.route ? `The player chose the ${r.route === 'short' ? 'short trip' : 'whole journey'}.` : '',
     deeper.length ? 'Digs deeper: “Dig deeper” is the main button, unless the ending is suggested.'
       : curious ? `Curious: “Dig deeper” ${options.time === 'nudge' ? 'gets' : 'would get'} a full button.` : '',
@@ -758,7 +826,8 @@ function answerAll(ids, right) {
     if (anyQuestion(id).placeholder) update((p) => { p.discoveries = p.discoveries.filter((d) => d !== id); });
   });
 }
-function skipOpening(right = 7) {
+/** All right in every chapter means a strong opening too, so Challenge mode can be tried. */
+function skipOpening(right = chosenRight() === CORE_SIZE ? 10 : 7) {
   if (openingDone()) return;
   const free = questionsFor(HIGHLIGHTS.id).map((q) => q.id).filter((id) => id !== DOORS_OPENER && !FIRST_ROUND.includes(id));
   answerAll([...FIRST_ROUND, DOORS_OPENER, ...free.slice(0, 4)], right);
@@ -809,7 +878,8 @@ function home() {
   const p = getProgress();
   if (openingDone()) {
     const { current } = road();
-    if (current) playChapter(current.id); else toRoad();
+    const { trip } = road();
+    if (current) playChapter(current.id); else if (trip && !trip.done) playTrip(); else toRoad();
   } else if (p.firstRound && !p.introSeen) { redraw = null; showIntro(); }
   else playOpening();
 }
@@ -820,11 +890,14 @@ configureScreens({
     if (go === 'map') { if (openingDone()) showRoad(); else home(); }
     if (go === 'restart') { resetProgress(); noteScholar(); drawNudge(); home(); }
     if (go === 'finish') showEnding();
+    if (go === 'challenge') { setChallenge(!road().challenge); redraw?.(); }
     if (go === 'second') secondChances(wrongQuestions(met(), answers()), showRoad);
   },
   menuExtra() {
     const wrong = openingDone() ? wrongQuestions(met(), answers()).length : 0;
+    const { challenge, route } = road();
     return [
+      ...(openingDone() && route !== 'short' ? [{ id: 'challenge', label: challenge ? T.challengeOff : T.challengeOn }] : []),
       ...(wrong ? [{ id: 'second', label: t(T.secondN, { n: wrong }) }] : []),
       ...(options.ending === 'menu' && openingDone() ? [{ id: 'finish', label: T.finishHere }] : []),
     ];
