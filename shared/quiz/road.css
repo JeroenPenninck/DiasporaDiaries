@@ -89,7 +89,7 @@ body.quiz .end-actions .btn { margin-right: 0; }
 @keyframes stamp-down { from { transform: rotate(-7deg) scale(1.7); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .end-stamp .stamp-mark { animation: none; } }
 .stars-line, .diary-foot { overflow-wrap: anywhere; } /* a long row of stars wraps */
-@media (max-width: 23rem) { .opening-end .stars-line { font-size: 1.3rem; letter-spacing: .08em; } }
+@media (max-width: 24rem) { .opening-end .stars-line { font-size: 1.3rem; letter-spacing: .08em; } }
 .end-card .note { color: var(--ink-soft); font-size: .9rem; margin: 0 0 .6rem; }
 .second-offer { background: var(--parchment-dark); border-radius: .7rem; padding: .7rem 1rem; margin: 0 0 .8rem; }
 .second-offer p { margin: 0 0 .2rem; }
