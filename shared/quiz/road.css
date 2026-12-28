@@ -15,9 +15,6 @@
 .way-on::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 1.6rem; pointer-events: none; background: linear-gradient(transparent, var(--indigo-deep)); opacity: .75; }
 body.quiz .way-on .btn { flex: 1; max-width: 30rem; margin: 0; }
 .has-way-on .stage { padding-bottom: calc(var(--way-on, 5rem) + 1.8rem); }
-/* "Tell me more" right under the answer line, the map below it */
-.has-way-on .reveal:not([hidden]) { display: flex; flex-direction: column; }
-.has-way-on .reveal-map { order: 1; }
 html:has(.has-way-on) { scroll-padding-bottom: calc(var(--way-on, 5rem) + 1rem); }
 .has-way-on > .auto-next { bottom: var(--way-on, 5rem); height: .45rem; padding-bottom: 0; }
 .has-way-on .screen { padding-bottom: 0 !important; }

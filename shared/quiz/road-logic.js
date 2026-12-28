@@ -7,7 +7,6 @@ export const OPTIONS = {
   souvenir: { label: 'Souvenir', values: { diary: 'Diary with stamps', map: 'Migration map in gold', mosaic: 'Tile mosaic', figure: 'Matching Sephardi figure' } },
   ending: { label: 'Ending for a short player', values: { chapter: 'Finish here after each chapter', milestones: 'At chapters 3, 6 and 10', menu: 'A button in the menu' } },
   bonus: { label: 'Bonus points in Who Knew?', values: { off: 'Off', on: 'On' } },
-  scroll: { label: 'Scroll after an answer (phones)', values: { more: 'A little: answer line and Tell me more', line: 'Less: the answer line only', quarter: 'A quarter of the screen', whole: 'The whole answer card', off: 'None' } },
   time: { label: 'Time preference', values: { nudge: 'Quiet nudge', ask: 'Ask directly', off: 'Neither' } },
 };
 

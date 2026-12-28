@@ -303,23 +303,3 @@ test('mosaic: a place for every story of the game, and a tile never moves', asyn
   assert.deepEqual(ids({ c: true, e: false, a: false }), ['c', 'a', null, 'e', null]);
   assert.deepEqual(mosaicTiles(plan, { c: true, a: false }).map((x) => x.right), [true, false, false, false, false]);
 });
-
-test('bar: the page moves just far enough, and never past the start of the answer', async () => {
-  // road-bar.js touches the page when it loads, so give it an empty one.
-  const el = { after() {}, append() {}, addEventListener() {}, style: { setProperty() {} } };
-  Object.assign(globalThis, {
-    document: { getElementById: () => el, createElement: () => ({ ...el }), documentElement: el },
-    matchMedia: () => ({ matches: true, addEventListener() {} }),
-    MutationObserver: class { observe() {} }, ResizeObserver: class { observe() {} },
-  });
-  const { BAR, scrollAmount } = await import('../shared/quiz/road-bar.js');
-  const at = (how, x = {}) => scrollAmount(how, { top: 400, line: 600, more: 660, whole: 900, view: 580, ...x });
-  assert.equal(at('line'), 20 + BAR.room);
-  assert.equal(at('more'), 80 + BAR.room);
-  assert.equal(at('whole'), 320 + BAR.room);
-  assert.equal(at('quarter'), 145);
-  assert.equal(at('off'), 0);
-  assert.equal(at('line', { line: 500 }), 0, 'already in view: stay put');
-  assert.equal(at('whole', { whole: 2000 }), 400 - BAR.room, 'the start of the answer stays on the screen');
-  ['document', 'matchMedia', 'MutationObserver', 'ResizeObserver'].forEach((k) => delete globalThis[k]);
-});

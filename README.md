@@ -29,7 +29,7 @@ All 42 questions (6 of them for chapters that are not yet playable) and 6 "Did y
 
 - `shared/quiz/road-demo.js`: the flow; `road-logic.js`: options, gates, missed questions, the place of "Did you know?"
 - `shared/quiz/road-nudge.js`: the quiet nudge, with all its weights at the top
-- `shared/quiz/road-bar.js`: the bar with the main button on phones, and the scroll after an answer
+- `shared/quiz/road-bar.js`: the bar with the main button on phones
 - `shared/quiz/road-data.js`: the provisional core questions, side stops and texts
 - `shared/quiz/road-souvenirs.js`, `road-rings.js`, `road.css`: the souvenirs and styles
 
