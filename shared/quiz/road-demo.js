@@ -218,7 +218,21 @@ async function playOpening() {
   }
   finishRound(HIGHLIGHTS.id, [...carry.results, ...results].filter(Boolean).length, level);
   update((p) => { p.firstRound = null; });
-  toRoad();
+  showOpeningEnd([...carry.asked, ...asked]);
+}
+
+/** A short pause before the road and its choices: the stamp and the stars, as at a chapter's end. */
+function showOpeningEnd(ids) {
+  view(showOpeningEnd, ids);
+  setHighlights(true);
+  const root = page('round-end opening-end', HIGHLIGHTS.title, `
+    <article class="end-card">
+      <div class="end-stamp">${stamp(HIGHLIGHTS, { perfect: rightIn(ids) === ids.length })}</div>
+      <h1 data-autofocus>${esc(HIGHLIGHTS.title)}</h1>
+      ${stars(ids)}
+      <div class="end-actions stack">${button('road', T.seeRoad, true)}</div>
+    </article>`);
+  wire(root, { road: toRoad });
 }
 
 // ------------------------------------------------------------------ gates

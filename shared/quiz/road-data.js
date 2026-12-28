@@ -79,6 +79,7 @@ export function anyQuestion(id) {
 export const T = {
   // the opening
   openingSub: 'Surprising facts and general knowledge.',
+  seeRoad: 'See the road',
   // the road
   roadTitle: 'The road from Sepharad',
   roadIntro: 'Ten stops, from Córdoba to today. Go as far as you like: every stop earns a stamp.',
