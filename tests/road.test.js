@@ -8,7 +8,7 @@ import {
   OPTIONS, DEFAULTS, readOptions, optionsQuery, gateFor, wrongQuestions, comingBack, mixIn, offersEnding, scholarMarks, matchFigures, openingAnswer,
 } from '../shared/quiz/road-logic.js';
 import { nextLevel } from '../shared/quiz/adaptive.js';
-import { NUDGE, EMPTY_NUDGE, addSignal, deeperPlace, fadeScore, isCurious, suggestion, mainRoute, moreSignal, nextSignal, slideSignal, readingMs, SIGNAL_NAMES } from '../shared/quiz/road-nudge.js';
+import { NUDGE, EMPTY_NUDGE, addSignal, INTEREST, anyInterest, deeperPlace, endChapter, isCurious, moreSignal, nextSignal, slideSignal, readingMs, startChapter, suggestsEnding, tripPlace, SIGNAL_NAMES } from '../shared/quiz/road-nudge.js';
 
 const order = CHAPTERS.map((c) => c.id);
 const core = Object.fromEntries(order.map((id) => [id, coreOf(id).map((q) => q.id)]));
@@ -128,6 +128,7 @@ test('figure match: most shared places first, ties kept, none without places', (
 });
 
 const run = (...names) => names.reduce(addSignal, EMPTY_NUDGE);
+const trip = (nudge, curious) => tripPlace({ time: 'nudge', nudge, curious });
 
 test('nudge: every weight has a name to show', () => {
   Object.keys(NUDGE.weights).forEach((k) => assert.ok(SIGNAL_NAMES[k], k));
@@ -162,17 +163,17 @@ test('nudge: Next counts as early only while the answer line is unread', () => {
 test('nudge: the score has a floor, so a player can climb back by reading', () => {
   const hurried = run(...Array(5).fill('slideFast'), ...Array(30).fill('nextEarly'), 'leftTab');
   assert.equal(hurried.score, NUDGE.lowest);
-  assert.equal(suggestion(hurried), 'short');
-  assert.equal(suggestion(['moreRead', 'moreRead'].reduce(addSignal, hurried)), 'long');
+  assert.equal(trip(hurried), 'main');
   // A save from before the floor existed gets no points back for hurrying.
   const old = { ...EMPTY_NUDGE, score: -16, sums: { nextEarly: -16 }, earlyRow: 18 };
   assert.equal(addSignal(old, 'nextEarly').score, -16);
 });
 
-test('nudge: the slides alone never give the short route', () => {
+test('nudge: the slides alone never make the short trip lead', () => {
   const tapped = run(...Array(9).fill('slideFast'));
   assert.equal(tapped.score, NUDGE.limits.slideFast);
-  assert.equal(suggestion(tapped), 'long');
+  assert.equal(trip(tapped), 'button');
+  assert.equal(trip(run(...Array(9).fill('slideFast'), ...Array(9).fill('leftTab'))), 'button', 'nor together with leaving the tab');
   // A save from before this limit gets no points back.
   assert.equal(addSignal({ ...EMPTY_NUDGE, score: -3, sums: { slideFast: -3 } }, 'slideFast').score, -3);
 });
@@ -181,28 +182,51 @@ test('nudge: leaving the tab is at most a small push', () => {
   assert.equal(run(...Array(9).fill('leftTab')).score, NUDGE.limits.leftTab);
 });
 
-test('nudge: Scholar mode rules out the short route, also after it is switched off', () => {
+test('nudge: A short trip leads only for a player in an open hurry without any interest', () => {
   const hurried = run(...Array(8).fill('nextEarly'));
-  assert.equal(suggestion(hurried), 'short');
-  assert.equal(suggestion(addSignal(hurried, 'scholar')), 'long');
-  assert.equal(suggestion(run('scholar', ...Array(20).fill('nextEarly'))), 'long');
-  assert.equal(mainRoute({ time: 'ask', asked: 'short', nudge: run('scholar') }), 'long');
+  assert.equal(trip(hurried), 'main');
+  assert.equal(trip(EMPTY_NUDGE), 'button');
+  assert.equal(trip(undefined), 'button');
+  assert.equal(trip(run('nextEarly', 'nextEarly', 'nextEarly', 'nextEarly')), 'button', 'a little hurry is not enough');
+  INTEREST.forEach((name) => {
+    assert.ok(name in NUDGE.weights, name);
+    const s = run(name, ...Array(30).fill('nextEarly'));
+    assert.equal(s.score, NUDGE.lowest);
+    assert.equal(anyInterest(s), true);
+    assert.notEqual(trip(s), 'main', name);
+  });
+  assert.equal(trip(run('moreRead', 'moreRead', 'moreRead')), 'link');
+  assert.equal(trip(hurried, true), 'link', 'curious');
+  assert.equal(trip(addSignal(hurried, 'scholar')), 'link');
+  assert.equal(tripPlace({ time: 'off', nudge: hurried }), 'button');
+  assert.equal(tripPlace({ time: 'ask', asked: 'long', nudge: hurried }), 'button');
+  assert.equal(tripPlace({ time: 'ask', asked: 'short' }), 'main');
+  assert.equal(tripPlace({ time: 'ask', asked: 'short', nudge: run('scholar') }), 'button');
 });
 
-test('nudge: the time option decides whether the score or the answer counts', () => {
-  const hurried = run(...Array(8).fill('nextEarly'));
-  assert.equal(mainRoute({ time: 'nudge', nudge: hurried }), 'short');
-  assert.equal(mainRoute({ time: 'off', nudge: hurried }), 'long');
-  assert.equal(mainRoute({ time: 'ask', asked: 'long', nudge: hurried }), 'long');
-  assert.equal(mainRoute({ time: 'ask', asked: 'short', nudge: EMPTY_NUDGE }), 'short');
-});
-
-test('nudge: a plus fades after a chapter, a minus stays', () => {
-  const after = (score) => fadeScore({ ...EMPTY_NUDGE, score }).score;
-  assert.deepEqual([after(8), after(2.5), after(0.25), after(0), after(-2), after(-6)], [4, 1.25, 0, 0, -2, -6]);
-  assert.equal(fadeScore(undefined).score, 0);
-  assert.equal(fadeScore({ ...EMPTY_NUDGE, score: 8 }).log[0].name, 'fade');
-  assert.ok(SIGNAL_NAMES.fade);
+test('nudge: the ending is suggested from chapter 2, after a rushed chapter, and not twice in a row', () => {
+  const play = (state, done, ...names) => endChapter(names.reduce(addSignal, startChapter(state)), done);
+  const says = (nudge, done, time = 'nudge', asked) => suggestsEnding({ time, nudge, done, asked });
+  const rush = ['nextEarly', 'nextEarly', 'nextEarly'];
+  let s = play(run(...Array(20).fill('nextEarly')), 1, ...rush);
+  assert.equal(says(s, 1), false, 'never after one chapter');
+  assert.equal(says(play(s, 2), 2), false, 'hurry before this chapter no longer counts');
+  assert.equal(says(play(s, 2, 'nextEarly'), 2), false, 'one unread answer is not rushing');
+  s = play(s, 2, ...rush);
+  assert.equal(says(s, 2), true);
+  assert.equal(says(s, 2, 'off'), false);
+  assert.equal(says(addSignal(s, 'journal'), 2), false, 'interest takes the suggestion back');
+  assert.equal(says(addSignal(s, 'scholar'), 2), false);
+  s = play(s, 3, ...rush);
+  assert.equal(says(s, 3), false, 'the player walked on: one chapter of rest');
+  s = play(s, 4, ...rush);
+  assert.equal(says(s, 4), true);
+  INTEREST.forEach((name) => assert.equal(says(play(EMPTY_NUDGE, 5, ...rush, name), 5), false, name));
+  assert.equal(says(play(addSignal(endChapter(EMPTY_NUDGE, 4), 'second'), 5, ...rush), 5), false, 'also interest between two chapters');
+  assert.equal(says(play(play(run('moreRead'), 4), 5, ...rush), 5), true, 'interest long ago does not hide that someone got tired');
+  assert.equal(says(play(run('scholar'), 5, ...rush), 5), false, 'never after Scholar mode');
+  assert.equal(says(undefined, 1, 'ask', 'short'), false);
+  assert.equal(says(undefined, 2, 'ask', 'short'), true);
 });
 
 test('nudge: Dig deeper stands out for the curious, and leads once the player has dug deeper', () => {
@@ -220,7 +244,7 @@ test('nudge: Dig deeper stands out for the curious, and leads once the player ha
   assert.equal(place(true, false, true), 'button');
   assert.equal(place(false, true), 'main');
   assert.equal(place(true, true), 'main');
-  assert.equal(place(true, true, true), 'button', 'the short route keeps the main button');
+  assert.equal(place(true, true, true), 'button', 'a suggested ending keeps the main button');
   ['ask', 'off'].forEach((time) => {
     assert.equal(place(true, false, false, time), 'link', 'no guessing with the nudge off');
     assert.equal(place(false, true, false, time), 'main', "the player's own choice always counts");

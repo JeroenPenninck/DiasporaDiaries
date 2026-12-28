@@ -72,6 +72,8 @@ export const T = {
   startAt: 'First stop: {title}',
   startShort: 'A short trip: one chapter',
   shortNote: 'About five questions, then your souvenir.',
+  stopAnytime: 'You can stop after any chapter and still get your souvenir.',
+  tripDone: 'That was your short trip. Your souvenir is ready, or you can walk on.',
   go: 'Continue the journey',
   goAt: 'Next stop: {title}',
   chapterN: 'Chapter {n}',

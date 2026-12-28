@@ -2,12 +2,15 @@
 // the main suggestion; every button stays visible. Nothing is sent or counted elsewhere.
 //
 // ALL WEIGHTS ARE HERE. They are guesses, to be tuned by watching people play.
-// Plus = the longer journey, minus = the short route.
+// Plus = interest, minus = hurry. The score is used once, when the road first appears; after that
+// only the chapter just played counts (see endChapter()).
 export const NUDGE = {
-  shortAt: -3, // at this score or lower, the short route becomes the main button
+  overtAt: -5, // at this score or lower, and without any interest, "A short trip" becomes the main button
+  firstEnding: 2, // the game never suggests the ending before this many chapters
+  rushedTaps: 2, // a chapter is rushed from this many wrong answers left unread
+  restChapters: 1, // after a suggestion the player walked past, this many chapters without one
   lowest: -6, // the score never drops below this, so a player can climb back by reading
   curiousAt: 6, // at this score or higher when the road first appears, "Dig deeper" gets a full button; see isCurious() for the other signs
-  fade: 0.5, // what is left of a plus score after each chapter, so recent behaviour counts most
   weights: {
     moreRead: 2, // "Tell me more" open for at least half its reading time
     moreSkimmed: 0.25, // opened and closed at once
@@ -18,6 +21,8 @@ export const NUDGE = {
     nextEarly: -1, // after a wrong answer, Next before the answer line can be read; from the `earlyFrom`-th time in a row
     slideFast: -0.75, // tapped through a journey slide
     leftTab: -0.5,
+    second: 0, // a round of second chances finished: a sign of interest, no points
+    deeper: 0, // the same for "Dig deeper"
   },
   limits: { slideFast: -2, leftTab: -1, journal: 4 }, // the most a signal can add up to
   wordsPerMinute: 230,
@@ -51,7 +56,14 @@ export function nextSignal(text, ms, correct) {
   return correct ? null : 'nextEarly';
 }
 
-export const EMPTY_NUDGE = { score: 0, sums: {}, earlyRow: 0, scholarEver: false, log: [] };
+/** What only an interested player does. */
+export const INTEREST = ['moreRead', 'moreSkimmed', 'journal', 'song', 'lyrics', 'anotherDay', 'second', 'deeper'];
+
+export const EMPTY_NUDGE = {
+  score: 0, sums: {}, earlyRow: 0, scholarEver: false, log: [],
+  chapter: { early: 0, interest: false }, // since the last chapter ended
+  ending: false, endingAt: 0, // is the ending suggested, and after how many chapters was it last
+};
 
 const LOG_SIZE = 6;
 
@@ -61,7 +73,7 @@ export function addSignal(state, name) {
   let effect = 0;
   let earlyRow = s.earlyRow;
   if (name === 'scholar') {
-    return { ...s, scholarEver: true, log: [{ name, effect: 0 }, ...s.log].slice(0, LOG_SIZE) };
+    return { ...s, scholarEver: true, ending: false, log: [{ name, effect: 0 }, ...s.log].slice(0, LOG_SIZE) };
   }
   // The line was read, or the bar ran out: no effect, but the row is broken.
   if (name === 'nextRead' || name === 'nextWaited') return { ...s, earlyRow: 0 };
@@ -72,6 +84,11 @@ export function addSignal(state, name) {
     effect = NUDGE.weights[name] ?? 0;
     if (name === 'moreRead') earlyRow = 0; // a reader who then taps Next is not in a hurry
   }
+  const interest = INTEREST.includes(name);
+  const chapter = {
+    early: s.chapter.early + (name === 'nextEarly' ? 1 : 0),
+    interest: s.chapter.interest || interest,
+  };
   const sum = s.sums[name] || 0;
   const limit = NUDGE.limits[name];
   // An older save may already be past a limit or below the floor: it then stays where it is.
@@ -81,35 +98,58 @@ export function addSignal(state, name) {
   return {
     ...s,
     earlyRow,
+    chapter,
+    ending: s.ending && !interest,
     score: s.score + effect,
     sums: { ...s.sums, [name]: sum + effect },
     log: [{ name, effect }, ...s.log].slice(0, LOG_SIZE),
   };
 }
 
+/** Did the player show any interest at all, however small? */
+export function anyInterest(state, curious = false) {
+  const s = { ...EMPTY_NUDGE, ...state };
+  return Boolean(curious || s.scholarEver || INTEREST.some((name) => name in s.sums));
+}
+
 /**
- * A chapter is finished: older points fade, so a player who has grown tired is noticed. Only a plus
- * fades. A minus is small already, and halving it too would keep a hurried player from ever
- * reaching the short route; reading brings that player back.
+ * How "A short trip" shows when the road first appears: 'main', 'button' or 'link'. The main button
+ * only for a player who clearly wants to be done and showed no interest at all; a small link for a
+ * curious one. With "Ask directly" the answer decides, with "Neither" it is a plain button.
+ * Scholar mode, once on, never makes it the main button.
  */
-export function fadeScore(state) {
-  const s = { ...EMPTY_NUDGE, ...state };
-  if (s.score <= 0) return s;
-  const score = Math.floor(s.score * NUDGE.fade * 4) / 4; // in quarters, to keep it readable
-  return { ...s, score, log: [{ name: 'fade', effect: score - s.score }, ...s.log].slice(0, LOG_SIZE) };
+export function tripPlace({ time, nudge, curious, asked }) {
+  const s = { ...EMPTY_NUDGE, ...nudge };
+  if (time === 'ask') return asked === 'short' && !s.scholarEver ? 'main' : 'button';
+  if (time !== 'nudge') return 'button';
+  if (isCurious(s, curious)) return 'link';
+  return !anyInterest(s) && s.score <= NUDGE.overtAt ? 'main' : 'button';
 }
 
-/** 'short' or 'long': which route gets the main button. Scholar mode, once on, rules out 'short'. */
-export function suggestion(state) {
+/** A chapter begins: hurry before it no longer counts, a sign of interest between chapters does. */
+export function startChapter(state) {
   const s = { ...EMPTY_NUDGE, ...state };
-  return !s.scholarEver && s.score <= NUDGE.shortAt ? 'short' : 'long';
+  return { ...s, earlyRow: 0, chapter: { ...s.chapter, early: 0 } };
 }
 
-/** With "Ask directly" the answer decides; with "Neither" it is always the journey. */
-export function mainRoute({ time, nudge, asked, scholarEver = false }) {
-  if (time === 'nudge') return suggestion({ ...nudge, scholarEver: scholarEver || nudge?.scholarEver });
-  if (time === 'ask') return asked === 'short' && !scholarEver && !nudge?.scholarEver ? 'short' : 'long';
-  return 'long';
+/**
+ * A chapter is finished, the `done`-th. May the game suggest the ending? Only from the second
+ * chapter on, only if the player rushed through this one without a sign of interest, and not again
+ * right after a suggestion the player walked past.
+ */
+export function endChapter(state, done) {
+  const s = { ...EMPTY_NUDGE, ...state };
+  const rushed = s.chapter.early >= NUDGE.rushedTaps && !s.chapter.interest && !s.scholarEver;
+  const ending = rushed && done >= NUDGE.firstEnding && (!s.endingAt || done - s.endingAt > NUDGE.restChapters);
+  return { ...s, ending, endingAt: ending ? done : s.endingAt, chapter: EMPTY_NUDGE.chapter };
+}
+
+/** Is "Finish here" the main button after `done` chapters? With "Ask directly" the answer decides. */
+export function suggestsEnding({ time, nudge, asked, done }) {
+  const s = { ...EMPTY_NUDGE, ...nudge };
+  if (s.scholarEver || done < NUDGE.firstEnding) return false;
+  if (time === 'ask') return asked === 'short';
+  return time === 'nudge' && s.ending;
 }
 
 /**
@@ -125,7 +165,7 @@ export function isCurious(state, wantsMore = false) {
 /**
  * How "Dig deeper" shows at the end of a chapter: 'link', 'button' or 'main'. The opening can only
  * guess who wants everything (`curious`); finishing one such round (`dug`) confirms it. It never
- * takes the main button from the short route, and the guess counts only while the nudge is in use.
+ * takes the main button from a suggested ending, and the guess counts only while the nudge is in use.
  */
 export function deeperPlace({ time, curious, dug, short }) {
   if (dug) return short ? 'button' : 'main';
@@ -143,5 +183,6 @@ export const SIGNAL_NAMES = {
   slideFast: 'Tapped through a slide',
   leftTab: 'Left the tab',
   scholar: 'Scholar mode on',
-  fade: 'Chapter finished, older points fade',
+  second: 'Retried missed questions',
+  deeper: 'Dug deeper',
 };
