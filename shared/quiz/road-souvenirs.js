@@ -1,5 +1,5 @@
 // The four souvenirs of the road prototype. Each takes the same journey and returns an element:
-//   stops    [{ chapter, met: [questions], right: [ids], total, scholar }], the opening first
+//   stops    [{ chapter, met: [questions], right: [ids], total }], the opening first
 //   answers  question id -> right?
 // A souvenir shows only what the player did, so it is complete at any length.
 import { esc } from '../ui.js';
@@ -29,7 +29,7 @@ const real = (stops) => stops.flatMap((s) => s.met).filter((q) => !q.placeholder
 const placesOf = (q) => [...paths(q.route).flat(), ...(q.format === 'map' ? [q.answer] : [])];
 
 /** The stamp of a chapter: its name and place around a star. Gold when every answer was right. */
-export function stamp(chapter, { perfect = false, scholar = false } = {}) {
+export function stamp(chapter, { perfect = false } = {}) {
   const place = chapter.anchor ? PLACES[chapter.anchor].name : '';
   return `<span class="stamp-mark ${perfect ? 'perfect' : ''}" style="--stamp:${colourOf(chapter.id)}">
     <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -37,7 +37,6 @@ export function stamp(chapter, { perfect = false, scholar = false } = {}) {
       <path d="M50 14l9 17 19-6-6 19 17 9-17 9 6 19-19-6-9 17-9-17-19 6 6-19-17-9 17-9-6-19 19 6z"/>
     </svg>
     <span class="stamp-place">${esc(place || chapter.title)}</span>
-    ${scholar ? `<span class="stamp-scholar" title="${esc(T.scholarChapter)}"><span class="visually-hidden">${esc(T.scholarChapter)}</span>★</span>` : ''}
   </span>`;
 }
 
@@ -52,7 +51,7 @@ function diary({ stops, answers }) {
     const img = best && imageFor(best);
     const right = s.right.length;
     return `<li class="diary-page">
-      <div class="diary-top">${stamp(s.chapter, { perfect: right === s.total, scholar: s.scholar })}
+      <div class="diary-top">${stamp(s.chapter, { perfect: right === s.total })}
         <div><h3>${esc(s.chapter.id === HIGHLIGHTS.id ? T.diaryOpening : s.chapter.title)}</h3>
         <p class="diary-era">${esc(s.chapter.era)}</p></div></div>
       ${best ? `<div class="diary-story">${img ? archImage(img) : ''}<p>${esc(best.reveal)}</p></div>` : `<p class="diary-story none">${esc(T.diaryNoStory)}</p>`}

@@ -64,6 +64,8 @@ export function anyQuestion(id) {
 }
 
 export const T = {
+  // the opening
+  openingSub: 'Surprising facts and general knowledge.',
   // the road
   roadTitle: 'The road from Sepharad',
   roadIntro: 'Ten stops, from Córdoba to today. Go as far as you like: every stop earns a stamp.',
@@ -94,10 +96,7 @@ export const T = {
   askShortNote: 'One or two chapters, then your souvenir.',
   askLong: 'I have time',
   askLongNote: 'The whole road, at your own pace.',
-  // chapter end
-  stampTitle: '{title}: stamped',
-  stampText: 'You answered {k} of {total} right, and this stop is on your road for good.',
-  stampPerfect: 'All {total} right: a gold stamp.',
+  // chapter end: the stars say it all (user, 2026-12-28)
   finishHere: 'Finish here',
   finishNote: 'You get your souvenir now. The road stays open.',
   toEnding: 'See your souvenir',
@@ -119,18 +118,17 @@ export const T = {
   secondOffer: 'Before you go on: {n} from this chapter to try again',
   secondOfferOne: 'Before you go on: 1 from this chapter to try again',
   secondEnd: 'Second chances',
-  secondEndText: '{k} of {total} right this time. {left} still on the list.',
+  secondEndText: '{left} still on the list.',
   secondEndAll: 'All right now. Nothing left on the list.',
   secondAgain: 'Try the rest again',
   earlier: 'From an earlier chapter',
   // dig deeper
   deeperEnd: 'You dug deeper',
-  deeperEndText: '{k} of {total} right in the extra stories of {title}.',
+  deeperEndText: 'The extra stories of {title}.',
   // Who Knew? beside the road
   sideIntroTitle: 'A side stop',
-  sideIntro: 'Leave the road for {n} surprising questions, or walk on.',
-  sideGo: 'Visit Who Knew?',
-  sideSkip: 'Walk on',
+  sideIntro: 'Here are {n} surprising questions. After that, your journey goes on.',
+  sideIntroOne: 'Here is one surprising question. After that, your journey goes on.',
   sideBonus: 'Every right answer is a point towards the next gate.',
   sideSub: 'A side stop: surprising facts and general knowledge.',
   earnSub: 'Every right answer is a point towards the next stop.',
@@ -158,6 +156,4 @@ export const T = {
   figureMap: 'The road of {name}',
   figureTie: 'Someone else whose road you crossed',
   figureNone: 'Play a chapter with places on the map, and someone\'s road will cross yours.',
-  scholarMark: 'Answered in Scholar mode',
-  scholarChapter: 'Whole chapter in Scholar mode',
 };

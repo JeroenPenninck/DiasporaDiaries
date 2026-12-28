@@ -5,10 +5,10 @@ import { questionById, questionsFor } from '../shared/quiz/data/questions.js';
 import { FIGURES } from '../shared/data/figures.js';
 import { CORE, CORE_SIZE, SIDE_STOPS, MILESTONES, coreOf, deeperOf, anyQuestion } from '../shared/quiz/road-data.js';
 import {
-  OPTIONS, DEFAULTS, readOptions, optionsQuery, gateFor, wrongQuestions, comingBack, mixIn, offersEnding, scholarMarks, matchFigures, openingAnswer,
+  OPTIONS, DEFAULTS, readOptions, optionsQuery, gateFor, wrongQuestions, comingBack, mixIn, offersEnding, factAfter, matchFigures, openingAnswer,
 } from '../shared/quiz/road-logic.js';
 import { nextLevel } from '../shared/quiz/adaptive.js';
-import { NUDGE, EMPTY_NUDGE, addSignal, INTEREST, anyInterest, deeperPlace, endChapter, isCurious, moreSignal, nextSignal, slideSignal, readingMs, startChapter, suggestsEnding, tripPlace, SIGNAL_NAMES } from '../shared/quiz/road-nudge.js';
+import { NUDGE, EMPTY_NUDGE, addSignal, INTEREST, anyInterest, deeperPlace, endChapter, finishPlace, isCurious, moreSignal, nextSignal, slideSignal, readingMs, startChapter, suggestsEnding, tripPlace, SIGNAL_NAMES } from '../shared/quiz/road-nudge.js';
 
 const order = CHAPTERS.map((c) => c.id);
 const core = Object.fromEntries(order.map((id) => [id, coreOf(id).map((q) => q.id)]));
@@ -111,12 +111,11 @@ test('endings: after each chapter, at the milestones, or only in the menu', () =
   assert.equal(offersEnding('chapter', 0, MILESTONES), false);
 });
 
-test('Scholar star: per question, per whole chapter, or not at all', () => {
-  const ids = ['a', 'b', 'c'];
-  assert.deepEqual(scholarMarks('question', ids, ['b'], ['a', 'b']), { questions: ['b'], chapter: false });
-  assert.equal(scholarMarks('chapter', ids, ['b'], ['a', 'b']).chapter, false);
-  assert.equal(scholarMarks('chapter', ids, [], ['a', 'b', 'c']).chapter, true);
-  assert.deepEqual(scholarMarks('none', ids, ids, ids), { questions: [], chapter: false });
+test('Did you know?: at every place between two questions, never before the first or after the last', () => {
+  const places = Array.from({ length: 100 }, (_, i) => factAfter(5, () => i / 100));
+  assert.deepEqual([...new Set(places)], [1, 2, 3, 4]);
+  assert.equal(factAfter(5, () => 0.999999), 4);
+  assert.equal(factAfter(1), null, 'no place in a round of one');
 });
 
 test('figure match: most shared places first, ties kept, none without places', () => {
@@ -227,6 +226,24 @@ test('nudge: the ending is suggested from chapter 2, after a rushed chapter, and
   assert.equal(says(play(run('scholar'), 5, ...rush), 5), false, 'never after Scholar mode');
   assert.equal(says(undefined, 1, 'ask', 'short'), false);
   assert.equal(says(undefined, 2, 'ask', 'short'), true);
+});
+
+test('nudge: Finish here is a small link from chapter 2, unless that chapter was rushed', () => {
+  const place = (nudge, done, time = 'nudge') => finishPlace({ time, nudge, done });
+  const play = (state, done, ...names) => endChapter(names.reduce(addSignal, startChapter(state)), done);
+  const rush = ['nextEarly', 'nextEarly'];
+  assert.equal(place(play(EMPTY_NUDGE, 1), 1), 'button', 'a clear second button after chapter 1');
+  assert.equal(place(play(EMPTY_NUDGE, 1, ...rush), 1), 'button', 'never the main button after chapter 1');
+  assert.equal(place(play(EMPTY_NUDGE, 2), 2), 'link');
+  let s = play(EMPTY_NUDGE, 2, ...rush);
+  assert.equal(place(s, 2), 'main');
+  assert.equal(place(s, 2, 'off'), 'link', 'without the nudge nothing is judged');
+  assert.equal(place(addSignal(s, 'journal'), 2), 'link', 'interest takes it back');
+  s = play(s, 3, ...rush);
+  assert.equal(place(s, 3), 'button', 'rushed again in the chapter of rest: clear, but not the main button');
+  assert.equal(place(addSignal(s, 'scholar'), 3), 'link');
+  assert.equal(place(play(s, 4), 4), 'link', 'a calm chapter makes it small again');
+  assert.equal(place(undefined, 2, 'ask'), 'link');
 });
 
 test('nudge: Dig deeper stands out for the curious, and leads once the player has dug deeper', () => {

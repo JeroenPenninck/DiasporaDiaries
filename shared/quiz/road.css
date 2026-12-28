@@ -1,5 +1,12 @@
 /* The road prototype: only what quiz.css does not have. */
 
+/* ---------- "Did you know?" in the progress row: a rosette, not a question's diamond */
+.progress { align-items: center; }
+.fact-mark { display: inline-grid; color: var(--gold); }
+.fact-mark .rosette { width: 1.15rem; height: 1.15rem; }
+.fact-mark.now { color: var(--gold-soft); }
+@media (max-width: 22rem) { .hud, .hud-right { gap: .4rem; } .progress { gap: .2rem; } }
+
 /* ---------- buttons with a second line */
 body.quiz .btn.with-note { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.25; border-radius: 1.6rem; }
 .btn-note { font-size: .82rem; opacity: .92; }
@@ -27,6 +34,7 @@ body.quiz .end-actions .btn { margin-right: 0; }
 .stop-body h2 { font-size: 1.15rem; font-weight: normal; margin: 0; color: var(--gold-soft); }
 .stop-body p { margin: .15rem 0 0; }
 .stop-status { font-size: .88rem; color: var(--gold); }
+.stop-stars { font-size: 1rem; letter-spacing: .15em; }
 .stop.here .stop-body { background: var(--parchment); color: var(--ink); border: 2px solid var(--gold); }
 .stop.here .stop-body h2 { color: var(--ink); }
 .stop.here .stop-status { color: var(--terracotta-text); font-weight: bold; }
@@ -46,12 +54,10 @@ body.quiz .end-actions .btn { margin-right: 0; }
 .stamp-mark.perfect circle { fill: #f3d98b; }
 .stamp-mark.perfect path { opacity: .3; }
 .stamp-place { grid-area: 1 / 1; z-index: 1; font-size: .7rem; font-weight: bold; text-align: center; line-height: 1.05; max-width: 4rem; }
-.stamp-scholar { position: absolute; top: -.2rem; right: -.2rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; background: var(--indigo); color: var(--gold); font-size: .9rem; }
 .end-stamp .stamp-mark { width: 8rem; height: 8rem; animation: stamp-down .45s ease-out; }
 .end-stamp .stamp-place { font-size: 1.1rem; max-width: 7rem; }
 @keyframes stamp-down { from { transform: rotate(-7deg) scale(1.7); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .end-stamp .stamp-mark { animation: none; } }
-.stars-line .scholar { color: var(--terracotta-text); text-decoration: underline; text-underline-offset: .25em; }
 .end-card .note { color: var(--ink-soft); font-size: .9rem; margin: 0 0 .6rem; }
 .second-offer { background: var(--parchment-dark); border-radius: .7rem; padding: .7rem 1rem; margin: 0 0 .8rem; }
 .second-offer p { margin: 0 0 .2rem; }

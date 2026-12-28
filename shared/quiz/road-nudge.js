@@ -6,6 +6,7 @@
 // only the chapter just played counts (see endChapter()).
 export const NUDGE = {
   overtAt: -5, // at this score or lower, and without any interest, "A short trip" becomes the main button
+  lockedFrom: 2, // from this many chapters on, "Finish here" is a small link, unless the last one was rushed
   firstEnding: 2, // the game never suggests the ending before this many chapters
   rushedTaps: 2, // a chapter is rushed from this many wrong answers left unread
   restChapters: 1, // after a suggestion the player walked past, this many chapters without one
@@ -62,6 +63,7 @@ export const INTEREST = ['moreRead', 'moreSkimmed', 'journal', 'song', 'lyrics',
 export const EMPTY_NUDGE = {
   score: 0, sums: {}, earlyRow: 0, scholarEver: false, log: [],
   chapter: { early: 0, interest: false }, // since the last chapter ended
+  rushed: false, // was the last chapter rushed, without any interest since
   ending: false, endingAt: 0, // is the ending suggested, and after how many chapters was it last
 };
 
@@ -73,7 +75,7 @@ export function addSignal(state, name) {
   let effect = 0;
   let earlyRow = s.earlyRow;
   if (name === 'scholar') {
-    return { ...s, scholarEver: true, ending: false, log: [{ name, effect: 0 }, ...s.log].slice(0, LOG_SIZE) };
+    return { ...s, scholarEver: true, rushed: false, ending: false, log: [{ name, effect: 0 }, ...s.log].slice(0, LOG_SIZE) };
   }
   // The line was read, or the bar ran out: no effect, but the row is broken.
   if (name === 'nextRead' || name === 'nextWaited') return { ...s, earlyRow: 0 };
@@ -99,6 +101,7 @@ export function addSignal(state, name) {
     ...s,
     earlyRow,
     chapter,
+    rushed: s.rushed && !interest,
     ending: s.ending && !interest,
     score: s.score + effect,
     sums: { ...s.sums, [name]: sum + effect },
@@ -141,7 +144,7 @@ export function endChapter(state, done) {
   const s = { ...EMPTY_NUDGE, ...state };
   const rushed = s.chapter.early >= NUDGE.rushedTaps && !s.chapter.interest && !s.scholarEver;
   const ending = rushed && done >= NUDGE.firstEnding && (!s.endingAt || done - s.endingAt > NUDGE.restChapters);
-  return { ...s, ending, endingAt: ending ? done : s.endingAt, chapter: EMPTY_NUDGE.chapter };
+  return { ...s, rushed, ending, endingAt: ending ? done : s.endingAt, chapter: EMPTY_NUDGE.chapter };
 }
 
 /** Is "Finish here" the main button after `done` chapters? With "Ask directly" the answer decides. */
@@ -150,6 +153,15 @@ export function suggestsEnding({ time, nudge, asked, done }) {
   if (s.scholarEver || done < NUDGE.firstEnding) return false;
   if (time === 'ask') return asked === 'short';
   return time === 'nudge' && s.ending;
+}
+
+/**
+ * How "Finish here" shows after `done` chapters: 'main', 'button' or 'link'. Whoever walked on once
+ * is on the journey: a small link is then enough, unless they rushed through the last chapter.
+ */
+export function finishPlace({ time, nudge, asked, done }) {
+  if (suggestsEnding({ time, nudge, asked, done })) return 'main';
+  return done < NUDGE.lockedFrom || (time === 'nudge' && nudge?.rushed) ? 'button' : 'link';
 }
 
 /**

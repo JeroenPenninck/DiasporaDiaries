@@ -8,16 +8,17 @@ import { createMap } from '../map.js';
 import { rosette } from './emblems.js';
 import { CHAPTERS, HIGHLIGHTS, EXPLORE_LINKS } from './data/chapters.js';
 import { questionById, questionsFor, OPENINGS, OPENERS, FIRST_ROUND, DOORS_OPENER } from './data/questions.js';
-import { ROUND_SIZE, DYK_AFTER, nextLevel, pickNext, needsVariety, planRound, FOLLOW } from './adaptive.js';
+import { ROUND_SIZE, nextLevel, pickNext, needsVariety, planRound, FOLLOW } from './adaptive.js';
 import { getProgress, update, addDiscovery, finishRound, resetProgress, useProgressKey } from './progress.js';
 import {
   configureScreens, setHighlights, show, pick, askQuestion, showDidYouKnow, showIntro, showJournal,
   counters, menuButton, wireMenu, quiet, paths,
 } from './screens.js';
 import { CORE_SIZE, SIDE_STOPS, MILESTONES, T, coreOf, deeperOf, anyQuestion } from './road-data.js';
-import { OPTIONS, readOptions, optionsQuery, gateFor, comingBack, mixIn, offersEnding, scholarMarks, wrongQuestions, openingAnswer } from './road-logic.js';
-import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, anyInterest, deeperPlace, endChapter, isCurious, moreSignal, nextSignal, slideSignal, startChapter, suggestsEnding, tripPlace } from './road-nudge.js';
+import { OPTIONS, readOptions, optionsQuery, gateFor, comingBack, mixIn, offersEnding, wrongQuestions, openingAnswer, factAfter } from './road-logic.js';
+import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, anyInterest, deeperPlace, endChapter, finishPlace, isCurious, moreSignal, nextSignal, slideSignal, startChapter, suggestsEnding, tripPlace } from './road-nudge.js';
 import { souvenir, stamp } from './road-souvenirs.js';
+import { DID_YOU_KNOW } from './data/didyouknow.js';
 
 useProgressKey('dd.road-demo.v1');
 
@@ -32,14 +33,14 @@ let options = readOptions(location.search);
 
 const EMPTY_ROAD = {
   done: [], // finished chapters
-  current: null, // a chapter under way: { id, list, n }
+  current: null, // a chapter under way: { id, list, n, fact }, `fact` as in factAfter()
   passed: [], // chapters whose gate was passed
-  sides: [], // side stops visited or walked past, by position
+  sides: [], // side stops visited, by position
+  side: null, // a side stop under way: { position, list, n }
   deeper: [], // chapters with Dig deeper finished
   bonus: 0, // points from Who Knew? not used yet
   route: null, // 'short' or 'long', once the player said so
   asked: false, // "How much time do you have?" was answered
-  scholarPlayed: [], scholarRight: [], // questions answered, and answered right, in Scholar mode
   read: [], // stories whose "Tell me more" already counted for the nudge
   nudge: EMPTY_NUDGE,
   curious: null, // judged when the road first appears, or true from the first clear sign, see isCurious()
@@ -75,9 +76,9 @@ function noteScholar() {
   if (getProgress().scholar && !(nudge.scholarEver && curious)) signal('scholar');
 }
 
-const endingFirst = () => {
+const finishShown = () => {
   const r = road();
-  return suggestsEnding({ time: options.time, nudge: r.nudge, asked: r.route, done: r.done.length });
+  return finishPlace({ time: options.time, nudge: r.nudge, asked: r.route, done: r.done.length });
 };
 
 /** A clock that only runs while the tab is in view. */
@@ -120,13 +121,8 @@ const onSignal = {
   },
   answer({ q, correct }) {
     answered = { q, correct, at: performance.now() };
-    const { scholar } = getProgress();
-    change((r, p) => {
-      // A placeholder is no discovery: it stays out of Your discoveries.
-      if (q.placeholder) p.discoveries = p.discoveries.filter((id) => id !== q.id);
-      r.scholarPlayed = scholar ? add(r.scholarPlayed, q.id) : r.scholarPlayed.filter((id) => id !== q.id);
-      r.scholarRight = scholar && correct ? add(r.scholarRight, q.id) : r.scholarRight.filter((id) => id !== q.id);
-    });
+    // A placeholder is no discovery: it stays out of Your discoveries.
+    if (q.placeholder) update((p) => { p.discoveries = p.discoveries.filter((id) => id !== q.id); });
     whenAnswered?.(q, correct);
   },
   next({ byHand }) {
@@ -158,15 +154,15 @@ function openJournal() {
 // ------------------------------------------------------------------ rounds
 
 /** Ask a list of questions one after another. Returns how many were right. */
-async function ask(ids, chapter, { from = 0, kickers = {}, last = true, sub, onStep, dyk } = {}) {
+async function ask(ids, chapter, { from = 0, kickers = {}, last = true, sub, onStep, fact } = {}) {
   let right = 0;
   whenAnswered = null;
   for (let n = from; n < ids.length; n++) {
     setHighlights(chapter.id === HIGHLIGHTS.id);
-    const { correct } = await askQuestion(anyQuestion(ids[n]), n, ids.length, chapter, { kicker: kickers[ids[n]], sub, moreToCome: !last });
+    const { correct } = await askQuestion(anyQuestion(ids[n]), n, ids.length, chapter, { kicker: kickers[ids[n]], sub, moreToCome: !last, factAfter: fact });
     if (correct) right += 1;
     onStep?.(n + 1);
-    if (dyk && n + 1 === DYK_AFTER) await showDidYouKnow(dyk, new Set());
+    if (fact && n + 1 === fact) await showDidYouKnow(chapter.id, new Set(), { title: chapter.title, after: fact, total: ids.length });
   }
   return right;
 }
@@ -200,7 +196,7 @@ async function playOpening() {
       if (answer.id === q.id && q.format !== 'doors') save(openingAnswer(round, q.id, correct, nextLevel));
     };
     const { correct, picked } = await askQuestion(q, before.length + n, before.length + ROUND_SIZE, HIGHLIGHTS,
-      { kicker: carry && n === 0 ? Q.roundTwoKicker : undefined, moreToCome: true });
+      { kicker: carry && n === 0 ? Q.roundTwoKicker : undefined, sub: T.openingSub, moreToCome: true });
     whenAnswered = null;
     if (q.format === 'doors') save({ ...openingAnswer(round, q.id, correct, nextLevel), door: picked });
   }
@@ -232,7 +228,9 @@ const freshWhoKnew = () => questionsFor(HIGHLIGHTS.id).filter((q) => q.format !=
 
 /** The side stop waiting at this point of the road, if any: its position, else null. */
 function sideStopAt(position) {
-  return SIDE_STOPS[position] && !road().sides.includes(position) && freshWhoKnew().length ? position : null;
+  const { sides, side } = road();
+  if (side?.position === position) return position;
+  return SIDE_STOPS[position] && !sides.includes(position) && freshWhoKnew().length ? position : null;
 }
 
 /** Walk on: past a side stop and through a gate, to the next chapter or the end of the road. */
@@ -263,6 +261,8 @@ function showGate(id) {
   const chapter = chapterOf(id);
   const missed = g.missed.length;
   const canEarn = options.bonus === 'on' && freshWhoKnew().length > 0;
+  const canFinish = offersEnding(options.ending, road().done.length, MILESTONES);
+  const locked = finishShown() === 'link';
   const root = page('gate-page', chapter.title, `
     <article class="end-card gate-card">
       <div class="gate-arch" aria-hidden="true"></div>
@@ -274,13 +274,14 @@ function showGate(id) {
         ${button('replay', missed === 1 ? T.gateReplayOne : t(T.gateReplay, { n: missed }), true)}
         ${canEarn ? button('earn', T.gateEarn) : ''}
         ${g.soft ? button('anyway', T.gateAnyway) : ''}
-        ${offersEnding(options.ending, road().done.length, MILESTONES) ? button('finish', T.finishHere) : ''}
+        ${canFinish && !locked ? button('finish', T.finishHere) : ''}
         ${button('road', T.toRoad)}
       </div>
+      ${canFinish && locked ? `<div class="end-secondary">${button('finish', T.finishHere, false, '', 'link-btn')}</div>` : ''}
     </article>`);
   wire(root, {
     async replay() { await ask(g.missed, { id: 'second', title: T.second }); goOn(true); },
-    earn: () => playWhoKnew(3, T.earnSub, () => goOn(true)),
+    earn: () => earnPoints(() => goOn(true)),
     anyway: () => enter(id, true),
     finish: showEnding,
     road: showRoad,
@@ -289,18 +290,36 @@ function showGate(id) {
 
 // ------------------------------------------------------------------ Who Knew? beside the road
 
-async function playWhoKnew(size, sub, then) {
+function pickWhoKnew(size) {
   const pool = freshWhoKnew();
   const ids = [];
   while (ids.length < Math.min(size, pool.length)) {
     ids.push(pickNext({ pool, used: ids, level: 1, anyLevel: true, lastFormat: questionById(ids.at(-1))?.format }).id);
   }
-  const right = await ask(ids, HIGHLIGHTS, { sub, last: false });
+  return ids;
+}
+
+async function earnPoints(then) {
+  const right = await ask(pickWhoKnew(3), HIGHLIGHTS, { sub: T.earnSub, last: false });
   change((r) => { r.bonus += right; });
   then();
 }
 
+/** The questions of a side stop. Left halfway, it goes on where it was. */
+async function playSide(position) {
+  let { side } = road();
+  if (side?.position !== position) {
+    side = { position, list: pickWhoKnew(SIDE_STOPS[position]), n: 0 };
+    change((r) => { r.side = side; });
+  }
+  await ask(side.list, HIGHLIGHTS, { from: side.n, sub: T.sideSub, last: false, onStep: (n) => change((r) => { r.side = { ...side, n }; }) });
+  change((r) => { r.bonus += rightIn(side.list); r.sides = add(r.sides, position); r.side = null; });
+  goOn(true);
+}
+
+/** A side stop introduces itself; it does not ask whether it may (user, 2026-12-28). */
 function showSideStop(position) {
+  if (road().side?.position === position) { playSide(position); return; }
   view(showSideStop, position);
   setHighlights(true);
   const n = Math.min(SIDE_STOPS[position], freshWhoKnew().length);
@@ -308,15 +327,11 @@ function showSideStop(position) {
     <article class="end-card side-card">
       <div class="end-rosette">${rosette()}</div>
       <h1 data-autofocus>${esc(T.sideIntroTitle)}</h1>
-      <p class="summary">${esc(t(T.sideIntro, { n }))}</p>
+      <p class="summary">${esc(n === 1 ? T.sideIntroOne : t(T.sideIntro, { n }))}</p>
       ${options.bonus === 'on' && ['points', 'soft'].includes(options.gate) ? `<p class="note">${esc(T.sideBonus)}</p>` : ''}
-      <div class="end-actions stack">${button('visit', T.sideGo, true)}${button('skip', T.sideSkip)}</div>
+      <div class="end-actions stack">${button('visit', Q.continue, true)}</div>
     </article>`);
-  const pass = () => change((r) => { r.sides = add(r.sides, position); });
-  wire(root, {
-    visit: () => playWhoKnew(n, T.sideSub, () => { pass(); goOn(true); }),
-    skip: () => { pass(); goOn(true); },
-  });
+  wire(root, { visit: () => playSide(position) });
 }
 
 // ------------------------------------------------------------------ chapters
@@ -325,18 +340,19 @@ async function playChapter(id) {
   let { current } = road();
   if (current?.id !== id) {
     const extra = comingBack({ option: options.wrong, moment: 'chapterStart', met: met(), answers: answers(), chapterCore: CORE_IDS[id] });
-    current = { id, list: mixIn(CORE_IDS[id], extra), n: 0 };
+    const list = mixIn(CORE_IDS[id], extra);
+    current = { id, list, n: 0, fact: DID_YOU_KNOW.some((d) => d.chapter === id) ? factAfter(list.length) : null };
     change((r) => { r.current = current; r.nudge = startChapter(r.nudge); });
   }
   const kickers = Object.fromEntries(current.list.filter((q) => !CORE_IDS[id].includes(q)).map((q) => [q, T.earlier]));
-  await ask(current.list, chapterOf(id), { from: current.n, kickers, dyk: id, onStep: (n) => change((r) => { r.current = { ...current, n }; }) });
+  await ask(current.list, chapterOf(id), { from: current.n, kickers, fact: current.fact, onStep: (n) => change((r) => { r.current = { ...current, n }; }) });
   finishChapter(id);
 }
 
 function finishChapter(id) {
   change((r) => {
     // Playing a chapter again is a sign of interest, not a moment to suggest the ending.
-    if (r.done.includes(id)) r.nudge = { ...r.nudge, ending: false };
+    if (r.done.includes(id)) r.nudge = { ...r.nudge, rushed: false, ending: false };
     else r.nudge = endChapter(r.nudge, r.done.length + 1);
     r.done = add(r.done, id);
     r.current = null;
@@ -347,6 +363,8 @@ function finishChapter(id) {
 }
 
 const rightIn = (ids) => ids.filter((id) => answers()[id]).length;
+/** One star per question, filled when the answer was right. The words are for screen readers. */
+const stars = (ids, cls = 'stars-line') => `<p class="${cls}" role="img" aria-label="${esc(t(T.right, { k: rightIn(ids), total: ids.length }))}">${ids.map((id) => (answers()[id] ? '★' : '☆')).join('')}</p>`;
 /** Every question answered so far, in the order of the game; placeholders included. */
 const met = () => Object.keys(answers());
 
@@ -359,9 +377,9 @@ function showChapterEnd(id) {
   const next = nextChapter();
   const more = deeperOf(id);
   const again = comingBack({ option: options.wrong, moment: 'chapterEnd', met: met(), answers: answers(), chapterCore: ids });
-  const marks = scholarMarks(options.scholar, ids, r.scholarRight, r.scholarPlayed);
   const canFinish = offersEnding(options.ending, r.done.length, MILESTONES);
-  const short = next && canFinish && endingFirst();
+  const finishing = finishShown();
+  const short = next && canFinish && finishing === 'main';
   const tripDone = next && canFinish && r.route === 'short' && r.done.length === 1;
   const place = more.length && !r.deeper.includes(id)
     ? deeperPlace({ time: options.time, curious: r.curious, dug: r.deeper.length > 0, short }) : null;
@@ -369,24 +387,25 @@ function showChapterEnd(id) {
   const inRow = place === 'link' ? '' : deeper;
   const main = place === 'main' ? 'deeper' : short || !next ? 'finish' : 'on';
   const going = next ? button('on', T.go, main === 'on', t(T.goAt, { title: chapterOf(next).title })) : '';
-  const finish = canFinish ? button('finish', next ? T.finishHere : T.toEnding, main === 'finish', next ? T.finishNote : '') : '';
-  const row = { on: [going, inRow, finish], finish: [finish, inRow, going], deeper: [inRow, going, finish] }[main];
+  // Once the player is on the journey, the road takes the clear button's place.
+  const locked = next && finishing === 'link';
+  const finish = !canFinish || locked ? '' : button('finish', next ? T.finishHere : T.toEnding, main === 'finish', next ? T.finishNote : '');
+  const clear = locked ? button('road', T.toRoad) : finish;
+  const row = { on: [going, inRow, clear], finish: [clear, inRow, going], deeper: [inRow, going, clear] }[main];
   const root = page('round-end chapter-end', chapter.title, `
     <article class="end-card">
-      <div class="end-stamp">${stamp(chapter, { perfect: k === ids.length, scholar: marks.chapter })}</div>
-      <h1 data-autofocus>${esc(t(T.stampTitle, { title: chapter.title }))}</h1>
-      <p class="summary">${esc(k === ids.length ? t(T.stampPerfect, { total: ids.length }) : t(T.stampText, { k, total: ids.length }))}</p>
-      <p class="stars-line" role="img" aria-label="${esc(t(T.right, { k, total: ids.length }))}">${ids.map((q) =>
-        `<span class="${marks.questions.includes(q) ? 'scholar' : ''}">${answers()[q] ? '★' : '☆'}</span>`).join('')}</p>
-      ${marks.questions.length ? `<p class="note scholar-note">★ ${esc(T.scholarMark)}: ${marks.questions.length}</p>` : ''}
+      <div class="end-stamp">${stamp(chapter, { perfect: k === ids.length })}</div>
+      <h1 data-autofocus>${esc(chapter.title)}</h1>
+      ${stars(ids)}
       ${again.length ? `<div class="second-offer"><p>${esc(again.length === 1 ? T.secondOfferOne : t(T.secondOffer, { n: again.length }))}</p>${button('again', T.second)}</div>` : ''}
       <div class="end-map"></div>
       ${tripDone ? `<p class="trip-done">${esc(T.tripDone)}</p>` : ''}
       <div class="end-actions routes">${row.join('')}</div>
       <div class="end-secondary">
         ${place === 'link' ? deeper : ''}
-        ${button('road', T.toRoad, false, '', 'link-btn')}
+        ${locked ? '' : button('road', T.toRoad, false, '', 'link-btn')}
         ${button('journal', `${Q.journal} (${getProgress().discoveries.length})`, false, '', 'link-btn')}
+        ${locked && canFinish ? button('finish', T.finishHere, false, '', 'link-btn') : ''}
       </div>
     </article>`);
   litMap(root.querySelector('.end-map'), ids.map(anyQuestion));
@@ -416,17 +435,17 @@ async function playDeeper(id) {
   await ask(ids, { ...chapter, title: `${chapter.title} · ${T.deeper.split(' (')[0]}` });
   change((r) => { r.deeper = add(r.deeper, id); });
   signal('deeper');
-  showResult(T.deeperEnd, t(T.deeperEndText, { k: rightIn(ids), total: ids.length, title: chapter.title }), ids);
+  showResult(T.deeperEnd, t(T.deeperEndText, { title: chapter.title }), ids);
 }
 
 // ------------------------------------------------------------------ second chances
 
 async function secondChances(ids, then) {
-  const k = await ask(ids, { id: 'second', title: T.second });
+  await ask(ids, { id: 'second', title: T.second });
   change((r) => { r.curious = isCurious(r.nudge, true); });
   signal('second');
   const left = wrongQuestions(ids, answers());
-  showResult(T.secondEnd, left.length ? t(T.secondEndText, { k, total: ids.length, left: left.length }) : T.secondEndAll, ids, left, then);
+  showResult(T.secondEnd, left.length ? t(T.secondEndText, { left: left.length }) : T.secondEndAll, ids, left, then);
 }
 
 /** The end of an extra round: what came of it, then back. */
@@ -439,7 +458,7 @@ function showResult(title, text, ids, left = [], then = showRoad) {
       <div class="end-rosette">${rosette()}</div>
       <h1 data-autofocus>${esc(title)}</h1>
       <p class="summary">${esc(text)}</p>
-      <p class="stars-line" role="img" aria-label="${esc(t(T.right, { k: rightIn(ids), total: ids.length }))}">${ids.map((q) => (answers()[q] ? '★' : '☆')).join('')}</p>
+      ${stars(ids)}
       <div class="end-map"></div>
       <div class="end-actions stack">
         ${left.length ? button('again', T.secondAgain, true) : ''}
@@ -483,9 +502,11 @@ function showRoad() {
   const fresh = !r.done.length && !r.current;
   const wrong = comingBack({ option: options.wrong, moment: all ? 'roadEnd' : 'road', met: met(), answers: answers() });
   const canFinish = offersEnding(options.ending, r.done.length, MILESTONES);
-  const short = !all && canFinish && endingFirst();
+  const finishing = finishShown();
+  const short = !all && canFinish && finishing === 'main';
   let actions;
   let tripLink = '';
+  let finishLink = '';
   if (all) actions = button('finish', T.toEnding, true);
   else if (fresh) {
     // Without an ending after one chapter there is no short trip to offer.
@@ -497,14 +518,15 @@ function showRoad() {
     actions = place === 'main' ? trip + long : long + trip;
   } else {
     const long = button('on', T.go, !short, t(T.goAt, { title: chapterOf(next).title }));
-    const finish = canFinish ? button('finish', T.finishHere, short, T.finishNote) : '';
+    const finish = canFinish && finishing !== 'link' ? button('finish', T.finishHere, short, T.finishNote) : '';
+    if (canFinish && finishing === 'link') finishLink = button('finish', T.finishHere, false, '', 'link-btn');
     actions = short ? finish + long : long + finish;
   }
   const root = page('road-screen', Q.title, `
     <header class="map-head"><h1 data-autofocus>${esc(T.roadTitle)}</h1><p>${esc(all ? T.roadDone : T.roadIntro)}</p></header>
     <div class="road-actions"><div class="end-actions routes">${actions}</div>
       ${fresh && options.ending === 'chapter' ? `<p class="second-note">${esc(T.stopAnytime)}</p>` : ''}${tripLink}
-      ${wrong.length ? `${button('second', t(T.secondN, { n: wrong.length }), false, '', 'link-btn')}${fresh ? '' : `<p class="second-note">${esc(T.secondSub)}</p>`}` : ''}</div>
+      ${wrong.length ? `${button('second', t(T.secondN, { n: wrong.length }), false, '', 'link-btn')}${fresh ? '' : `<p class="second-note">${esc(T.secondSub)}</p>`}` : ''}${finishLink}</div>
     <div class="chapter-map"></div>
     <ol class="road">${CHAPTERS.map((c, i) => roadStop(c, i, next)).join('')}</ol>
     <div class="map-foot">${button('journal', `${Q.journal} (${p.discoveries.length})`)}</div>`);
@@ -533,20 +555,18 @@ function roadStop(c, i, next) {
   const g = gate(c.id);
   const reachable = done || here || g.open;
   const k = rightIn(CORE_IDS[c.id]);
-  const marks = scholarMarks(options.scholar, CORE_IDS[c.id], r.scholarRight, r.scholarPlayed);
   const deeper = done ? deeperOf(c.id) : [];
   const position = i + 1;
   const side = SIDE_STOPS[position];
   const sideOpen = side && done && sideStopAt(position);
   const label = done ? T.replay : T.play;
-  const status = done ? `${t(T.right, { k, total: CORE_SIZE })}${marks.questions.length ? ` · ★ ${T.scholarMark}: ${marks.questions.length}` : ''}`
-    : here ? T.here : reachable ? '' : T.closed;
+  const status = here ? T.here : reachable ? '' : T.closed;
   return `<li class="stop ${done ? 'done' : ''} ${here ? 'here' : ''} ${reachable ? '' : 'closed'} ${i % 2 ? 'odd' : ''}" ${here ? 'aria-current="step"' : ''}>
-      <span class="stop-mark" aria-hidden="true">${done ? stamp(c, { perfect: k === CORE_SIZE, scholar: marks.chapter }) : `<span class="ch-num"><span>${position}</span></span>`}</span>
+      <span class="stop-mark" aria-hidden="true">${done ? stamp(c, { perfect: k === CORE_SIZE }) : `<span class="ch-num"><span>${position}</span></span>`}</span>
       <div class="stop-body"><h2><span class="visually-hidden">${esc(t(T.chapterN, { n: position }))}: </span>${esc(c.title)}</h2>
         <p class="ch-era">${esc(c.era)}</p>
         ${here ? `<p class="ch-teaser">${esc(c.teaser)}</p>` : ''}
-        ${status ? `<p class="stop-status">${esc(status)}</p>` : ''}
+        ${done ? stars(CORE_IDS[c.id], 'stop-status stop-stars') : status ? `<p class="stop-status">${esc(status)}</p>` : ''}
         ${reachable && !here ? `<button type="button" class="link-btn" data-chapter="${c.id}">${esc(label)}<span class="visually-hidden">: ${esc(c.title)}</span></button>` : ''}
         ${deeper.length ? (r.deeper.includes(c.id) ? `<span class="stop-status">${esc(T.deeperDone)}</span>`
     : `<button type="button" class="link-btn" data-deeper="${c.id}">${esc(t(T.deeper, { n: deeper.length }))}</button>`) : ''}</div>
@@ -567,7 +587,6 @@ function journey() {
     met: ids.map(anyQuestion),
     right: ids.filter((id) => a[id]),
     total: ids.length,
-    scholar: scholarMarks(options.scholar, ids, r.scholarRight, r.scholarPlayed).chapter,
   });
   const whoKnew = questionsFor(HIGHLIGHTS.id).map((q) => q.id).filter((id) => id in a);
   const stops = r.done.length ? ORDER.filter((id) => r.done.includes(id)) : [];
@@ -689,7 +708,7 @@ function drawNudge() {
   proto.querySelector('.nudge-toggle').textContent = `Nudge ${sign(nudge.score)}: ${guess}${last ? ` · ${SIGNAL_NAMES[last.name]} ${sign(last.effect)}` : ''}`;
   const lines = [
     `<strong>Score ${sign(nudge.score)}</strong>, any interest: ${anyInterest(nudge, curious) ? 'yes' : 'no'}. “A short trip” is the main button only at ${sign(NUDGE.overtAt)} or lower without any interest.`,
-    `<strong>Since the last chapter:</strong> ${early} wrong answers left unread, interest: ${interest ? 'yes' : 'no'}. The ending is suggested from chapter ${NUDGE.firstEnding}, at ${NUDGE.rushedTaps} or more without interest.`,
+    `<strong>Since the last chapter:</strong> ${early} wrong answers left unread, interest: ${interest ? 'yes' : 'no'}. The ending is suggested from chapter ${NUDGE.firstEnding}, at ${NUDGE.rushedTaps} or more without interest. From chapter ${NUDGE.lockedFrom} “Finish here” is a small link, unless the last chapter was rushed (${nudge.rushed ? 'it was' : 'it was not'}).`,
     options.time === 'nudge' ? '' : 'The nudge is switched off in the options; it still keeps count.',
     nudge.scholarEver ? 'Scholar mode was on: never the short route.' : '',
     r.route ? `The player chose the ${r.route === 'short' ? 'short trip' : 'whole journey'}.` : '',

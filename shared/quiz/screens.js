@@ -207,10 +207,19 @@ export function routeMap(route, extraCls = '') {
 // Lets the open question follow the Scholar switch in the menu at once; see askQuestion().
 let followScholar = null;
 
+/**
+ * The row of diamonds, one per question, `n` answered so far. A "Did you know?" is no question, so
+ * it gets a rosette of its own after `factAfter` questions, and only once it has appeared.
+ */
+function progressDots(n, total, { factAfter, factNow = false } = {}) {
+  const dots = Array.from({ length: total }, (_, i) =>
+    `<span class="dot ${i < n ? 'past' : ''} ${i === n && !factNow ? 'now' : ''}"></span>`);
+  if (factAfter && n >= factAfter) dots.splice(factAfter, 0, `<span class="fact-mark ${factNow ? 'now' : ''}">${rosette()}</span>`);
+  return dots.join('');
+}
+
 export function askQuestion(q, n, total, chapter, opts = {}) {
   return new Promise((resolve) => {
-    const dots = Array.from({ length: total }, (_, i) =>
-      `<span class="dot ${i < n ? 'past' : ''} ${i === n ? 'now' : ''}"></span>`).join('');
     // Scholar mode keeps every hint back until the answer: the lead-in line, the archive label
     // and the card's portrait (shown as the emblem until then).
     let scholar = getProgress().scholar;
@@ -219,7 +228,7 @@ export function askQuestion(q, n, total, chapter, opts = {}) {
     const root = show(`
       <div class="hud">
         <span class="hud-chapter">${esc(chapter.title)}</span>
-        <span class="progress" role="img" aria-label="${esc(t(Q.questionOf, { n: n + 1, total }))}">${dots}</span>
+        <span class="progress" role="img" aria-label="${esc(t(Q.questionOf, { n: n + 1, total }))}">${progressDots(n, total, { factAfter: opts.factAfter })}</span>
         <span class="hud-right">${counters()}${menuButton()}</span>
       </div>
       ${chapter.id === HIGHLIGHTS.id ? `<p class="hl-sub">${esc(opts.sub || Q.highlightsSub)}</p>` : ''}
@@ -394,13 +403,17 @@ function openMenu() {
   }));
 }
 
-export function showDidYouKnow(chapterId, shown) {
+/** `row` ({ title, after, total }) puts the progress row above the card. */
+export function showDidYouKnow(chapterId, shown, row) {
   return new Promise((resolve) => {
     const pool = DID_YOU_KNOW.filter((d) => d.chapter === chapterId && !shown.has(d.id));
     if (!pool.length) { resolve(); return; }
     const card = pick(pool);
     shown.add(card.id);
-    const root = show(`
+    const hud = row ? `<div class="hud"><span class="hud-chapter">${esc(row.title)}</span>
+        <span class="progress" aria-hidden="true">${progressDots(row.after, row.total, { factAfter: row.after, factNow: true })}</span>
+        <span class="hud-right">${counters()}${menuButton()}</span></div>` : '';
+    const root = show(`${hud}
       <article class="dyk-card">
         <div class="dyk-rosette">${rosette()}</div>
         <p class="dyk-label" data-autofocus>${esc(Q.dykLabel)}</p>
@@ -408,7 +421,8 @@ export function showDidYouKnow(chapterId, shown) {
         <p class="dyk-source">${card.source.map((s) => esc(s.label)).join(' · ')}</p>
         <button type="button" class="btn primary">${esc(Q.continue)}</button>
       </article>`, 'dyk');
-    const b = root.querySelector('button');
+    wireMenu(root);
+    const b = root.querySelector('.dyk-card button');
     b.focus({ preventScroll: true });
     b.addEventListener('click', resolve, { once: true });
     autoAdvance(b);

@@ -9,7 +9,6 @@ export const OPTIONS = {
   ending: { label: 'Ending for a short player', values: { chapter: 'Finish here after each chapter', milestones: 'At chapters 3, 6 and 10', menu: 'A button in the menu' } },
   bonus: { label: 'Bonus points in Who Knew?', values: { off: 'Off', on: 'On' } },
   time: { label: 'Time preference', values: { nudge: 'Quiet nudge', ask: 'Ask directly', off: 'Neither' } },
-  scholar: { label: 'Scholar star', values: { question: 'Marked per question', chapter: 'Per chapter', none: 'Not marked' } },
 };
 
 export const DEFAULTS = Object.fromEntries(Object.entries(OPTIONS).map(([k, o]) => [k, Object.keys(o.values)[0]]));
@@ -97,16 +96,11 @@ export function offersEnding(option, done, milestones) {
   return false;
 }
 
-// ------------------------------------------------------------------ Scholar star
+// ------------------------------------------------------------------ "Did you know?"
 
-/**
- * Is a chapter (or question) marked? `marks` holds the ids answered right in Scholar mode,
- * `played` the ids answered in Scholar mode at all.
- */
-export function scholarMarks(option, ids, marks, played) {
-  if (option === 'question') return { questions: ids.filter((id) => marks.includes(id)), chapter: false };
-  if (option === 'chapter') return { questions: [], chapter: ids.length > 0 && ids.every((id) => played.includes(id)) };
-  return { questions: [], chapter: false };
+/** After how many questions the card comes: at random, never before the first or after the last. */
+export function factAfter(questions, random = Math.random) {
+  return questions < 2 ? null : 1 + Math.floor(random() * (questions - 1));
 }
 
 // ------------------------------------------------------------------ the matching figure
