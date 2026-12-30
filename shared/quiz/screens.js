@@ -1,6 +1,6 @@
 // The screens every version of the quiz shares: the question card with its reveal, "Tell me more",
 // the menu, "Did you know?", the journey slides and Your discoveries. The flow between them lives in
-// main.js (the game) and road-demo.js (the prototype of the road); each passes in what differs
+// road-demo.js (the game) and main.js (the old version, in Developer mode); each passes in what differs
 // through configureScreens().
 import { S, t } from '../strings.js';
 import { esc, startTimer } from '../ui.js';

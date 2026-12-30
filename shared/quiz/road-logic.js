@@ -1,5 +1,5 @@
-// The rules of the road prototype. Pure functions: no DOM, no storage.
-import { CHAPTERS } from './data/chapters.js';
+// The rules of the road. Pure functions: no DOM, no storage.
+import { OPEN_CHAPTERS } from './road-data.js';
 
 /** The switches. The first value of each is the earlier recommendation and the default. */
 export const OPTIONS = {
@@ -26,7 +26,9 @@ export function optionsQuery(options) {
 
 // ------------------------------------------------------------------ gates
 
-export const GATE = { need: 4, softBefore: [4, 7, 10], softSpan: 3, softNeed: 8 };
+/** The shares of right answers a gate asks for; a chapter may still have fewer than five questions. */
+export const GATE = { need: 4 / 5, softBefore: [4, 7, 10], softSpan: 3, softNeed: 8 / 15 };
+export const needOf = (share, total) => Math.ceil(share * total - 1e-9);
 
 /**
  * May the player go on to chapter `index` (0-based)?
@@ -48,7 +50,7 @@ export function gateFor({ mode, index, order, core, answers, done }) {
   const span = soft ? order.slice(Math.max(0, index - GATE.softSpan), index) : [order[index - 1]];
   const ids = span.flatMap((id) => core[id]);
   const missed = ids.filter((id) => !answers[id]);
-  const need = soft ? GATE.softNeed : GATE.need;
+  const need = needOf(soft ? GATE.softNeed : GATE.need, ids.length);
   const have = ids.length - missed.length;
   return { open: have >= need, soft, need, have, total: ids.length, missed };
 }
@@ -56,7 +58,7 @@ export function gateFor({ mode, index, order, core, answers, done }) {
 // ------------------------------------------------------------------ challenges
 
 /** Challenge mode is offered to a player who did this well in the opening and chapter 1. */
-export const STRONG = { opening: 8, chapter: 4 };
+export const STRONG = { opening: 8, chapter: 4 / 5 };
 
 /**
  * What opens the Who Knew? stops, by position on the road (user, 2026-12-28): right answers in all,
@@ -101,7 +103,7 @@ export function chapterChances({ met, answers, core, last }) {
 
 /** Does this moment offer "Finish here"? `done` counts finished chapters. */
 export function offersEnding(option, done, milestones) {
-  if (done >= CHAPTERS.length) return true;
+  if (done >= OPEN_CHAPTERS.length) return true;
   if (option === 'chapter') return done > 0;
   if (option === 'milestones') return milestones.includes(done);
   return false;

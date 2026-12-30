@@ -2,8 +2,16 @@
 
 let KEY = 'dd.quiz.v1';
 
-/** Keep progress under another key. Only for prototypes, so they never touch a player's real progress. */
+/** Keep progress under another key, so two versions never touch each other's progress. */
 export function useProgressKey(key) { KEY = key; }
+
+/** Start from a copy of what the player did in another version, which stays as it is. Only once. */
+export function adoptProgress(from) {
+  try {
+    const old = localStorage.getItem(from);
+    if (old && !localStorage.getItem(KEY)) localStorage.setItem(KEY, old);
+  } catch { /* no storage: a fresh start */ }
+}
 
 const EMPTY = {
   discoveries: [], // question ids whose reveal the player has seen, in order

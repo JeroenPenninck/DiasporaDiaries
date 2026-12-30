@@ -1,4 +1,4 @@
-// The four souvenirs of the road prototype. Each takes the same journey and returns an element:
+// The four souvenirs of the game. Each takes the same journey and returns an element:
 //   stops    [{ chapter, met: [questions], right: [ids], total }], the opening first
 //   blank    the chapters not finished yet: the diary's empty pages
 //   fresh    ids of the chapters that are new since the last souvenir
@@ -28,7 +28,7 @@ const COLOURS = {
 };
 export const colourOf = (id) => COLOURS[id] || COLOURS.dutch;
 
-const real = (stops) => stops.flatMap((s) => s.met).filter((q) => !q.placeholder);
+const real = (stops) => stops.flatMap((s) => s.met);
 const placesOf = (q) => [...paths(q.route).flat(), ...(q.format === 'map' ? [q.answer] : [])];
 
 /** The stamp of a chapter: its name and place around a star. Gold when every answer was right. */
@@ -47,7 +47,7 @@ export function stamp(chapter, { perfect = false } = {}) {
 
 function diary({ stops, blank, fresh, answers }) {
   const pages = stops.map((s) => {
-    const stories = s.met.filter((q) => !q.placeholder && q.format !== 'doors');
+    const stories = s.met.filter((q) => q.format !== 'doors');
     // The page keeps one story: preferably one the player got right, with a picture.
     const score = (q) => (answers[q.id] ? 2 : 0) + (imageFor(q) ? 1 : 0);
     const best = [...stories].sort((a, b) => score(b) - score(a))[0];
@@ -57,7 +57,7 @@ function diary({ stops, blank, fresh, answers }) {
       <div class="diary-top">${stamp(s.chapter, { perfect: right === s.total })}
         <div><h3>${esc(s.chapter.id === HIGHLIGHTS.id ? T.diaryOpening : s.chapter.title)}</h3>
         <p class="diary-era">${esc(s.chapter.era)}</p></div></div>
-      ${best ? `<div class="diary-story">${img ? archImage(img) : ''}<p>${esc(best.reveal)}</p></div>` : `<p class="diary-story none">${esc(T.diaryNoStory)}</p>`}
+      ${best ? `<div class="diary-story">${img ? archImage(img) : ''}<p>${esc(best.reveal)}</p></div>` : ''}
       <p class="diary-foot" role="img" aria-label="${esc(t(T.diaryRight, { k: right, total: s.total }))}">${s.met.map((q) => (answers[q.id] ? '★' : '☆')).join('')}</p>
     </li>`;
   });

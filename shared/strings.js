@@ -247,7 +247,7 @@ export const S = {
     scholar: 'Scholar mode',
     scholarNote: '20-second timer, no hints',
     dev: 'Developer mode',
-    devNote: 'For testing: try the new version and its options.',
+    devNote: 'For testing: other options, jumps and the old version.',
     switchOn: 'On',
     switchOff: 'Off',
     noTimeLimit: 'No time limit on sound questions',

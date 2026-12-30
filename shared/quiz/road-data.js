@@ -1,5 +1,5 @@
-// Content of the road prototype (see start.js): which questions are a chapter's core, the
-// placeholders for chapters that are still short, the side stops and the prototype's own texts.
+// Content of the game's road: which questions are a chapter's core, the side stops, the short trip
+// and the road's own texts.
 import { CHAPTERS } from './data/chapters.js';
 import { questionById, questionsFor } from './data/questions.js';
 
@@ -30,50 +30,18 @@ export const TRIP_STOP = { id: 'trip', title: 'A short trip', era: 'One story fr
 /** Milestones: after these chapters the "milestones" option offers an ending. */
 export const MILESTONES = [3, 6, 10];
 
-// A placeholder states nothing about history: it only stands where a question still has to be written.
-const RIGHT = 'Answer right (placeholder)';
-const WRONG = 'Answer wrong (placeholder)';
-function placeholder(chapter, n) {
-  return {
-    id: `placeholder-${chapter.id}-${n}`,
-    placeholder: true,
-    chapter: chapter.id,
-    format: 'choice',
-    difficulty: 1,
-    emblem: 'scroll',
-    hook: `${chapter.title}, question ${n}`,
-    prompt: 'Placeholder question',
-    options: [RIGHT, WRONG],
-    answer: 0,
-    fixedOrder: true,
-    reveal: 'This question still has to be written. Its story will appear here.',
-    more: 'Placeholder text. The longer story, with its sources, will appear here once the question is written.',
-    route: [],
-    source: [{ label: 'No source yet: placeholder' }],
-  };
-}
+/** The chapters that can be played: a chapter opens as soon as it has one question. */
+export const OPEN_CHAPTERS = CHAPTERS.filter((c) => questionsFor(c.id).length);
 
-const coreCache = {};
-/** The five core questions of a chapter; placeholders fill the places still open. */
+/** The core questions of a chapter: the chosen ones, or its first five. Fewer while it is being written. */
 export function coreOf(chapterId) {
-  if (!coreCache[chapterId]) {
-    const chapter = CHAPTERS.find((c) => c.id === chapterId);
-    const real = CORE[chapterId] ? CORE[chapterId].map(questionById) : questionsFor(chapterId).slice(0, CORE_SIZE);
-    const open = Array.from({ length: CORE_SIZE - real.length }, (_, i) => placeholder(chapter, real.length + i + 1));
-    coreCache[chapterId] = [...real, ...open];
-  }
-  return coreCache[chapterId];
+  return CORE[chapterId] ? CORE[chapterId].map(questionById) : questionsFor(chapterId).slice(0, CORE_SIZE);
 }
 
 /** The questions left for the optional "Dig deeper" round. */
 export function deeperOf(chapterId) {
   const core = coreOf(chapterId).map((q) => q.id);
   return questionsFor(chapterId).filter((q) => !core.includes(q.id));
-}
-
-/** Any question of the prototype by id, placeholders included. */
-export function anyQuestion(id) {
-  return questionById(id) || CHAPTERS.flatMap((c) => coreOf(c.id)).find((q) => q.id === id);
 }
 
 export const T = {
@@ -102,6 +70,7 @@ export const T = {
   chapterN: 'Chapter {n}',
   here: 'You are here',
   closed: 'Opens later on the road',
+  soon: 'Coming soon',
   play: 'Play',
   sideStop: 'Play this Who Knew? stop',
   sideWants: {
@@ -114,10 +83,10 @@ export const T = {
   sideResult: 'Who Knew?',
   calm: { right: 'That is right.', wrong: 'That is not right.' },
   // Challenge mode
-  challengeOffer: 'Want it harder? In Challenge mode a chapter only opens with {need} of {total} right in the one before, and the Who Knew? stops ask for more.',
+  challengeOffer: 'Want it harder? In Challenge mode a chapter only opens with at least 4 in 5 right in the one before, and the Who Knew? stops ask for more.',
   challengeOn: 'Turn on Challenge mode',
   challengeOff: 'Turn off Challenge mode',
-  challengeIs: 'Challenge mode: a chapter opens with {need} of {total} right in the one before.',
+  challengeIs: 'Challenge mode: a chapter opens with at least 4 in 5 right in the one before.',
   sideDone: 'Who Knew? visited',
   deeper: 'Dig deeper ({n} more)',
   deeperDone: 'Dug deeper',
@@ -170,7 +139,6 @@ export const T = {
   endFirstTitle: 'You opened the first door',
   endTripTitle: 'A short trip along the whole road',
   endText: 'You met {n} stories. This is yours to keep.',
-  endPlaceholders: '(Plus {n} placeholders.)',
   endChapters: 'You stopped at {list}.',
   endAllRight: 'And you got every single one of them right.',
   endPrint: 'Print or save',
@@ -183,7 +151,6 @@ export const T = {
   diaryPages: '{k} of {total} pages filled',
   diaryFull: 'Every page is filled.',
   diaryBlank: 'Pages still empty',
-  diaryNoStory: 'The stories of this chapter still have to be written.',
   mapNote: 'In gold: the roads of the stories you met.',
   mapEmpty: 'The stories you met so far have no route on the map yet.',
   mosaicNote: 'One colour for each stop. A gold star marks the ones you got right.',

@@ -1,5 +1,5 @@
-// Prototype of the game's road (Developer mode in the menu, see start.js): the real questions and screens in a new order, with the
-// undecided choices as switches. Not linked from the game; progress is kept under its own key.
+// The game: the real questions along a road of chapters. Developer mode (start.js) adds a panel with
+// the choices that are still open and jumps for testing.
 // Flow: Who Knew? round 1 → slides → Who Knew? round 2 → the road → chapters of five, or a short
 // trip → an ending with a souvenir, after any number of chapters. Side stops open by a challenge.
 import { S, t } from '../strings.js';
@@ -9,13 +9,14 @@ import { rosette } from './emblems.js';
 import { CHAPTERS, HIGHLIGHTS, EXPLORE_LINKS } from './data/chapters.js';
 import { questionById, questionsFor, OPENINGS, OPENERS, FIRST_ROUND, DOORS_OPENER } from './data/questions.js';
 import { ROUND_SIZE, nextLevel, pickNext, needsVariety, planRound, FOLLOW } from './adaptive.js';
-import { getProgress, update, addDiscovery, finishRound, resetProgress, useProgressKey } from './progress.js';
+import { getProgress, update, addDiscovery, finishRound, resetProgress, useProgressKey, adoptProgress } from './progress.js';
 import {
   configureScreens, setHighlights, show, pick, askQuestion, showDidYouKnow, showIntro, showJournal,
   counters, menuButton, wireMenu, quiet, paths,
 } from './screens.js';
-import { CORE_SIZE, SIDE_STOPS, MILESTONES, TRIP, TRIP_STOP, CALM, T, coreOf, deeperOf, anyQuestion } from './road-data.js';
-import { OPTIONS, readOptions, optionsQuery, gateFor, challengeAt, GATE, STRONG, chapterChances, offersEnding, wrongQuestions, openingAnswer, factAfter } from './road-logic.js';
+import { devMode } from './dev-mode.js';
+import { CORE_SIZE, OPEN_CHAPTERS, SIDE_STOPS, MILESTONES, TRIP, TRIP_STOP, CALM, T, coreOf, deeperOf } from './road-data.js';
+import { OPTIONS, readOptions, optionsQuery, gateFor, challengeAt, needOf, STRONG, chapterChances, offersEnding, wrongQuestions, openingAnswer, factAfter } from './road-logic.js';
 import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, anyInterest, deeperPlace, endChapter, finishPlace, isCurious, moreSignal, nextSignal, slideSignal, startChapter, suggestsEnding, tripPlace } from './road-nudge.js';
 import { souvenir, stamp, mosaicArt } from './road-souvenirs.js';
 import './road-bar.js';
@@ -23,13 +24,14 @@ import { mosaicTiles } from './road-rings.js';
 import { DID_YOU_KNOW } from './data/didyouknow.js';
 
 useProgressKey('dd.road-demo.v1');
+adoptProgress('dd.quiz.v1');
 
 const Q = S.quiz;
-const ORDER = CHAPTERS.map((c) => c.id);
+const ORDER = OPEN_CHAPTERS.map((c) => c.id); // the chapters that can be played
 const CORE_IDS = Object.fromEntries(ORDER.map((id) => [id, coreOf(id).map((q) => q.id)]));
 const chapterOf = (id) => CHAPTERS.find((c) => c.id === id);
 const params = new URLSearchParams(location.search);
-let options = readOptions(location.search);
+let options = readOptions(devMode() ? location.search : ''); // other options only in Developer mode
 
 // ------------------------------------------------------------------ the road's own progress
 
@@ -125,16 +127,12 @@ const onSignal = {
       };
       root.querySelector('.read-btn').addEventListener('click', lyrics);
     }
-    if (q.placeholder) root.querySelector('.q-card').classList.add('is-placeholder');
   },
   answer({ q, correct }) {
     answered = { q, correct, at: performance.now() };
-    // A placeholder is no discovery: it stays out of Your discoveries.
-    if (q.placeholder) update((p) => { p.discoveries = p.discoveries.filter((id) => id !== q.id); });
     whenAnswered?.(q, correct);
   },
   next({ byHand }) {
-    if (answered.q.placeholder) return; // no story to read, so nothing to hurry past
     signal(byHand ? nextSignal(answered.q.reveal, performance.now() - answered.at, answered.correct) : 'nextWaited');
   },
   slide({ card, byHand, ms }) { if (byHand) signal(slideSignal(`${card.title} ${card.text}`, ms)); },
@@ -142,7 +140,7 @@ const onSignal = {
     const stop = viewClock();
     sheet.addEventListener('close', () => {
       const ms = stop();
-      if (q.placeholder || road().read.includes(q.id)) return;
+      if (road().read.includes(q.id)) return;
       const name = moreSignal(`${q.more} ${q.quote?.text || ''}`, ms);
       if (name === 'moreRead') change((r) => { r.read = add(r.read, q.id); });
       signal(name);
@@ -167,7 +165,7 @@ async function ask(ids, chapter, { from = 0, last = true, sub, onStep, fact } = 
   whenAnswered = null;
   for (let n = from; n < ids.length; n++) {
     setHighlights(chapter.id === HIGHLIGHTS.id);
-    const { correct } = await askQuestion(anyQuestion(ids[n]), n, ids.length, chapter, { sub, moreToCome: !last, factAfter: fact, calm: chapter.id === TRIP_STOP.id && CALM.includes(ids[n]) ? T.calm : null });
+    const { correct } = await askQuestion(questionById(ids[n]), n, ids.length, chapter, { sub, moreToCome: !last, factAfter: fact, calm: chapter.id === TRIP_STOP.id && CALM.includes(ids[n]) ? T.calm : null });
     if (correct) right += 1;
     onStep?.(n + 1);
     if (fact && n + 1 === fact) await showDidYouKnow(chapter.id, new Set(), { title: chapter.title, after: fact, total: ids.length });
@@ -378,7 +376,7 @@ function showTrip() {
       <p class="summary">${esc(T.tripText)}</p>
       <div class="end-actions stack">${button('ten', t(T.tripTen, { n }), true, T.tripTenNote)}</div>
       <p class="label">${esc(T.tripPick)}</p>
-      <ul class="trip-chapters">${CHAPTERS.map((c) => `<li><button type="button" class="link-btn" data-chapter="${c.id}">${esc(c.title)}</button></li>`).join('')}</ul>
+      <ul class="trip-chapters">${OPEN_CHAPTERS.map((c) => `<li><button type="button" class="link-btn" data-chapter="${c.id}">${esc(c.title)}</button></li>`).join('')}</ul>
       <div class="end-secondary">${button('road', T.toRoad, false, '', 'link-btn')}</div>
     </article>`);
   const short = () => change((r) => { r.route = 'short'; });
@@ -431,7 +429,7 @@ const rightIn = (ids) => ids.filter((id) => answers()[id]).length;
 const stars = (ids, cls = 'stars-line') => `<p class="${cls}" role="img" aria-label="${esc(t(T.right, { k: rightIn(ids), total: ids.length }))}">${ids.map((id) => (answers()[id] ? '★' : '☆')).join('')}</p>`;
 /** The same as a number, at the end of every round (user, 2026-12-30). The stars already say it to screen readers. */
 const score = (ids) => `<p class="total-score" aria-hidden="true">${rightIn(ids)}/${ids.length}</p>`;
-/** Every question answered so far, in the order of the game; placeholders included. */
+/** Every question answered so far, in the order of the game. */
 const met = () => Object.keys(answers());
 
 function showChapterEnd(id) {
@@ -452,7 +450,7 @@ function showChapterEnd(id) {
   // Said once, at the end of one chapter: a stop that opened, and the offer of Challenge mode.
   const news = keepStops().filter((p) => (r.told[p] ?? id) === id);
   const opening = rightIn(questionsFor(HIGHLIGHTS.id).map((q) => q.id));
-  const strong = r.nudge.scholarEver || (r.done.length === 1 && opening >= STRONG.opening && k >= STRONG.chapter);
+  const strong = r.nudge.scholarEver || (r.done.length === 1 && opening >= STRONG.opening && k >= needOf(STRONG.chapter, ids.length));
   const offered = next && !trip && !r.challenge && (r.offered ? r.offered === id : strong);
   if (offered || news.some((p) => !r.told[p])) change((x) => { if (offered) x.offered = id; x.told = { ...x.told, ...Object.fromEntries(news.map((p) => [p, id])) }; });
   const place = more.length && !r.deeper.includes(id)
@@ -473,8 +471,8 @@ function showChapterEnd(id) {
       ${stars(ids)}${score(ids)}
       ${again.length ? `<div class="second-offer"><p>${esc(again.length === 1 ? offer[0] : t(offer[1], { n: again.length }))}</p>${button('again', T.second)}</div>` : ''}
       ${news.length ? `<div class="second-offer"><p>${esc(T.sideNews)}</p>${button('side', T.sidePlay)}</div>` : ''}
-      ${offered ? `<div class="second-offer"><p>${esc(t(T.challengeOffer, { need: GATE.need, total: CORE_SIZE }))}</p>${button('challenge', T.challengeOn)}</div>` : ''}
-      ${r.challenge ? `<p class="note">${esc(t(T.challengeIs, { need: GATE.need, total: CORE_SIZE }))}</p>` : ''}
+      ${offered ? `<div class="second-offer"><p>${esc(T.challengeOffer)}</p>${button('challenge', T.challengeOn)}</div>` : ''}
+      ${r.challenge ? `<p class="note">${esc(T.challengeIs)}</p>` : ''}
       ${r.souvenir ? `<div class="end-mosaic">${mosaicArt(mosaic(), ids)}</div>` : '<div class="end-map"></div>'}
       ${tripDone ? `<p class="trip-done">${esc(T.tripDone)}</p>` : ''}
       <div class="end-actions routes">${row.join('')}</div>
@@ -485,7 +483,7 @@ function showChapterEnd(id) {
         ${locked && canFinish ? button('finish', T.finishHere, false, '', 'link-btn') : ''}
       </div>
     </article>`);
-  if (!r.souvenir) litMap(root.querySelector('.end-map'), ids.map(anyQuestion));
+  if (!r.souvenir) litMap(root.querySelector('.end-map'), ids.map(questionById));
   wire(root, {
     on: () => goOn(),
     finish: showEnding,
@@ -545,7 +543,7 @@ function showResult(title, text, ids, left = [], then = showRoad) {
         ${button('back', then === showRoad ? T.toRoad : Q.continue, !left.length && !canGoOn)}
       </div>
     </article>`);
-  litMap(root.querySelector('.end-map'), ids.map(anyQuestion));
+  litMap(root.querySelector('.end-map'), ids.map(questionById));
   wire(root, { again: () => secondChances(left, then), on: () => goOn(), back: then });
 }
 
@@ -604,7 +602,7 @@ function showRoad() {
     actions = short ? finish + long : long + finish;
   }
   const root = page('road-screen', Q.title, `
-    <header class="map-head"><h1 data-autofocus>${esc(T.roadTitle)}</h1><p>${esc(all ? T.roadDone : T.roadIntro)}</p>${r.challenge ? `<p>${esc(t(T.challengeIs, { need: GATE.need, total: CORE_SIZE }))}</p>` : ''}</header>
+    <header class="map-head"><h1 data-autofocus>${esc(T.roadTitle)}</h1><p>${esc(all ? T.roadDone : T.roadIntro)}</p>${r.challenge ? `<p>${esc(T.challengeIs)}</p>` : ''}</header>
     <div class="road-actions"><div class="end-actions routes">${actions}</div>
       ${fresh && options.ending === 'chapter' ? `<p class="second-note">${esc(T.stopAnytime)}</p>` : ''}${tripLink}
       ${wrong.length ? `${button('second', t(T.secondN, { n: wrong.length }), false, '', 'link-btn')}${fresh ? '' : `<p class="second-note">${esc(T.secondSub)}</p>`}` : ''}${finishLink}</div>
@@ -632,17 +630,18 @@ function roadStop(c, i, next) {
   const done = r.done.includes(c.id);
   const here = c.id === next;
   const g = gate(c.id);
-  const reachable = done || here || g.open;
-  const k = rightIn(CORE_IDS[c.id]);
+  const reachable = !ORDER.includes(c.id) ? false : done || here || g.open;
+  const k = done ? rightIn(CORE_IDS[c.id]) : 0;
   const deeper = done ? deeperOf(c.id) : [];
+  const soon = !ORDER.includes(c.id); // no questions yet
   const position = i + 1;
   const side = SIDE_STOPS[position];
   const at = side && stopAt(position);
   const sideOpen = side && at.open && sideStopAt(position);
   const label = done ? T.replay : T.play;
-  const status = here ? T.here : reachable ? '' : T.closed;
+  const status = soon ? T.soon : here ? T.here : reachable ? '' : T.closed;
   return `<li class="stop ${done ? 'done' : ''} ${here ? 'here' : ''} ${reachable ? '' : 'closed'} ${i % 2 ? 'odd' : ''}" ${here ? 'aria-current="step"' : ''}>
-      <span class="stop-mark" aria-hidden="true">${done ? stamp(c, { perfect: k === CORE_SIZE }) : `<span class="ch-num"><span>${position}</span></span>`}</span>
+      <span class="stop-mark" aria-hidden="true">${done ? stamp(c, { perfect: k === CORE_IDS[c.id].length }) : `<span class="ch-num"><span>${position}</span></span>`}</span>
       <div class="stop-body"><h2><span class="visually-hidden">${esc(t(T.chapterN, { n: position }))}: </span>${esc(c.title)}</h2>
         <p class="ch-era">${esc(c.era)}</p>
         ${here ? `<p class="ch-teaser">${esc(c.teaser)}</p>` : ''}
@@ -661,7 +660,7 @@ function roadStop(c, i, next) {
 /** Every stop with all its questions: the whole mosaic. */
 const PLAN = [
   { chapter: HIGHLIGHTS, ids: questionsFor(HIGHLIGHTS.id).map((q) => q.id) },
-  ...CHAPTERS.map((c) => ({ chapter: c, ids: [...CORE_IDS[c.id], ...deeperOf(c.id).map((q) => q.id)] })),
+  ...OPEN_CHAPTERS.map((c) => ({ chapter: c, ids: [...CORE_IDS[c.id], ...deeperOf(c.id).map((q) => q.id)] })),
 ];
 const mosaic = () => mosaicTiles(PLAN, answers());
 
@@ -671,7 +670,7 @@ function journey() {
   const a = answers();
   const stopOf = (chapter, ids) => ({
     chapter,
-    met: ids.map(anyQuestion),
+    met: ids.map(questionById),
     right: ids.filter((id) => a[id]),
     total: ids.length,
   });
@@ -680,7 +679,7 @@ function journey() {
   return {
     answers: a,
     tiles: mosaic(),
-    blank: CHAPTERS.filter((c) => !r.done.includes(c.id)),
+    blank: OPEN_CHAPTERS.filter((c) => !r.done.includes(c.id)),
     fresh: r.pages.length ? stops.filter((id) => !r.pages.includes(id)) : [],
     stops: [
       ...(whoKnew.length ? [stopOf(HIGHLIGHTS, whoKnew)] : []),
@@ -716,7 +715,6 @@ function showEnding(compare = false) {
   const n = r.done.length;
   const all = n === ORDER.length;
   const stories = getProgress().discoveries.length;
-  const holders = j.stops.flatMap((s) => s.met).filter((q) => q.placeholder).length;
   const wrong = wrongQuestions(met(), answers());
   const title = all ? T.endLongTitle : n === 1 ? T.endOneTitle : n ? t(T.endShortTitle, { n }) : r.trip?.done ? T.endTripTitle : T.endFirstTitle;
   const names = new Intl.ListFormat('en').format(ORDER.filter((id) => r.done.includes(id)).map((id) => chapterOf(id).title));
@@ -724,12 +722,12 @@ function showEnding(compare = false) {
   const more = playOn(wrong);
   const root = page('ending', Q.title, `
     <header class="map-head"><h1 data-autofocus>${esc(title)}</h1>
-      <p>${esc(t(T.endText, { n: stories }))} ${holders ? esc(t(T.endPlaceholders, { n: holders })) : ''} ${esc(all && !wrong.length ? T.endAllRight : !all && n ? t(T.endChapters, { list: names }) : '')}</p></header>
+      <p>${esc(t(T.endText, { n: stories }))} ${esc(all && !wrong.length ? T.endAllRight : !all && n ? t(T.endChapters, { list: names }) : '')}</p></header>
     <div class="souvenirs ${compare ? 'compare' : ''}"></div>
     <div class="play-on">${more.text ? `<p>${esc(more.text)}</p>` : ''}${more.go}</div>
     <div class="end-actions ending-actions">
       ${button('print', T.endPrint, !more.go)}${more.road ? '' : button('road', T.endBack)}${button('journal', `${Q.journal} (${getProgress().discoveries.length})`)}
-      ${compare ? '' : button('compare', T.endAllSouvenirs, false, '', 'link-btn')}
+      ${compare || !devMode() ? '' : button('compare', T.endAllSouvenirs, false, '', 'link-btn')}
     </div>
     <nav class="explore" aria-label="${esc(Q.explore)}"><p class="label">${esc(Q.explore)}</p>
       <ul>${EXPLORE_LINKS.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`).join('')}</ul></nav>`);
@@ -764,15 +762,19 @@ function wire(root, actions) {
   root.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => actions[b.dataset.go]()));
 }
 
-// ------------------------------------------------------------------ the prototype's panel
+// ------------------------------------------------------------------ the developer's panel
 
-const proto = document.getElementById('proto');
+/** Always kept up to date, but only on the page in Developer mode; see start.js. */
+export const proto = document.createElement('aside');
+proto.className = 'proto';
+proto.id = 'proto';
+proto.setAttribute('aria-label', 'Developer options');
 const openingDone = () => Boolean(getProgress().chapters.highlights);
 
 function drawPanel() {
   proto.innerHTML = `
     <div class="proto-bar">
-      <button type="button" class="proto-toggle" aria-expanded="false" aria-controls="proto-panel">Prototype options</button>
+      <button type="button" class="proto-toggle" aria-expanded="false" aria-controls="proto-panel">Options</button>
       <button type="button" class="proto-toggle nudge-toggle" aria-expanded="false" aria-controls="proto-nudge"></button>
     </div>
     <div id="proto-nudge" class="proto-box" hidden></div>
@@ -783,20 +785,20 @@ function drawPanel() {
         <button type="button" data-jump="opening">Skip the opening</button>
         <label>Finish this chapter with <select name="right">${[0, 1, 2, 3, 4, 5].map((n) => `<option ${n === 3 ? 'selected' : ''}>${n}</option>`).join('')}</select> of 5 right</label>
         <button type="button" data-jump="chapter">Finish this chapter</button>
-        <label>Chapter <select name="to">${CHAPTERS.map((c, i) => `<option value="${i}">${i + 1}. ${esc(c.title)}</option>`).join('')}</select></label>
+        <label>Chapter <select name="to">${OPEN_CHAPTERS.map((c, i) => `<option value="${i}">${i + 1}. ${esc(c.title)}</option>`).join('')}</select></label>
         <button type="button" data-jump="to">Jump to this chapter</button>
         <button type="button" data-jump="ending">Go to the ending</button>
         <button type="button" data-jump="everything">Everything done and right</button>
       </fieldset>
       <button type="button" data-jump="link">Copy link to these options</button>
-      <button type="button" data-jump="reset">Reset the prototype</button>
+      <button type="button" data-jump="reset">Start fresh</button>
       <p class="proto-note" aria-live="polite"></p>
     </div>`;
   proto.querySelectorAll('.proto-toggle').forEach((b) => b.addEventListener('click', () => {
     proto.querySelectorAll('.proto-toggle').forEach((x) => {
       const open = x === b && x.getAttribute('aria-expanded') === 'false';
       x.setAttribute('aria-expanded', String(open));
-      document.getElementById(x.getAttribute('aria-controls')).hidden = !open;
+      proto.querySelector(`#${x.getAttribute('aria-controls')}`).hidden = !open;
     });
   }));
   proto.querySelectorAll(Object.keys(OPTIONS).map((k) => `select[name="${k}"]`).join()).forEach((s) => s.addEventListener('change', () => {
@@ -839,7 +841,6 @@ function drawNudge() {
 function answerAll(ids, right) {
   ids.forEach((id, i) => {
     addDiscovery(id, i < right);
-    if (anyQuestion(id).placeholder) update((p) => { p.discoveries = p.discoveries.filter((d) => d !== id); });
   });
 }
 /** All right in every chapter means a strong opening too, so Challenge mode can be tried. */
@@ -923,7 +924,23 @@ configureScreens({
   onSignal: (name, detail) => onSignal[name]?.(detail),
 });
 
+/** Leave out what no longer exists, such as a question that was removed or a chapter that is closed. */
+function tidy() {
+  const real = (ids) => ids.filter(questionById);
+  const open = (ids) => ids.filter((id) => ORDER.includes(id));
+  update((p) => {
+    p.answers = Object.fromEntries(Object.entries(p.answers).filter(([id]) => questionById(id)));
+    p.discoveries = real(p.discoveries);
+    if (!p.road) return;
+    const r = p.road;
+    ['done', 'passed', 'deeper'].forEach((k) => { r[k] = open(r[k] || []); });
+    if (r.current && (!ORDER.includes(r.current.id) || r.current.list.some((id) => !questionById(id)))) r.current = null;
+    if (r.trip) r.trip = { ...r.trip, list: real(r.trip.list) };
+  });
+}
+
 const today = new Date().toLocaleDateString('sv'); // the player's own day, as 2026-12-22
+tidy();
 drawPanel();
 if (road().lastDay && road().lastDay !== today) signal('anotherDay');
 change((r) => { r.lastDay = today; });

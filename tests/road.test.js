@@ -3,39 +3,27 @@ import assert from 'node:assert/strict';
 import { CHAPTERS } from '../shared/quiz/data/chapters.js';
 import { questionById, questionsFor } from '../shared/quiz/data/questions.js';
 import { FIGURES } from '../shared/data/figures.js';
-import { CORE, CORE_SIZE, SIDE_STOPS, MILESTONES, TRIP, CALM, coreOf, deeperOf, anyQuestion } from '../shared/quiz/road-data.js';
+import { CORE, CORE_SIZE, SIDE_STOPS, MILESTONES, TRIP, CALM, OPEN_CHAPTERS, coreOf, deeperOf } from '../shared/quiz/road-data.js';
 import {
-  OPTIONS, DEFAULTS, readOptions, optionsQuery, gateFor, challengeAt, CHALLENGES, wrongQuestions, chapterChances, offersEnding, factAfter, matchFigures, openingAnswer,
+  OPTIONS, DEFAULTS, readOptions, optionsQuery, gateFor, needOf, challengeAt, CHALLENGES, wrongQuestions, chapterChances, offersEnding, factAfter, matchFigures, openingAnswer,
 } from '../shared/quiz/road-logic.js';
 import { nextLevel } from '../shared/quiz/adaptive.js';
 import { NUDGE, EMPTY_NUDGE, addSignal, INTEREST, anyInterest, deeperPlace, endChapter, finishPlace, isCurious, moreSignal, nextSignal, slideSignal, readingMs, startChapter, suggestsEnding, tripPlace, SIGNAL_NAMES } from '../shared/quiz/road-nudge.js';
 
 const order = CHAPTERS.map((c) => c.id);
-const core = Object.fromEntries(order.map((id) => [id, coreOf(id).map((q) => q.id)]));
+// The rules are tested on a full road: ten chapters of five.
+const core = Object.fromEntries(order.map((id) => [id, [1, 2, 3, 4, 5].map((n) => `${id}-${n}`)]));
 const answersFor = (chapterId, right) => Object.fromEntries(core[chapterId].map((id, i) => [id, i < right]));
 
-test('road: every chapter has five core questions and Dig deeper holds the rest', () => {
+test('road: a chapter has at most five core questions, all real, and Dig deeper holds the rest', () => {
   for (const id of order) {
-    const ids = core[id];
-    assert.equal(ids.length, CORE_SIZE, id);
-    assert.equal(new Set(ids).size, CORE_SIZE, id);
-    const deeper = deeperOf(id).map((q) => q.id);
-    assert.ok(!deeper.some((q) => ids.includes(q)), `${id}: a question in both`);
-    questionsFor(id).forEach((q) => assert.ok(ids.includes(q.id) || deeper.includes(q.id), `${q.id} is nowhere`));
+    const ids = coreOf(id).map((q) => q.id);
+    const all = questionsFor(id).map((q) => q.id);
+    assert.equal(ids.length, Math.min(all.length, CORE_SIZE), id);
+    assert.deepEqual([...ids, ...deeperOf(id).map((q) => q.id)].sort(), all.sort(), `${id}: each question in one of the two`);
   }
   Object.entries(CORE).forEach(([id, ids]) => ids.forEach((q) => assert.equal(questionById(q)?.chapter, id, q)));
-});
-
-test('road: placeholders are labelled and state nothing', () => {
-  const all = order.flatMap((id) => coreOf(id)).filter((q) => q.placeholder);
-  assert.ok(all.length > 0);
-  all.forEach((q) => {
-    assert.equal(q.prompt, 'Placeholder question');
-    assert.ok(!questionById(q.id), 'never among the real questions');
-    assert.equal(anyQuestion(q.id), q);
-    assert.deepEqual(q.route, []);
-    assert.doesNotMatch(`${q.reveal} ${q.more}`, /\d/, 'no years or figures');
-  });
+  assert.deepEqual(OPEN_CHAPTERS.map((c) => c.id), order.filter((id) => questionsFor(id).length), 'a chapter without questions stays closed');
 });
 
 test('road: the side stops use exactly the Who Knew? questions the opening leaves', () => {
@@ -62,6 +50,11 @@ test('gate: Challenge mode asks for 4 of 5 in the chapter before; replaying make
   assert.equal(at(0, 0, []).open, true, 'the first chapter is always open');
   assert.equal(at(5, 2).open, false, 'no chapter can be skipped');
   assert.equal(gateFor({ mode: 'open', index: 9, order, core, answers: {}, done: [] }).open, true, 'a short trip opens everything');
+});
+
+test('gate: a chapter that is still short asks for the same share', () => {
+  assert.deepEqual([1, 2, 3, 5].map((n) => needOf(4 / 5, n)), [1, 2, 3, 4]);
+  assert.deepEqual([3, 8, 15].map((n) => needOf(8 / 15, n)), [2, 5, 8]);
 });
 
 test('challenges: each Who Knew? stop opens in its own way, and Challenge mode asks for more', () => {
@@ -109,10 +102,11 @@ test('wrong questions: a chapter offers its own again, the last one everything t
 });
 
 test('endings: after each chapter, at the milestones, or only in the menu', () => {
-  const offered = (o) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((n) => offersEnding(o, n, MILESTONES));
-  assert.equal(offered('chapter').length, 10);
-  assert.deepEqual(offered('milestones'), [3, 6, 10]);
-  assert.deepEqual(offered('menu'), [10], 'the last chapter always has an ending');
+  const last = OPEN_CHAPTERS.length;
+  const offered = (o) => Array.from({ length: last }, (_, i) => i + 1).filter((n) => offersEnding(o, n, MILESTONES));
+  assert.equal(offered('chapter').length, last);
+  assert.deepEqual(offered('milestones'), [...new Set([3, 6, last])]);
+  assert.deepEqual(offered('menu'), [last], 'the last chapter always has an ending');
   assert.equal(offersEnding('chapter', 0, MILESTONES), false);
 });
 
@@ -295,6 +289,21 @@ test('progress: another key leaves the real game\'s progress alone', async () =>
   delete globalThis.localStorage;
 });
 
+test('progress: the new version starts from a copy of the old, once, and leaves the old alone', async () => {
+  const old = '{"answers":{"h-1492":true},"discoveries":["h-1492"]}';
+  const store = { 'dd.quiz.v1': old };
+  globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+  const p = await import('../shared/quiz/progress.js?adopt');
+  p.useProgressKey('dd.road-demo.v1');
+  p.adoptProgress('dd.quiz.v1');
+  assert.equal(p.getProgress().stars, 1);
+  p.addDiscovery('h-fish', true);
+  p.adoptProgress('dd.quiz.v1');
+  assert.equal(p.getProgress().stars, 2, 'not copied again');
+  assert.equal(store['dd.quiz.v1'], old);
+  delete globalThis.localStorage;
+});
+
 test('mosaic: every tile has a place and every ring is closed, at any number', async () => {
   const { mosaicRings } = await import('../shared/quiz/road-rings.js');
   for (let n = 1; n <= 100; n++) {
@@ -320,12 +329,12 @@ test('developer mode: off unless switched on, and kept apart from the progress',
   globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } };
   const { devMode, setDevMode } = await import('../shared/quiz/dev-mode.js');
   assert.equal(devMode(), null);
-  setDevMode('new');
-  assert.equal(devMode(), 'new');
-  assert.deepEqual(Object.keys(store), ['dd.dev']);
+  setDevMode('on');
+  assert.equal(devMode(), 'on');
+  assert.deepEqual(Object.keys(store), ['dd.developer']);
   setDevMode(null);
   assert.equal(devMode(), null);
-  store['dd.dev'] = 'nonsense';
+  store['dd.developer'] = 'nonsense';
   assert.equal(devMode(), null);
   delete globalThis.localStorage;
   assert.equal(devMode(), null, 'without storage everyone gets the game');

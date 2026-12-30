@@ -1,3 +1,4 @@
+// The old version of the game, only reachable in Developer mode since 2026-12-30 (see start.js).
 // Diaspora Diaries, the quiz: the Sephardi migration trivia game.
 // Flow: opening (easy first question | Seinfeld first | Eisenkot first | stew first | puzzle first; at random) →
 // Highlights round 1 → journey slides → Highlights round 2, opened by the doors → migration intro →

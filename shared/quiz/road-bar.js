@@ -1,4 +1,4 @@
-// The bar along the bottom of the road prototype on phones: it holds the way on, whichever button is
+// The bar along the bottom of the game on phones: it holds the way on, whichever button is
 // the main one, so nobody has to scroll to find it (user, 2026-12-28). The button itself moves to
 // the bar and back; it is never copied. "Next" stays on the card:
 // after a question, on "Did you know?" and on the slides.

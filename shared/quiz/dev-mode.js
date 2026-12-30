@@ -1,11 +1,11 @@
 // Developer mode, switched on in the menu and remembered in this browser (user, 2026-12-30).
-// null: off, everyone gets the game; 'old': on, playing the game; 'new': on, playing the new version.
-const KEY = 'dd.dev';
+// null: off, everyone gets the game; 'on': the game with the developer's panel; 'old': the old version.
+const KEY = 'dd.developer';
 
 export function devMode() {
   try {
     const kept = localStorage.getItem(KEY);
-    return kept === 'old' || kept === 'new' ? kept : null;
+    return kept === 'on' || kept === 'old' ? kept : null;
   } catch { return null; }
 }
 
