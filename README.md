@@ -6,16 +6,16 @@ Browser games about Sephardi migration, made for Sephardi Spaces (University of 
 
 `index.html` is the **Diaspora Diaries** quiz (called "More Than You Know" until 21 December 2026), a trivia game about Sephardi culture and migration. It follows the December 2026 meeting with Dr. Shai Cohen: players often know only a little about Sephardi culture, so the game starts from something they already know (Spinoza, the poem on the Statue of Liberty, 1492) and then reveals the Sephardi story and the migration behind it.
 
-- **Opening:** no intro slide. Every start draws one of four openings at random: an easy first question, a Seinfeld question, a question about Gadi Eisenkot, or the Sabbath stew question. Round 1 then holds the other fixed questions (the name Sepharad, Seinfeld, Eisenkot, the Sabbath stew) and one free question in random order; round 2 opens with the "pick a door" question (three doors that all hide a Sephardi story), followed by the question behind the door the player picked. Nothing is counted. To test an opening, turn on "Developer mode" in the game's menu and pick one, or use `?open=easy`, `seinfeld`, `eisenkot` or `stew`.
+- **Opening:** no intro slide. Every start draws one of four openings at random: an easy first question, a Seinfeld question, a question about Gadi Eisenkot, or the Sabbath stew question. Round 1 then holds the other fixed questions (the name Sepharad, Seinfeld, Eisenkot, the Sabbath stew) and one free question in random order; round 2 opens with the "pick a door" question (three doors that all hide a Sephardi story), followed by the question behind the door the player picked. Nothing is counted. To test an opening, use `?open=easy`, `seinfeld`, `eisenkot` or `stew`.
 - **Rounds of 5** mix four formats: multiple choice, myth or fact, tap the map (the clue gives the reason people went there) and quick order. Difficulty adapts to the player without a level picker; a wrong answer is never punished, and the story is revealed either way. An optional Scholar mode adds a 20-second timer.
-- **Structure:** two opening "Who Knew?" rounds (`highlights` in the code) with a short migration intro in between, then a map of ten chapters that together cover the whole Sephardi story: Sepharad before 1492, Convert or leave, The Dutch Jerusalem, Italy: ghettos and free ports, The Ottoman refuge, New World, North Africa & the Middle East, Emigration and the Shoah, 1948 and after, and Sephardim today. Two are playable (The Dutch Jerusalem, New World); the others are marked "coming soon" and are written one at a time.
+- **Structure:** two opening "Who Knew?" rounds (`highlights` in the code) with a short migration intro in between, then a map of ten chapters that together cover the whole Sephardi story: Sepharad before 1492, Convert or leave, The Dutch Jerusalem, Italy: ghettos and free ports, The Ottoman refuge, New World, North Africa & the Middle East, Emigration and the Shoah, 1948 and after, and Sephardim today. A chapter is playable as soon as it has one question; the others are marked "Coming soon".
 - **Depth on demand:** "Tell me more" opens the full story inside the game, and every story is kept in a journal with its sources. Links to Sephardi Spaces appear only in the journal and on round-end screens, so players are not sent away mid-round.
 - **Classifications:** questions about a person or community carry the classification used by the Sephardi Spaces Archive (Western, Eastern, Mizrahi, North African or Iberian Sephardi, Crypto-Sephardi (Converso Legacy), Other Sephardi), shown on the question card; in Scholar mode only after answering. They are in `shared/quiz/data/classifications.js`, with the Archive profile id where the person is in the Archive.
 - **Images:** archival images from Wikimedia Commons (public domain or openly licensed), each with caption, credit and license. Where a likeness is uncertain or imagined (Columbus, Maimonides, Rembrandt's 1636 "Menasseh"), a note under the image explains why.
 - **Screens:** built for both desktop and phone. On wide screens (from about 1024 px) the answer appears beside the question, the round-end screen and the chapter page use two columns, maps and portraits are larger, and "Tell me more" shows the image beside the story; phones and tablets keep the single-column layout. `?embed=1` is for embedding the game full-screen in a Sephardi Spaces page. Progress stays in the player's browser.
 
 ### Content status
-All 42 questions (6 of them for chapters that are not yet playable) and 6 "Did you know?" cards are drafts written from published sources and still need review by the Sephardi Spaces team. Every item lists its sources and has a status (`draft` or `approved`). The rule is to show only documented facts: no estimated or invented details.
+All questions and 6 "Did you know?" cards are drafts written from published sources and still need review by the Sephardi Spaces team. Every item lists its sources and has a status (`draft` or `approved`). The rule is to show only documented facts: no estimated or invented details.
 
 ### Adding content
 - **Questions:** `shared/quiz/data/questions.js`. The comment at the top describes the fields of each format. `npm test` checks that every question is complete, sourced and uses known places.
@@ -23,6 +23,17 @@ All 42 questions (6 of them for chapters that are not yet playable) and 6 "Did y
 - **"Did you know?" cards:** `shared/quiz/data/didyouknow.js`.
 - **Images:** give the image an entry in `shared/quiz/data/images.js` (caption, credit, license, Commons page, and a `note` if the likeness is uncertain), link it to a question in `QUESTION_IMAGES`, and save the file as `assets/quiz/<key>.jpg` (JPEG, at most 900 px on its longest side). Until the file is there, list the key in `PENDING` so the game shows the line emblem instead.
 - **Interface text:** all wording is in `shared/strings.js` (the `quiz` section), ready for translation.
+
+## The road (the game since 30 December 2026)
+Both "Who Knew?" rounds, then a road of chapters with up to five core questions each, side stops that open by a challenge, a short trip, a Challenge mode with gates, and an ending with a souvenir after any number of chapters. A chapter opens as soon as it has one question; the others say "Coming soon".
+
+Developer mode, a switch in the game's menu, adds a panel with the choices that are still open (also in the address, e.g. `index.html?souvenir=map&time=ask`), jumps for testing, and a button for the old version of the game. Without it everyone gets the default. `shared/quiz/start.js` starts the right version. The game keeps its progress under `dd.road-demo.v1`; it started from a copy of the old version's `dd.quiz.v1`, which it never changes.
+
+- `shared/quiz/road-demo.js`: the flow; `road-logic.js`: options, gates, challenges, missed questions, the place of "Did you know?"
+- `shared/quiz/road-nudge.js`: the quiet nudge, with all its weights at the top
+- `shared/quiz/road-bar.js`: the bar with the main button on phones
+- `shared/quiz/road-data.js`: the provisional core questions, side stops and texts
+- `shared/quiz/road-souvenirs.js`, `road-rings.js`, `road.css`: the souvenirs and styles
 
 ## Earlier prototypes (not linked)
 These still work at their own addresses but are no longer linked from the front page:
@@ -35,7 +46,8 @@ These still work at their own addresses but are no longer linked from the front 
 
 ## Layout
 - `index.html` + `shared/quiz/`: the quiz
-  - `main.js`: the game flow (opening, rounds, reveal, intro, chapter map, journal, menu)
+  - `start.js`: starts the game; `road-demo.js`: its flow; `main.js`: the flow of the old version
+  - `screens.js`: the screens both versions share (question and reveal, slides, journal, menu)
   - `formats/`: the four question formats
   - `adaptive.js`: adaptive difficulty and round assembly; `progress.js`: progress saved in the browser
   - `data/`: chapters, questions, "Did you know?" cards and images

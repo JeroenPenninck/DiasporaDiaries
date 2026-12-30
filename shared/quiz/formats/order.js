@@ -19,8 +19,9 @@ export function renderOrder(q, slot, onAnswer) {
   // Never start in the right order.
   if (cards.every((c, n) => c.i === n)) cards = [...cards.slice(1), cards[0]];
   // Scholar mode offers no map view: the geography could give the order away.
-  const withMap = hasMapMode(q) && !getProgress().scholar;
-  let onMap = withMap && getProgress().orderOnMap;
+  const withMap = hasMapMode(q);
+  let scholar = getProgress().scholar;
+  let onMap = withMap && !scholar && getProgress().orderOnMap;
   const picked = [];
   let done = false;
   slot.innerHTML = `
@@ -147,7 +148,15 @@ export function renderOrder(q, slot, onAnswer) {
     setView(!onMap);
     update((p) => { p.orderOnMap = onMap; });
   });
+  // The player switched Scholar mode in the menu while this question is open; the picks stay.
+  const setScholar = (on) => {
+    scholar = on;
+    if (!toggle || done) return;
+    toggle.hidden = scholar;
+    setView(!scholar && getProgress().orderOnMap);
+  };
+  if (toggle) toggle.hidden = Boolean(scholar);
   setView(onMap);
   paint();
-  return { lock: () => { if (!done) finish(); } };
+  return { lock: () => { if (!done) finish(); }, setScholar };
 }
