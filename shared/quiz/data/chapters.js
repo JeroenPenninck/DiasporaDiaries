@@ -1,6 +1,6 @@
 // The migration chapters of the quiz. Each chapter is a place and an era on the
 // Sephardi map. `anchor` is the place id (shared/data/places.js) where its pin sits.
-// status: 'ready' = has a full set of questions, 'soon' = still being written. A chapter is playable
+// status: 'ready' = has at least five questions, 'soon' = still being written. A chapter is playable
 // as soon as it has one question (shorter rounds until it has five); with none it shows as coming soon.
 
 export const HIGHLIGHTS = {
@@ -23,7 +23,7 @@ export const CHAPTERS = [
     // labelled as "before Sepharad".
     era: 'Córdoba, Toledo, Granada · 800s–1492',
     anchor: 'cordoba',
-    status: 'soon',
+    status: 'ready',
     teaser: 'Poets, philosophers and royal physicians, and Jews who lived in Iberia long before anyone called it Sepharad.',
   },
   {
@@ -33,7 +33,7 @@ export const CHAPTERS = [
     // America (Lima 1639, Mexico City 1649) to descendants of conversos who are a distinct group today.
     era: 'Spain, Portugal and Spanish America · 1391 to today',
     anchor: 'seville',
-    status: 'soon',
+    status: 'ready',
     teaser: '1492 in Spain, 1497 in Portugal: the choice that scattered a people, and converso families whose story has not ended.',
   },
   {
@@ -59,7 +59,7 @@ export const CHAPTERS = [
     // Livorno.
     era: 'Venice, Ferrara, Livorno, Ancona · 1490s–1700s',
     anchor: 'venice',
-    status: 'soon',
+    status: 'ready',
     teaser: 'The first ghetto, a Bible translated word for word into Spanish for former conversos, and the boycott Doña Gracia led after the burnings at Ancona in 1556.',
   },
   {
@@ -68,7 +68,7 @@ export const CHAPTERS = [
     // Includes the Land of Israel under Ottoman rule: Safed (Joseph Karo, kabbalah), Tiberias, Jerusalem.
     era: 'Salonica, Istanbul, Smyrna, Safed · 1492–1900s',
     anchor: 'salonica',
-    status: 'soon',
+    status: 'ready',
     teaser: 'Where Spanish lived on as Ladino, and where Joseph Karo wrote the code of Jewish law still used today.',
   },
   {
@@ -89,7 +89,7 @@ export const CHAPTERS = [
     // Bukharian Jews are not included for now (user's decision, 2026-12-12).
     era: 'Fez, Tunis, Cairo, Aleppo, Baghdad · through the centuries',
     anchor: 'fez',
-    status: 'soon',
+    status: 'ready',
     teaser: 'Sephardi and Mizrahi worlds, from the Atlas mountains to the Tigris.',
   },
   {
@@ -102,7 +102,7 @@ export const CHAPTERS = [
     // never a single uncertain number as fact.
     era: 'Sarajevo, Salonica, Rhodes, New York, Tunis · 1900–1945',
     anchor: 'rhodes',
-    status: 'soon',
+    status: 'ready',
     teaser: 'Ladino speakers at Ellis Island, and the communities of Salonica and Rhodes deported in 1943 and 1944.',
   },
   {
@@ -112,7 +112,7 @@ export const CHAPTERS = [
     // (Tripoli 1945, Aleppo and Aden 1947, Egypt after 1956), new homes in France, Montreal, Miami.
     era: 'Israel, Paris, Montreal, Miami · 1948–1990',
     anchor: 'jerusalem',
-    status: 'soon',
+    status: 'ready',
     teaser: 'A new state, the end of communities that had lived in the Arab world for centuries, and new homes from Paris to Miami.',
   },
   {
@@ -122,7 +122,7 @@ export const CHAPTERS = [
     // synagogue (31 March 1992). Contemporary figures (Dr. Cohen's list) go here and into Highlights.
     era: 'Since 1992',
     anchor: 'madrid',
-    status: 'soon',
+    status: 'ready',
     teaser: 'Five hundred years after the expulsion: a king in a Madrid synagogue, new passports, and living Sephardi lives.',
   },
 ];

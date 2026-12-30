@@ -19,6 +19,17 @@ export const PLACES = {
   manchester: { name: 'Manchester', lat: 53.48, lon: -2.24, country: 'GB', dx: -1, dy: -1 },
   vienna: { name: 'Vienna', lat: 48.21, lon: 16.37, country: 'AT', dy: -1 },
   montreal: { name: 'Montreal', lat: 45.50, lon: -73.57, country: 'CA', dy: -1 },
+  cairocity: { name: 'Cairo', lat: 30.04, lon: 31.24, country: 'EG', dx: -1, dy: 1 }, // the modern city; `cairo` is medieval Fustat
+  majorca: { name: 'Majorca', lat: 39.57, lon: 2.65, country: 'ES', dx: 1 },
+  tudela: { name: 'Tudela', lat: 42.06, lon: -1.61, country: 'ES', dy: -1 },
+  avila: { name: 'Ávila', lat: 40.66, lon: -4.70, country: 'ES', dx: -1, dy: -1 },
+  salamanca: { name: 'Salamanca', lat: 40.97, lon: -5.66, country: 'ES', dx: 1, dy: -1 },
+  porto: { name: 'Porto', lat: 41.15, lon: -8.61, country: 'PT', dx: -1 },
+  belmonte: { name: 'Belmonte', lat: 40.36, lon: -7.35, country: 'PT', dx: 1 },
+  rome: { name: 'Rome', lat: 41.90, lon: 12.50, country: 'IT', dx: -1 },
+  tunis: { name: 'Tunis', lat: 36.81, lon: 10.18, country: 'TN', dy: 1 },
+  recife: { name: 'Recife', lat: -8.05, lon: -34.90, country: 'BR', dx: -1 },
+  mexicocity: { name: 'Mexico City', lat: 19.43, lon: -99.13, country: 'MX', dx: 1 },
   livorno: { name: 'Livorno', lat: 43.55, lon: 10.31, country: 'IT', dx: -1 },
   goa: { name: 'Goa', lat: 15.50, lon: 73.91, country: 'IN', dx: -1 },
   safed: { name: 'Safed', lat: 32.97, lon: 35.50, country: 'IL', dx: 1 },
@@ -85,6 +96,9 @@ export const PLACES = {
 
 // Equirectangular projection onto an SVG plane covering 100°W–50°E and 5°N–62°N.
 export const MAP_BOUNDS = { west: -100, east: 50, south: 5, north: 62 };
+// The coastlines go further, for the few stories that reach Brazil, California or India. A map only
+// leaves the window above when one of its places lies outside it.
+export const LAND_BOUNDS = { west: -125, east: 90, south: -15, north: 62 };
 const K = 1000 / (MAP_BOUNDS.east - MAP_BOUNDS.west);
 export const MAP_SIZE = { w: 1000, h: (MAP_BOUNDS.north - MAP_BOUNDS.south) * K };
 

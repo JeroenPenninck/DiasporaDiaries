@@ -74,9 +74,10 @@ test('each format carries what it needs', () => {
 });
 
 test('ready chapters have enough questions for a round, with every format in the mix', () => {
+  assert.ok(CHAPTERS.every((c) => c.status === 'ready'), 'every chapter has its questions');
   for (const id of ['highlights', ...CHAPTERS.filter((c) => c.status === 'ready').map((c) => c.id)]) {
     const pool = questionsFor(id);
-    assert.ok(pool.length >= ROUND_SIZE + 3, `${id} has only ${pool.length} questions`);
+    assert.ok(pool.length >= ROUND_SIZE, `${id} has only ${pool.length} questions`);
     const choice = pool.filter((q) => q.format === 'choice').length;
     assert.ok(choice < pool.length, `${id} needs formats other than multiple choice`);
   }

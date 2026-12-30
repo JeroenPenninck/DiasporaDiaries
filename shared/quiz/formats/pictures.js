@@ -5,7 +5,7 @@ import { esc, shuffle } from '../../ui.js';
 
 export function renderPictures(q, slot, onAnswer) {
   const order = shuffle(q.pictures.map((p, i) => ({ ...p, i })));
-  slot.innerHTML = `<div class="tiles">${order.map((p) => `
+  slot.innerHTML = `<div class="tiles${q.tall ? ' tall' : ''}">${order.map((p) => `
     <button type="button" class="tile" data-i="${p.i}">
       <img src="${esc(p.src)}" alt="${esc(p.alt)}" loading="lazy" decoding="async">
       <span class="tile-caption" hidden>${esc(p.caption)}</span>

@@ -57,7 +57,16 @@ export const QUESTION_CLASSIFICATION = {
   'n-charleston': { label: 'Western Sephardi', archive: 145 }, // Isaac Harby
   // Sepharad before 1492
   'se-nagid': { label: 'Iberian Sephardi' },
+  'se-synagogue': { label: 'Iberian Sephardi' },
+  'se-atlas': { label: 'Iberian Sephardi' },
+  'se-dunash': { label: 'Iberian Sephardi', archive: 398 },
+  'se-benjamin': { label: 'Iberian Sephardi', archive: 6 },
   // Convert or leave
+  'ex-teresa': { label: 'Crypto-Sephardi (Converso Legacy)' },
+  'ex-carvajal': { label: 'Crypto-Sephardi (Converso Legacy)' },
+  'ex-belmonte': { label: 'Crypto-Sephardi (Converso Legacy)' },
+  'ex-zacuto': { label: 'Iberian Sephardi', archive: 495 },
+  'ex-teixeira': { label: 'Crypto-Sephardi (Converso Legacy)', archive: 15 },
   'ex-suspicion': { label: 'Crypto-Sephardi (Converso Legacy)' },
   // The Ottoman refuge
   'ot-script': { label: 'Eastern Sephardi' }, // Istanbul's Ladino press

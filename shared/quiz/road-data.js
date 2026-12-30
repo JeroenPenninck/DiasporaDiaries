@@ -8,6 +8,8 @@ export const CORE_SIZE = 5;
 /** The core questions of the chapters with more than five, in story order. A provisional choice. */
 export const CORE = {
   dutch: ['d-amsterdam', 'd-rembrandt', 'd-cherem', 'd-london', 'd-bevis'],
+  sepharad: ['se-synagogue', 'se-nagid', 'se-intruder', 'h-maimonides', 'se-atlas'],
+  expulsion: ['h-1492', 'h-columbus', 'ex-teresa', 'ex-suspicion', 'ex-carvajal'],
   italy: ['it-ghetto', 'it-ferrara', 'it-ancona', 'it-livorno', 'it-coral'],
   ottoman: ['h-ottoman', 'ot-cloth', 'ot-sevi', 'ot-script', 'h-salonica'],
   east: ['e-geniza', 'e-fez', 'e-pallache', 'e-music', 'e-aleppo'],

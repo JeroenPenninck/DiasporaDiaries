@@ -1,10 +1,10 @@
 // Builds shared/data/land.js: Natural Earth 1:50m land outlines (public domain, via the
-// world-atlas package), clipped to the game's map window and projected to SVG units.
+// world-atlas package), clipped to the game's land bounds and projected to SVG units.
 // Run with: npm run build:land
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { feature } from 'topojson-client';
-import { MAP_BOUNDS, project } from '../shared/data/places.js';
+import { LAND_BOUNDS, project } from '../shared/data/places.js';
 
 const require = createRequire(import.meta.url);
 const topo = JSON.parse(readFileSync(require.resolve('world-atlas/land-50m.json'), 'utf8'));
@@ -12,8 +12,8 @@ const land = feature(topo, topo.objects.land);
 
 const PAD = 2; // degrees outside the window, so coasts run off the edge cleanly
 const box = {
-  w: MAP_BOUNDS.west - PAD, e: MAP_BOUNDS.east + PAD,
-  s: MAP_BOUNDS.south - PAD, n: MAP_BOUNDS.north + PAD,
+  w: LAND_BOUNDS.west - PAD, e: LAND_BOUNDS.east + PAD,
+  s: LAND_BOUNDS.south - PAD, n: LAND_BOUNDS.north + PAD,
 };
 
 // Sutherland–Hodgman clipping of one ring against one edge of the box.
