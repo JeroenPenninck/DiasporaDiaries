@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { CHAPTERS } from '../shared/quiz/data/chapters.js';
 import { questionById, questionsFor } from '../shared/quiz/data/questions.js';
 import { FIGURES } from '../shared/data/figures.js';
-import { CORE, CORE_SIZE, SIDE_STOPS, MILESTONES, TRIP, CALM, OPEN_CHAPTERS, coreOf, deeperOf } from '../shared/quiz/road-data.js';
+import { CORE, CORE_SIZE, SIDE_STOPS, MILESTONES, TRIP, OPEN_CHAPTERS, coreOf, deeperOf } from '../shared/quiz/road-data.js';
 import {
   OPTIONS, DEFAULTS, readOptions, optionsQuery, gateFor, needOf, challengeAt, CHALLENGES, wrongQuestions, chapterChances, offersEnding, factAfter, matchFigures, openingAnswer,
 } from '../shared/quiz/road-logic.js';
@@ -74,7 +74,7 @@ const STOPS_HARDER = [3, 6, 9];
 test('trip: at most one real question from each chapter, in road order', () => {
   Object.entries(TRIP).forEach(([chapter, id]) => assert.equal(questionById(id)?.chapter, chapter));
   assert.deepEqual(order.filter((id) => TRIP[id]), order.filter((id) => questionsFor(id).length), 'every chapter that has one');
-  CALM.forEach((id) => assert.ok(Object.values(TRIP).includes(id)));
+  questionsFor('shoah').forEach((q) => assert.equal(q.calm, true, `${q.id} is asked calmly`));
 });
 
 test('gate: the soft gate looks at three chapters, only before chapters 4, 7 and 10', () => {

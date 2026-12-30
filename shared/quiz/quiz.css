@@ -609,3 +609,49 @@ body.quiz.theme-highlights .reveal { background: rgba(10,43,42,.86); }
 }
 .auto-next.paused .auto-next-fill { opacity: .45; }
 body:has(> .auto-next) .screen { padding-bottom: 1.5rem; }
+
+/* ---------- Who am I? */
+.clues { max-width: 32rem; margin: 0 auto .8rem; padding: 0; list-style: none; counter-reset: clue; display: grid; gap: .45rem; text-align: left; }
+.clues li { counter-increment: clue; display: grid; grid-template-columns: 2rem 1fr; gap: .6rem; align-items: center; background: var(--parchment-dark); border-radius: .6rem; padding: .55rem .8rem; line-height: 1.35; animation: rise .35s ease-out; }
+.clues li::before { content: counter(clue); width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border-radius: 50%; background: var(--terracotta-text); color: #fff; font-weight: bold; }
+body.quiz .q-card .btn.next-clue { display: block; margin: 0 auto .9rem; color: var(--terracotta-text); border-color: var(--gold-line); background: #fffaf0; font-weight: bold; }
+body.quiz .q-card [hidden] { display: none; }
+.q-card .guess-note { margin: 0 0 .5rem; }
+
+/* ---------- Crack the script */
+.script-line { font-size: clamp(2.6rem, 13vw, 4rem); line-height: 1.25; margin: 0; font-family: "Times New Roman", "Noto Serif Hebrew", "David", serif; }
+.script-word { display: inline-block; margin: 0 .18em; }
+.script-letter { padding: 0 .06em; border-bottom: 4px solid transparent; }
+.script-letter.past { color: var(--ok); }
+.script-letter.now { color: var(--terracotta-text); border-color: var(--terracotta); }
+.script-out { font-size: 1.7rem; letter-spacing: .14em; margin: .1rem 0 .4rem; min-height: 1.4em; }
+.q-card .script-help { margin: 0 0 .7rem; min-height: 1.3em; }
+.script-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.4rem, 1fr)); gap: .5rem; max-width: 26rem; margin: 0 auto; }
+.key-btn { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+.key-he { font-size: 1.6rem; line-height: 1; font-family: "Times New Roman", "Noto Serif Hebrew", "David", serif; }
+.key-la { font-weight: bold; color: var(--terracotta-text); }
+.script-question { font-size: 1.15rem; margin: .4rem 0 .8rem; }
+
+/* ---------- a drawn scene */
+.scene { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; max-width: 34rem; margin: 0 auto .6rem; padding: .7rem; border-radius: .8rem; border: 1.5px solid var(--gold-line); }
+.scene-table { background: repeating-linear-gradient(90deg, #a9774a 0 4.5rem, #a06f43 4.5rem 9rem); }
+.scene-house { background: linear-gradient(#e9d9b8 0 100%); }
+.scene-item, .pack-item { font: inherit; font-size: .92rem; line-height: 1.2; color: var(--ink); cursor: pointer; background: #fffaf0; border: 2px solid var(--gold-line); border-radius: .7rem; padding: .45rem .35rem .5rem; display: flex; flex-direction: column; align-items: center; gap: .25rem; position: relative; }
+.scene-art { width: min(4.4rem, 100%); height: auto; }
+.scene-item:hover:not(:disabled), .pack-item:hover:not(:disabled) { background: #fff3da; }
+.scene-item[aria-pressed="true"], .pack-item[aria-pressed="true"] { border-color: var(--terracotta); box-shadow: 0 0 0 2px var(--terracotta); background: #fbe9d6; }
+.scene-item:disabled, .pack-item:disabled { cursor: default; color: var(--ink); }
+.scene-item.right, .pack-item.right { border-color: var(--ok); box-shadow: 0 0 0 2px var(--ok); background: #e4efdf; }
+.scene-item.missed, .pack-item.missed { border-color: var(--terracotta); box-shadow: none; background: #f6e6dc; }
+.scene-item.right::after, .scene-item.missed::after, .pack-item.right::after, .pack-item.missed::after { content: "✓"; position: absolute; top: -.6rem; right: -.5rem; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--ok); font-weight: bold; }
+.scene-item.missed::after, .pack-item.missed::after { content: "✗"; background: var(--terracotta); }
+.q-card .drawn-note { font-size: .8rem; margin: 0 0 .5rem; }
+body.quiz .q-card .check-btn { margin: .3rem auto 0; }
+body.quiz .q-card .check-btn:disabled { opacity: .5; cursor: default; }
+
+/* ---------- the suitcase */
+.pack-items { display: grid; gap: .5rem; max-width: 30rem; margin: 0 auto .7rem; }
+.pack-item { display: grid; grid-template-columns: 3rem 1fr auto; gap: .7rem; text-align: left; font-size: 1.05rem; padding: .35rem .8rem; min-height: 3.4rem; }
+.pack-item .scene-art { width: 2.8rem; }
+.pack-state { font-size: .88rem; color: var(--ink-soft); font-style: italic; }
+.pack-item[aria-pressed="true"] .pack-state { color: var(--terracotta-text); font-weight: bold; }

@@ -23,16 +23,16 @@ export const QUESTION_CLASSIFICATION = {
   'h-lazarus': { label: 'Western Sephardi', archive: 133 },
   'h-spinoza': { label: 'Western Sephardi' }, // Amsterdam's Portuguese-Jewish community
   'h-ottoman': { label: 'Eastern Sephardi' }, // the exiles in the Ottoman Empire
-  'h-pissarro': { label: 'Western Sephardi' }, // Portuguese-Jewish family via Bordeaux and St Thomas
+  'h-pissarro': { label: 'Western Sephardi', archive: 616 }, // Portuguese-Jewish family via Bordeaux and St Thomas
   'h-cardozo': { label: 'Western Sephardi', archive: 64 },
-  'h-maimonides': { label: 'Iberian Sephardi' }, // before 1492, like Benjamin of Tudela (Archive 6)
+  'h-maimonides': { label: 'Iberian Sephardi', archive: 375 },
   'h-fish': { label: 'Western Sephardi' }, // the Portuguese Jews of London
   'h-ladino': { label: 'Eastern Sephardi' }, // Ladino of the Ottoman Sephardim
   'h-disraeli': { label: 'Western Sephardi', archive: 403 },
-  'h-torres': { label: 'Crypto-Sephardi (Converso Legacy)' }, // a converso
+  'h-torres': { label: 'Iberian Sephardi', archive: 618 }, // a converso; the Archive's own label
   'h-eisenkot': { label: 'North African Sephardi', archive: 320 },
   'h-salonica': { label: 'Eastern Sephardi' }, // the Sephardim of Ottoman Salonica
-  'h-seinfeld': { label: 'Mizrahi Sephardi' }, // mother's family from Aleppo; the user's decision (2026-12-13)
+  'h-seinfeld': { label: 'Mizrahi Sephardi', archive: 617 }, // mother's family from Aleppo; the user's decision (2026-12-13)
   // The Dutch Jerusalem
   'd-amsterdam': { label: 'Western Sephardi' },
   'd-antwerp': { label: 'Crypto-Sephardi (Converso Legacy)' }, // New Christian merchants
@@ -55,6 +55,12 @@ export const QUESTION_CLASSIFICATION = {
   'n-seixas': { label: 'Western Sephardi', archive: 52 },
   'n-yulee': { label: 'North African Sephardi', archive: 59 },
   'n-charleston': { label: 'Western Sephardi', archive: 145 }, // Isaac Harby
+  // Sepharad before 1492
+  'se-nagid': { label: 'Iberian Sephardi' },
+  // Convert or leave
+  'ex-suspicion': { label: 'Crypto-Sephardi (Converso Legacy)' },
+  // The Ottoman refuge
+  'ot-script': { label: 'Eastern Sephardi' }, // Istanbul's Ladino press
   // Italy: ghettos and free ports
   'it-ancona': { label: 'Crypto-Sephardi (Converso Legacy)' }, // Portuguese conversos of Ancona
   'it-ferrara': { label: 'Crypto-Sephardi (Converso Legacy)' }, // printed for returning conversos

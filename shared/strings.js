@@ -218,6 +218,7 @@ export const S = {
     packClose: 'Close the suitcase',
     right: ['You knew that.', 'Well spotted.', 'Exactly.', 'Spot on.', 'Right you are.'],
     soft: ['Good guess. Here\'s the twist…', 'Not this one, and that\'s the interesting part…', 'Close. The real story is better…', 'Not quite. In fact…'],
+    calm: { right: 'That is right.', wrong: 'That is not right.' },
     timeUp: 'Time\'s up. Here\'s the story…',
     more: 'Tell me more',
     next: 'Next',

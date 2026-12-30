@@ -21,10 +21,15 @@ import { renderOrder } from './formats/order.js';
 import { renderDoors } from './formats/doors.js';
 import { renderPictures } from './formats/pictures.js';
 import { renderPies } from './formats/pies.js';
+import { renderWhoAmI } from './formats/whoami.js';
+import { renderScript } from './formats/script.js';
+import { renderScene } from './formats/scene.js';
+import { renderPack } from './formats/pack.js';
 import { soundBox, wireSound, revealWords } from './sound.js';
 
 const Q = S.quiz;
-const FORMATS = { choice: renderChoice, myth: renderMyth, map: renderMap, order: renderOrder, doors: renderDoors, pictures: renderPictures, pies: renderPies };
+const FORMATS = { choice: renderChoice, myth: renderMyth, map: renderMap, order: renderOrder, doors: renderDoors, pictures: renderPictures, pies: renderPies,
+  whoami: renderWhoAmI, script: renderScript, scene: renderScene, pack: renderPack };
 const SCHOLAR_SECONDS = 20;
 const AUTO_NEXT_SECONDS = 10; // the next screen starts by itself after this
 
@@ -57,8 +62,7 @@ export function autoAdvance(next, seconds = AUTO_NEXT_SECONDS) {
   let shown = seconds;
   const tick = (now) => {
     if (!next.isConnected) { bar.remove(); return; } // the screen was replaced
-    const paused = document.querySelector('dialog[open]') || soundPlaying()
-      || document.body.classList.contains('samples-open'); // temporary, see samples-tab.js
+    const paused = document.querySelector('dialog[open]') || soundPlaying();
     if (!paused) left -= now - last;
     last = now;
     bar.classList.toggle('paused', !!paused);
@@ -220,7 +224,6 @@ function progressDots(n, total, { factAfter, factNow = false } = {}) {
   return dots.join('');
 }
 
-/** `opts.calm` ({ right, wrong }) asks without sounds, cheers or an automatic Next. */
 export function askQuestion(q, n, total, chapter, opts = {}) {
   return new Promise((resolve) => {
     // Scholar mode keeps every hint back until the answer: the lead-in line, the archive label
@@ -253,13 +256,13 @@ export function askQuestion(q, n, total, chapter, opts = {}) {
     const handle = FORMATS[q.format](q, root.querySelector('.fmt'), ({ correct, picked }) => {
       answered = true;
       stop();
-      if (!opts.calm) playSfx(correct ? 'right' : 'wrong');
+      if (!q.calm) playSfx(correct ? 'right' : 'wrong');
       root.querySelector('.timer').textContent = '';
       const p = addDiscovery(q.id, correct);
       hooks.onSignal('answer', { q, correct });
       root.querySelector('.hud-right').innerHTML = counters() + menuButton();
       wireMenu(root);
-      const feedback = timedOut ? Q.timeUp : opts.calm ? opts.calm[correct ? 'right' : 'wrong'] : correct ? pick(Q.right) : pick(Q.soft);
+      const feedback = timedOut ? Q.timeUp : q.calm ? Q.calm[correct ? 'right' : 'wrong'] : correct ? pick(Q.right) : pick(Q.soft);
       const reveal = root.querySelector('.reveal');
       reveal.innerHTML = `
         <p class="feedback ${correct ? 'good' : 'soft'}">${verdictMark(correct)}<span>${esc(feedback)}</span></p>
@@ -293,7 +296,7 @@ export function askQuestion(q, n, total, chapter, opts = {}) {
       next.focus({ preventScroll: true });
       next.addEventListener('click', (e) => hooks.onSignal('next', { byHand: e.isTrusted }), { once: true });
       next.addEventListener('click', () => resolve({ correct, picked, discoveries: p.discoveries.length }), { once: true });
-      if (!opts.calm) autoAdvance(next);
+      if (!q.calm) autoAdvance(next);
     });
     const startScholar = () => {
       if (q.audio) {

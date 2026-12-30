@@ -15,7 +15,7 @@ import {
   counters, menuButton, wireMenu, quiet, paths,
 } from './screens.js';
 import { devMode } from './dev-mode.js';
-import { CORE_SIZE, OPEN_CHAPTERS, SIDE_STOPS, MILESTONES, TRIP, TRIP_STOP, CALM, T, coreOf, deeperOf } from './road-data.js';
+import { CORE_SIZE, OPEN_CHAPTERS, SIDE_STOPS, MILESTONES, TRIP, TRIP_STOP, T, coreOf, deeperOf } from './road-data.js';
 import { OPTIONS, readOptions, optionsQuery, gateFor, challengeAt, needOf, STRONG, chapterChances, offersEnding, wrongQuestions, openingAnswer, factAfter } from './road-logic.js';
 import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, anyInterest, deeperPlace, endChapter, finishPlace, isCurious, moreSignal, nextSignal, slideSignal, startChapter, suggestsEnding, tripPlace } from './road-nudge.js';
 import { souvenir, stamp, mosaicArt } from './road-souvenirs.js';
@@ -165,7 +165,7 @@ async function ask(ids, chapter, { from = 0, last = true, sub, onStep, fact } = 
   whenAnswered = null;
   for (let n = from; n < ids.length; n++) {
     setHighlights(chapter.id === HIGHLIGHTS.id);
-    const { correct } = await askQuestion(questionById(ids[n]), n, ids.length, chapter, { sub, moreToCome: !last, factAfter: fact, calm: chapter.id === TRIP_STOP.id && CALM.includes(ids[n]) ? T.calm : null });
+    const { correct } = await askQuestion(questionById(ids[n]), n, ids.length, chapter, { sub, moreToCome: !last, factAfter: fact });
     if (correct) right += 1;
     onStep?.(n + 1);
     if (fact && n + 1 === fact) await showDidYouKnow(chapter.id, new Set(), { title: chapter.title, after: fact, total: ids.length });

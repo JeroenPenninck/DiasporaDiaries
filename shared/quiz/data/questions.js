@@ -4,8 +4,9 @@
 // Shared fields
 //   id, chapter, format ('choice' | 'myth' | 'map' | 'order'), difficulty (1 easy, 2 medium, 3 hard)
 //   emblem      decorative line drawing (see ../emblems.js); never presented as a likeness
-//   hook        short kicker above the question
-//   prompt      the question itself
+//   hook        short kicker above the question; Scholar mode hides it, so it only sets the mood
+//   prompt      the question itself, with every fact needed to answer (place, date, who)
+//   calm        true: asked without sounds, cheers or an automatic Next (persecution, the Shoah)
 //   reveal      one line, always shown after answering
 //   more        the "Tell me more" text (in-game overlay)
 //   quote       optional documented words: { text, cite }
@@ -20,6 +21,11 @@
 //   order:  cards [{ text, year }] in the right order; never birth or death cards
 //   pictures: pictures [{ id, src, alt, caption }], answer (index); tiles show pictures only
 //   pies:   options [percentages], answer (index); each option is drawn as a pie chart
+//   whoami: clues [strings, hard to easy], options [names], answer (index)
+//   script: script [[key ids of a word], ...], key [{ id, he, name, la }], ask, options, answer (index)
+//   scene:  scene ('table' | 'house'), items [{ id, label, art }], answer [ids to find]
+//   pack:   items [{ id, label, art, ok, why }]; right when exactly the allowed ones are packed
+//   (drawings for scene and pack: ../scene-art.js)
 //   Any choice question may add a sound: audio { src, note? } and words { lang, button, hide,
 //   heading, headingAfter?, original, english?, credit } (see ../sound.js), so the words can be read
 
@@ -615,7 +621,7 @@ export const QUESTIONS = [
     difficulty: 2,
     emblem: 'book',
     hook: 'Amsterdam, 1626.',
-    prompt: 'Rabbi Menasseh ben Israel founded something new in the city. What?',
+    prompt: 'In 1626 Rabbi Menasseh ben Israel founded something new in Amsterdam. What?',
     options: ['Its first Hebrew printing press', 'The Amsterdam stock exchange', 'A diamond-cutters\' guild'],
     answer: 0,
     reveal: 'Its first Hebrew printing press. Amsterdam went on to become a world centre of Hebrew printing.',
@@ -758,7 +764,7 @@ export const QUESTIONS = [
     difficulty: 2,
     emblem: 'quill',
     hook: 'New Amsterdam, 1654.',
-    prompt: 'What did Governor Peter Stuyvesant want to do with the 23 Jewish refugees?',
+    prompt: 'In 1654, 23 Jewish refugees reached New Amsterdam, today\'s New York. What did Governor Peter Stuyvesant want to do with them?',
     options: ['Send them away', 'Give them land to farm', 'Put them to work on the city wall'],
     answer: 0,
     reveal: 'Send them away. The Dutch West India Company overruled him in 1655.',
@@ -773,7 +779,7 @@ export const QUESTIONS = [
     difficulty: 1,
     emblem: 'lamp',
     hook: 'Still there today.',
-    prompt: 'Shearith Israel, the congregation founded by those refugees, still prays in which tradition?',
+    prompt: 'Shearith Israel, New York\'s oldest Jewish congregation, was founded by refugees who arrived in 1654. In which tradition does it still pray?',
     options: ['Spanish and Portuguese', 'Hasidic', 'Reform'],
     answer: 0,
     reveal: 'Spanish and Portuguese. It is still known as "the Spanish and Portuguese Synagogue".',
@@ -955,6 +961,7 @@ export const QUESTIONS = [
   {
     id: 'sh-sarajevo',
     chapter: 'shoah',
+    calm: true,
     format: 'choice',
     difficulty: 2,
     emblem: 'lamp',
@@ -973,6 +980,7 @@ export const QUESTIONS = [
   {
     id: 'sh-farhud',
     chapter: 'shoah',
+    calm: true,
     format: 'myth',
     difficulty: 2,
     emblem: 'lamp',
@@ -1029,6 +1037,155 @@ export const QUESTIONS = [
       { label: 'Benny Morris, 1948: A History of the First Arab-Israeli War, Yale University Press, 2008, p. 412', notRead: true },
       { label: 'Yaron Harel, "Aleppo Riots (1947)", Encyclopedia of Jews in the Islamic World, Brill, 2010', url: 'https://referenceworks.brill.com/display/entries/EJIO/SIM-0001240.xml', notRead: true },
       { label: 'Daniel Pipes, Greater Syria: The History of an Ambition, Oxford University Press, 1990, p. 57', notRead: true },
+    ],
+  },
+  // ---------------------------------------------------------------- Sepharad before 1492
+  {
+    id: 'se-nagid',
+    chapter: 'sepharad',
+    format: 'whoami',
+    difficulty: 2,
+    emblem: 'quill',
+    hook: 'One life, five clues.',
+    prompt: 'Who is this figure from medieval Spain? The clues go from hard to easy.',
+    clues: [
+      'He grew up in Córdoba and fled the city as a young man, in a time of war.',
+      'In Málaga, a 12th-century historian tells us, he kept a small shop and wrote letters for a maidservant.',
+      'He wrote poems in Hebrew, some of them about battles.',
+      'He rose to vizier, chief minister, of a Muslim king.',
+      'That king ruled Granada, and this rabbi and poet went out with its army.',
+    ],
+    options: ['Samuel ibn Naghrillah', 'Maimonides', 'Judah Halevi', 'Hasdai ibn Shaprut'],
+    answer: 0,
+    reveal: 'Samuel ibn Naghrillah (993 to about 1056), known as Samuel ha-Nagid: refugee, shopkeeper, Hebrew poet and vizier of Granada.',
+    more: 'He left Córdoba in 1013, when Berber troops took the city. The story of the shop comes from Abraham ibn Daud, who wrote in 1161: the letters he wrote for a maidservant reached her master, a high official of Granada, who was struck by his Arabic. From there he rose at court. The Jews of Spain gave him the title nagid, "prince". The Encyclopaedia Judaica counts leading Granada\'s army among his tasks; much of what we know about those campaigns comes from his own poems.\nThe others: Maimonides also left Córdoba as a young man, but became a physician in Egypt. Judah Halevi was a poet, not a minister. Hasdai ibn Shaprut served the caliph in Córdoba itself, a century earlier.',
+    route: ['cordoba', 'malaga', 'granada'],
+    source: [
+      { label: 'Encyclopaedia Judaica, "Samuel ha-Nagid", via Encyclopedia.com', url: 'https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/samuel-ha-nagid' },
+      { label: 'Abraham ibn Daud, Sefer ha-Kabbalah (1161), in Jacob Marcus, The Jew in the Medieval World (1938), Medieval Sourcebook', url: 'https://sourcebooks.fordham.edu/source/ha-nagid.asp' },
+      { label: 'David Goldstein (ed.), Hebrew Poems from Spain, Liverpool University Press, 2007, pp. 31–60 (summary read)', url: 'https://doi.org/10.3828/liverpool/9781904113669.003.0005' },
+    ],
+  },
+  {
+    id: 'se-intruder',
+    chapter: 'sepharad',
+    format: 'scene',
+    scene: 'table',
+    difficulty: 1,
+    emblem: 'fish',
+    hook: 'Dinner is served.',
+    prompt: 'This is a dinner table in Córdoba, around the year 1100. One thing on it cannot be there. Which?',
+    items: [
+      { id: 'aubergine', label: 'Aubergine', art: 'aubergine' },
+      { id: 'pomegranate', label: 'Pomegranate', art: 'pomegranate' },
+      { id: 'chickpeas', label: 'Chickpeas', art: 'chickpeas' },
+      { id: 'olives', label: 'Olives', art: 'olives' },
+      { id: 'bread', label: 'Bread', art: 'bread' },
+      { id: 'tomato', label: 'Tomato', art: 'tomato' },
+    ],
+    answer: ['tomato'],
+    reveal: 'The tomato. It comes from the Americas, and the first known description of one in Europe dates from 1544, after the Jews had been expelled from Spain.',
+    more: 'The Jews of Sepharad never knew the tomato, or any other food from the Americas, before 1492. The aubergine is the surprise in the other direction: it came from Asia, was spread by the Arabs, and is mentioned in the Calendar of Córdoba in the 900s. When the Italian botanist Matthioli first described a tomato in 1544, he thought it was a kind of aubergine.',
+    route: [],
+    source: [
+      { label: 'Tinde van Andel et al., "Sixteenth-century tomatoes in Europe", PeerJ 10 (2022)', url: 'https://peerj.com/articles/12790/' },
+      { label: 'Jordi Salas-Salvadó et al., "Diet and dietetics in al-Andalus", British Journal of Nutrition 96 (2006)', url: 'https://www.cambridge.org/core/services/aop-cambridge-core/content/view/2F1AA124E7A29DC31FAE5642062E947A/S0007114506002443a.pdf/diet_and_dietetics_in_alandalus.pdf' },
+      { label: 'Spanish Ministry of Agriculture library, on crops brought to al-Andalus (aubergine in the Calendar of Córdoba)', url: 'https://www.mapa.gob.es/ministerio/pags/biblioteca/fondo/pdf/10281_7.pdf' },
+    ],
+  },
+
+  // ---------------------------------------------------------------- The Ottoman refuge
+  {
+    id: 'ot-script',
+    chapter: 'ottoman',
+    format: 'script',
+    difficulty: 2,
+    emblem: 'scroll',
+    hook: 'You can read more than you think.',
+    prompt: 'This is the name of a newspaper from Istanbul. Decode it, from right to left.',
+    script: [['e', 'l'], ['t', 'ie', 'm', 'p', 'o']],
+    key: [
+      { id: 'e', he: 'אי', name: 'alef yod', la: 'e' },
+      { id: 'l', he: 'ל', name: 'lamed', la: 'l' },
+      { id: 't', he: 'ט', name: 'tet', la: 't' },
+      { id: 'ie', he: 'יי', name: 'double yod', la: 'ie' },
+      { id: 'm', he: 'מ', name: 'mem', la: 'm' },
+      { id: 'p', he: 'פ', name: 'pe', la: 'p' },
+      { id: 'o', he: 'ו', name: 'vav', la: 'o' },
+      { id: 'r', he: 'ר', name: 'resh', la: 'r' },
+      { id: 's', he: 'ס', name: 'samekh', la: 's' },
+    ],
+    ask: 'You are reading Spanish, in Hebrew letters. What does "El tiempo" mean?',
+    options: ['The time', 'The temple', 'The road'],
+    answer: 0,
+    reveal: 'El Tiempo, "The Time". The letters are Hebrew, but the language is Ladino, the Spanish that the exiles took with them.',
+    more: 'El Tiempo was printed in Istanbul from 1872 to 1930, more than four centuries after the expulsion from Spain. The University of Washington calls it the first and longest-running Ladino newspaper of Istanbul. For centuries Ladino was printed in Hebrew letters; today it is mostly written in Latin ones. The key here is simplified: some letters stand for more than one sound, so vav can be o or u.',
+    route: ['constantinople'],
+    source: [
+      { label: 'University of Washington, Sephardic Studies Digital Collection, "El Tiempo" (1900–1901)', url: 'https://digitalcollections.lib.washington.edu/digital/collection/p16786coll3/id/21629/' },
+      { label: 'University of Michigan, Feuilleton Project, "El Tiempo" (title in Hebrew letters)', url: 'https://feuilleton.judaic.lsa.umich.edu/s/below-the-line/item/324' },
+      { label: 'Library of Congress, Ladino romanization table', url: 'https://loc.gov/catdir/cpso/romanization/ladino-2005.pdf' },
+    ],
+  },
+
+  // ---------------------------------------------------------------- Convert or leave
+  {
+    id: 'ex-suspicion',
+    chapter: 'expulsion',
+    format: 'scene',
+    scene: 'house',
+    calm: true,
+    difficulty: 2,
+    emblem: 'scales',
+    hook: 'Ordinary habits, dangerous signs.',
+    prompt: 'Toledo, in the 1600s. The Inquisition reads out a list of signs of secret Jewish practice that neighbours must report. Which three things in this converso home were on it?',
+    items: [
+      { id: 'cloth', label: 'A clean tablecloth on Saturday', art: 'tablecloth' },
+      { id: 'shirt', label: 'A clean shirt on Saturday', art: 'shirt' },
+      { id: 'hand', label: 'A hand on a child\'s head, without the sign of the cross', art: 'blessing' },
+      { id: 'crucifix', label: 'A crucifix on the wall', art: 'crucifix' },
+      { id: 'ham', label: 'A ham in the kitchen', art: 'ham' },
+      { id: 'guitar', label: 'A guitar', art: 'guitar' },
+    ],
+    answer: ['cloth', 'shirt', 'hand'],
+    reveal: 'A clean cloth, a clean shirt and a father\'s blessing. Ordinary habits like these could bring a family before the Inquisition.',
+    more: 'The list was called an Edict of Faith and was read out in public. This one, from the Inquisition of Toledo, names clean shirts, clean tablecloths and clean sheets in honour of the Sabbath, not lighting a fire from Friday evening, fasting on the day of Esther, and parents who lay a hand on their children\'s heads without making the sign of the cross. Whoever knew of such things and kept silent risked excommunication. Other edicts, such as that of Valencia in 1512, had similar lists.',
+    quote: {
+      text: '…poniendo los padres a los hijos la mano sobre la cabeza, sin los santiguar… (parents laying a hand on their children\'s heads, without making the sign of the cross over them)',
+      cite: 'Edict of Faith, Inquisition of Toledo, 17th century; our own translation',
+    },
+    route: ['toledo'],
+    source: [
+      { label: 'Juan Carlos Galende Díaz, "Documentación inquisitorial: el edicto de fe", Acta historica et archaeologica mediaevalia (text of the edict: Archivo Histórico Nacional, Inquisición, leg. 251, exp. 4)', url: 'https://www.raco.cat/index.php/ActaHistorica/article/download/188913/254907/0' },
+    ],
+  },
+
+  // ---------------------------------------------------------------- 1948 and after
+  {
+    id: 'af-suitcase',
+    chapter: 'after1948',
+    format: 'pack',
+    calm: true,
+    difficulty: 2,
+    emblem: 'key',
+    hook: 'One way, no return.',
+    prompt: 'Egypt, November 1956. After the Suez Crisis, thousands of Jews are being forced out. Pack only what the first of them were allowed to take.',
+    items: [
+      { id: 'clothes', label: 'Clothes, in one suitcase', art: 'clothes', ok: true, why: 'Allowed' },
+      { id: 'cash', label: 'Twenty Egyptian pounds', art: 'notes', ok: true, why: 'Allowed' },
+      { id: 'jewels', label: 'Your mother\'s jewellery', art: 'jewellery', ok: false, why: 'Taken at customs' },
+      { id: 'savings', label: 'Your savings from the bank', art: 'savings', ok: false, why: 'Blocked' },
+      { id: 'second', label: 'A second suitcase', art: 'suitcase', ok: false, why: 'Not at first' },
+    ],
+    reveal: 'One suitcase and twenty Egyptian pounds. Customs officers searched for anything of value.',
+    more: 'After Britain, France and Israel attacked Egypt in the autumn of 1956, Jews were arrested, expelled or pressed to leave "voluntarily", and had to give up all claims against Egypt. Between 23,000 and 25,000 of about 45,000 left by the end of June 1957, according to historian Michael Laskier. The rules changed and were not applied to everyone in the same way: early in 1957 it became 100 pounds and two suitcases, and some people later remembered being allowed only ten pounds, or a little gold.\nThe rules of 1492 sound familiar: Spain let its Jews take their goods, but no gold, silver or coined money.',
+    route: [],
+    source: [
+      { label: 'American Jewish Committee, The Plight of the Jews in Egypt (fact sheet, 1957)', url: 'https://hsje.org/Egypt/the_plight_of_%20jews_in_egypt.pdf' },
+      { label: 'Michael M. Laskier, "Egyptian Jewry under the Nasser Regime, 1956–70", Middle Eastern Studies (1995)', url: 'https://www.hsje.org/Egypt/EGYPTIAN_JEWRY_UNDER_THE_NASSER_%20REGIME_1956-70..pdf' },
+      { label: 'Lyn Julius, "The Suez Crisis and the Jews of Egypt", Fathom (2017)', url: 'https://fathomjournal.org/the-suez-crisis-and-the-jews-of-egypt/' },
+      { label: 'Racheline Barda, talk on the Jews of Egypt who went to Australia, Sydney Jewish Museum (2006)', url: 'https://hsje.org/pdf/THE%20SECOND%E2%80%99%20EXODUS%20OF%20THE%20JEWS%20OF%20EGYPT%201948-1967.pdf' },
+      { label: 'The Edict of Expulsion (1492), translated by Edward Peters', url: 'http://www.sephardicstudies.org/decree.html' },
     ],
   },
 ].map((q) => ({ status: 'draft', ...q }));

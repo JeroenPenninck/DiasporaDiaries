@@ -4,6 +4,7 @@ import { QUESTIONS, EASY_OPENER, OPENERS, OPENINGS, FIRST_ROUND, questionById, q
 import { CHAPTERS } from '../shared/quiz/data/chapters.js';
 import { DID_YOU_KNOW } from '../shared/quiz/data/didyouknow.js';
 import { EMBLEM_NAMES } from '../shared/quiz/emblems.js';
+import { SCENE_ART } from '../shared/quiz/scene-art.js';
 import { PLACES } from '../shared/data/places.js';
 import { nextLevel, pickNext, needsVariety, planRound, FOLLOW, ROUND_SIZE } from '../shared/quiz/adaptive.js';
 
@@ -48,11 +49,23 @@ test('each format carries what it needs', () => {
     } else if (q.format === 'doors') {
       assert.equal(q.doors.length, 3, q.id);
       q.doors.forEach((d) => assert.ok(questionById(d.id) && d.label && EMBLEM_NAMES.includes(d.emblem), `${q.id} door ${d.id}`));
+    } else if (q.format === 'whoami') {
+      assert.ok(q.clues.length >= 3 && q.options.length === 4 && q.options[q.answer], q.id);
+    } else if (q.format === 'script') {
+      q.script.flat().forEach((id) => assert.ok(q.key.some((k) => k.id === id), `${q.id}: ${id} not in the key`));
+      assert.ok(q.ask && q.options[q.answer], q.id);
+    } else if (q.format === 'scene') {
+      assert.ok(q.answer.length && q.answer.length < q.items.length, q.id);
+      q.answer.forEach((id) => assert.ok(q.items.some((it) => it.id === id), `${q.id}: ${id}`));
+    } else if (q.format === 'pack') {
+      assert.ok(q.items.some((it) => it.ok) && q.items.some((it) => !it.ok), q.id);
+      q.items.forEach((it) => assert.ok(it.why, `${q.id}: ${it.id} says why`));
     } else if (q.format === 'pictures' || q.format === 'pies') {
       assert.ok(Number.isInteger(q.answer), q.id); // checked in detail by the pictures, pies and sound test
     } else {
       assert.fail(`${q.id} unknown format ${q.format}`);
     }
+    (q.items || []).forEach((it) => assert.ok(SCENE_ART.includes(it.art), `${q.id}: no drawing ${it.art}`));
     if (q.photos) {
       assert.equal(q.photos.length, 4, `${q.id}: photos come as a 2x2 grid`);
       assert.equal(q.photoNames?.length, q.photos.length, `${q.id}: a name per photo`);
@@ -309,4 +322,11 @@ test('no question or factoid cites Wikipedia or Wiktionary', () => {
       assert.doesNotMatch(`${s.label} ${s.url || ''}`, /wikipedia|wiktionary/i, `${item.id} cites ${s.label}`);
     });
   }
+});
+
+test('the script puzzle spells the newspaper\'s real title', () => {
+  const q = questionById('ot-script');
+  const read = (part) => q.script.map((w) => w.map((id) => q.key.find((k) => k.id === id)[part]).join('')).join(' ');
+  assert.equal(read('he'), 'איל טיימפו');
+  assert.equal(read('la'), 'el tiempo');
 });
