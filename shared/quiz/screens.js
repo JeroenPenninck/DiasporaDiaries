@@ -57,7 +57,8 @@ export function autoAdvance(next, seconds = AUTO_NEXT_SECONDS) {
   let shown = seconds;
   const tick = (now) => {
     if (!next.isConnected) { bar.remove(); return; } // the screen was replaced
-    const paused = document.querySelector('dialog[open]') || soundPlaying();
+    const paused = document.querySelector('dialog[open]') || soundPlaying()
+      || document.body.classList.contains('samples-open'); // temporary, see samples-tab.js
     if (!paused) left -= now - last;
     last = now;
     bar.classList.toggle('paused', !!paused);

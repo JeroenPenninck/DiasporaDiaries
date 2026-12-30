@@ -45,6 +45,7 @@ export function startTimer(target, seconds, onEnd) {
   let left = seconds;
   target.textContent = `${left}s`;
   const id = setInterval(() => {
+    if (document.body.classList.contains('samples-open')) return; // temporary, see quiz/samples-tab.js
     left -= 1;
     target.textContent = `${Math.max(left, 0)}s`;
     if (left <= 0) {
