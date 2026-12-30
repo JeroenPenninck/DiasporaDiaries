@@ -67,6 +67,41 @@ export const QUESTION_CLASSIFICATION = {
   // Emigration and the Shoah
   'sh-sarajevo': { label: 'Eastern Sephardi' }, // Sephardi community in Ottoman lands since the 1500s
   'sh-farhud': { label: 'Mizrahi Sephardi' }, // the Jews of Baghdad
+  'it-coral': { label: 'Western Sephardi' }, // Livorno
+  'it-livorno': { label: 'Western Sephardi' },
+  'it-gracia': { label: 'Iberian Sephardi', archive: 12 },
+  'it-montefiore': { label: 'Western Sephardi', archive: 30 },
+  'ot-cloth': { label: 'Eastern Sephardi' },
+  'ot-sevi': { label: 'Eastern Sephardi', archive: 521 },
+  'ot-karo': { label: 'Eastern Sephardi' }, // Safed
+  'ot-nasi': { label: 'Iberian Sephardi', archive: 245 },
+  'ot-eskenazi': { label: 'Eastern Sephardi', archive: 503 },
+  'd-mendoza': { label: 'Western Sephardi', archive: 174 },
+  'd-pereira': { label: 'Iberian Sephardi', archive: 180 },
+  'n-carvalho': { label: 'Western Sephardi', archive: 177 },
+  'e-geniza': { label: 'Mizrahi Sephardi' }, // the old community of Cairo
+  'e-fez': { label: 'North African Sephardi' },
+  'e-pallache': { label: 'North African Sephardi', archive: 14 },
+  'e-music': { label: 'Mizrahi Sephardi' }, // the Jews of Baghdad
+  'e-amazon': { label: 'North African Sephardi', archive: 622 }, // Bento Aflalo, one of these traders
+  'e-sassoon': { label: 'Mizrahi Sephardi', archive: 175 },
+  'sh-america': { label: 'Eastern Sephardi', archive: 26 }, // Moise Gadol's newspaper
+  'sh-rhodes': { label: 'Eastern Sephardi' },
+  'sh-montalcini': { label: 'Western Sephardi', archive: 457 },
+  // 1948 and after
+  'af-ezra': { label: 'Mizrahi Sephardi' }, // the Jews of Iraq
+  'af-algeria': { label: 'North African Sephardi' },
+  'af-miami': { label: 'Eastern Sephardi' }, // Cuban families from Ottoman cities
+  'af-montreal': { label: 'North African Sephardi' },
+  'af-canetti': { label: 'Eastern Sephardi', archive: 433 },
+  'af-navon': { label: 'Eastern Sephardi', archive: 249 },
+  'af-cassin': { label: 'Western Sephardi', archive: 456 },
+  // Sephardim today
+  'to-bourla': { label: 'Eastern Sephardi' },
+  'to-academy': { label: 'Eastern Sephardi' }, // Ladino
+  'to-modiano': { label: 'Eastern Sephardi', archive: 395 },
+  'to-mimouna': { label: 'North African Sephardi' },
+  'to-haroche': { label: 'North African Sephardi', archive: 458 },
   // North Africa & the Middle East
   'e-tripoli': { label: 'North African Sephardi' }, // the Jews of Libya
   'e-aleppo': { label: 'Mizrahi Sephardi' }, // both Sephardi and Mizrahi roots; see the question

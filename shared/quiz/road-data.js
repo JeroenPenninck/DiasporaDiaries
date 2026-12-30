@@ -8,6 +8,12 @@ export const CORE_SIZE = 5;
 /** The core questions of the chapters with more than five, in story order. A provisional choice. */
 export const CORE = {
   dutch: ['d-amsterdam', 'd-rembrandt', 'd-cherem', 'd-london', 'd-bevis'],
+  italy: ['it-ghetto', 'it-ferrara', 'it-ancona', 'it-livorno', 'it-coral'],
+  ottoman: ['h-ottoman', 'ot-cloth', 'ot-sevi', 'ot-script', 'h-salonica'],
+  east: ['e-geniza', 'e-fez', 'e-pallache', 'e-music', 'e-aleppo'],
+  shoah: ['sh-america', 'sh-sarajevo', 'sh-haggadah', 'sh-farhud', 'sh-rhodes'],
+  after1948: ['af-ezra', 'af-suitcase', 'af-algeria', 'af-miami', 'af-panthers'],
+  today: ['to-king', 'to-castrillo', 'h-citizenship', 'to-dna', 'to-bourla'],
   newworld: ['n-1654', 'n-stuyvesant', 'n-curacao', 'n-newport', 'n-washington'],
 };
 
