@@ -230,6 +230,7 @@ function showOpeningEnd(ids) {
       <div class="end-stamp">${stamp(HIGHLIGHTS, { perfect: rightIn(ids) === ids.length })}</div>
       <h1 data-autofocus>${esc(HIGHLIGHTS.title)}</h1>
       ${stars(ids)}
+      <p class="total-score" aria-hidden="true">${rightIn(ids)}/${ids.length}</p>
       <div class="end-actions stack">${button('road', T.seeRoad, true)}</div>
     </article>`);
   wire(root, { road: toRoad });
