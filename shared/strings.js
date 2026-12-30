@@ -246,6 +246,8 @@ export const S = {
     menu: 'Menu',
     scholar: 'Scholar mode',
     scholarNote: '20-second timer, no hints',
+    dev: 'Developer mode',
+    devNote: 'For testing: try the new version and its options.',
     switchOn: 'On',
     switchOff: 'Off',
     noTimeLimit: 'No time limit on sound questions',

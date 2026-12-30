@@ -1,4 +1,4 @@
-// Content of the road prototype (index.html?dev=new): which questions are a chapter's core, the
+// Content of the road prototype (see start.js): which questions are a chapter's core, the
 // placeholders for chapters that are still short, the side stops and the prototype's own texts.
 import { CHAPTERS } from './data/chapters.js';
 import { questionById, questionsFor } from './data/questions.js';

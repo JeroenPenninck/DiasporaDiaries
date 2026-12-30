@@ -4,15 +4,11 @@
   <meta charset="utf-8">
   <meta name="robots" content="noindex">
   <title>Diaspora Diaries</title>
-  <!-- The new version moved to the front page, behind the developer switch; this keeps older links working. -->
-  <script>
-    const q = new URLSearchParams(location.search);
-    q.set('dev', 'new');
-    location.replace('index.html?' + q);
-  </script>
-  <meta http-equiv="refresh" content="0; url=index.html?dev=new">
+  <!-- The new version moved to the front page: Developer mode in the menu. This keeps older links working. -->
+  <script>location.replace('index.html' + location.search);</script>
+  <meta http-equiv="refresh" content="0; url=index.html">
 </head>
 <body>
-  <p><a href="index.html?dev=new">Diaspora Diaries, new version</a></p>
+  <p><a href="index.html">Diaspora Diaries</a></p>
 </body>
 </html>

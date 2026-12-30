@@ -1,25 +1,14 @@
-// Starts the game on the front page. A developer can switch between the game as players see it and
-// the new version with the road, on the same page:
-//   index.html?dev       shows the switch and remembers it in this browser
-//   index.html?dev=new   the same, with the new version on (?dev=old: off)
-//   index.html?dev=off   hides the switch again
-// Without it nothing changes: every other visitor gets the game. Each version keeps its own progress.
-import { devMode } from './dev-mode.js';
+// Starts the game on the front page. With Developer mode on (in the menu, see dev-mode.js) a button
+// switches to the new version with the road, on the same page. Each version keeps its own progress.
+import { devAllowed, devMode, setDevMode } from './dev-mode.js';
 
-const KEY = 'dd.dev';
-const params = new URLSearchParams(location.search);
-let kept = null;
-try { kept = localStorage.getItem(KEY); } catch { /* no storage: the address decides */ }
-const mode = params.has('embed') ? null : devMode(params.get('dev'), kept);
-const keep = (value) => {
-  try { if (value) localStorage.setItem(KEY, value); else localStorage.removeItem(KEY); } catch { /* not kept */ }
-};
-if (params.has('dev')) keep(mode);
+const isNew = devAllowed() && devMode() === 'new';
+let panel = document.body;
 
-if (mode === 'new') {
+if (isNew) {
   document.title += ' (new version)';
   document.body.classList.add('road-page');
-  const panel = document.createElement('aside');
+  panel = document.createElement('aside');
   panel.className = 'proto';
   panel.id = 'proto';
   panel.setAttribute('aria-label', 'Developer options');
@@ -33,27 +22,35 @@ if (mode === 'new') {
     document.head.append(css);
   });
   await import('./road-demo.js');
-  panel.append(toggle(true));
-} else {
-  await import('./main.js');
-  if (mode === 'old') document.body.append(toggle(false));
-}
+} else await import('./main.js');
 
 /** Plain on purpose, so it never passes for a part of the game. */
-function toggle(on) {
+function versionButton() {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'dev-switch';
   b.setAttribute('role', 'switch');
-  b.setAttribute('aria-checked', String(on));
-  b.textContent = `New version: ${on ? 'on' : 'off'}`;
-  b.style.cssText = `font: 14px/1.4 system-ui, sans-serif; color: ${on ? '#fff' : '#16181d'}; background: ${on ? '#1a5fd0' : '#fff'};
+  b.setAttribute('aria-checked', String(isNew));
+  b.textContent = `New version: ${isNew ? 'on' : 'off'}`;
+  b.style.cssText = `font: 14px/1.4 system-ui, sans-serif; color: ${isNew ? '#fff' : '#16181d'}; background: ${isNew ? '#1a5fd0' : '#fff'};
     border: 1px solid #70757f; border-radius: .4rem; padding: .45rem .7rem; cursor: pointer; align-self: flex-start;
-    ${on ? '' : 'position: fixed; left: .6rem; bottom: 1.1rem; z-index: 30;'}`;
-  b.addEventListener('click', () => {
-    const next = on ? 'old' : 'new';
-    keep(next);
-    location.href = `${location.pathname}?dev=${next}`;
-  });
+    ${isNew ? '' : 'position: fixed; left: .6rem; bottom: 1.1rem; z-index: 30;'}`;
+  b.addEventListener('click', () => restart(isNew ? 'old' : 'new'));
   return b;
 }
+
+function restart(mode) {
+  setDevMode(mode);
+  location.href = location.pathname;
+}
+
+const button = versionButton();
+if (devAllowed() && devMode()) panel.append(button);
+
+document.addEventListener('change', (e) => {
+  if (e.target.name !== 'dev') return;
+  // Off means back to the game that everyone gets.
+  if (!e.target.checked && isNew) { restart(null); return; }
+  setDevMode(e.target.checked ? 'old' : null);
+  if (e.target.checked) panel.append(button); else button.remove();
+});

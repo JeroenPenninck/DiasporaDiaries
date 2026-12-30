@@ -25,9 +25,9 @@ All 42 questions (6 of them for chapters that are not yet playable) and 6 "Did y
 - **Interface text:** all wording is in `shared/strings.js` (the `quiz` section), ready for translation.
 
 ## The new version with the road (prototype)
-`index.html?dev` shows a developer switch, "New version", at the bottom left and remembers it in that browser; `?dev=off` hides it again. Other visitors only ever get the game. `shared/quiz/start.js` starts the right version; `road.html` redirects to the new one.
+Developer mode, a switch in the game's menu, shows a button "New version" at the bottom left and remembers it in that browser. Without it everyone gets the game. `shared/quiz/start.js` starts the right version.
 
-The new version tries out one coherent route through the game: both "Who Knew?" rounds, then a road of ten chapters with five core questions each, side stops that open by a challenge, a short trip, a Challenge mode with gates, and an ending with a souvenir after any number of chapters. The undecided choices are switches in the "Prototype options" panel and in the address, e.g. `index.html?dev=new&souvenir=map&time=ask`. The panel can also jump ahead and reset. Progress is kept under its own key (`dd.road-demo.v1`), apart from the real game. Missing questions are labelled placeholders.
+The new version tries out one coherent route through the game: both "Who Knew?" rounds, then a road of ten chapters with five core questions each, side stops that open by a challenge, a short trip, a Challenge mode with gates, and an ending with a souvenir after any number of chapters. The undecided choices are switches in the "Prototype options" panel and in the address, e.g. `index.html?souvenir=map&time=ask`. The panel can also jump ahead and reset. Progress is kept under its own key (`dd.road-demo.v1`), apart from the real game. Missing questions are labelled placeholders.
 
 - `shared/quiz/road-demo.js`: the flow; `road-logic.js`: options, gates, challenges, missed questions, the place of "Did you know?"
 - `shared/quiz/road-nudge.js`: the quiet nudge, with all its weights at the top

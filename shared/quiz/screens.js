@@ -13,6 +13,7 @@ import { imageFor, cardImageFor, imageByKey } from './data/images.js';
 import { classificationFor } from './data/classifications.js';
 import { getProgress, update, addDiscovery, markOpened } from './progress.js';
 import { play as playSfx } from './sfx.js';
+import { devAllowed, devMode } from './dev-mode.js';
 import { renderChoice } from './formats/choice.js';
 import { renderMyth } from './formats/myth.js';
 import { renderMap } from './formats/map.js';
@@ -382,7 +383,7 @@ function openMenu() {
   const p = getProgress();
   const d = dialog(`
     <h2>${esc(Q.menu)}</h2>
-    <div class="switches">${toggle('scholar', p.scholar, Q.scholar, Q.scholarNote)}${toggle('sfx', p.sfx !== false, Q.sfx)}</div>
+    <div class="switches">${toggle('scholar', p.scholar, Q.scholar, Q.scholarNote)}${toggle('sfx', p.sfx !== false, Q.sfx)}${devAllowed() ? toggle('dev', Boolean(devMode()), Q.dev, Q.devNote) : ''}</div>
     <div class="menu-links">
       <button type="button" class="btn ghost" data-go="journal">${esc(Q.journal)}</button>
       ${p.introSeen ? `<button type="button" class="btn ghost" data-go="map">${esc(Q.chooseChapter)}</button>` : ''}
