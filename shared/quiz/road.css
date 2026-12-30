@@ -107,8 +107,8 @@ body.quiz .end-actions .btn { margin-right: 0; }
 @keyframes stamp-down { from { transform: rotate(-7deg) scale(1.7); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .end-stamp .stamp-mark { animation: none; } }
 .stars-line, .diary-foot { overflow-wrap: anywhere; } /* a long row of stars wraps */
-/* ten stars are too many to count at a glance; screen readers get the same from the stars */
-.total-score { font-size: 2rem; line-height: 1.1; margin: 0 0 .4rem; color: var(--terracotta-text); }
+.total-score { font-size: 1.6rem; line-height: 1.1; margin: -.3rem 0 .8rem; color: var(--terracotta-text); }
+.opening-end .total-score { font-size: 2rem; margin: 0 0 .4rem; }
 @media (max-width: 24rem) { .opening-end .stars-line { font-size: 1.3rem; letter-spacing: .08em; } }
 .end-card .note { color: var(--ink-soft); font-size: .9rem; margin: 0 0 .6rem; }
 .second-offer { background: var(--parchment-dark); border-radius: .7rem; padding: .7rem 1rem; margin: 0 0 .8rem; }

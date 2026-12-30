@@ -130,7 +130,7 @@ export const T = {
   askShortNote: 'One or two chapters, then your souvenir.',
   askLong: 'I have time',
   askLongNote: 'The whole road, at your own pace.',
-  // chapter end: the stars say it all (user, 2026-12-28)
+  // chapter end: no sentences, only the stars and the score (user, 2026-12-28 and 2026-12-30)
   finishHere: 'Finish here',
   finishNote: 'You get your souvenir now. The road stays open.',
   toEnding: 'See your souvenir',

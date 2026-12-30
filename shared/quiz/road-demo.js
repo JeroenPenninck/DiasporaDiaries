@@ -229,8 +229,7 @@ function showOpeningEnd(ids) {
     <article class="end-card">
       <div class="end-stamp">${stamp(HIGHLIGHTS, { perfect: rightIn(ids) === ids.length })}</div>
       <h1 data-autofocus>${esc(HIGHLIGHTS.title)}</h1>
-      ${stars(ids)}
-      <p class="total-score" aria-hidden="true">${rightIn(ids)}/${ids.length}</p>
+      ${stars(ids)}${score(ids)}
       <div class="end-actions stack">${button('road', T.seeRoad, true)}</div>
     </article>`);
   wire(root, { road: toRoad });
@@ -430,6 +429,8 @@ function finishChapter(id) {
 const rightIn = (ids) => ids.filter((id) => answers()[id]).length;
 /** One star per question, filled when the answer was right. The words are for screen readers. */
 const stars = (ids, cls = 'stars-line') => `<p class="${cls}" role="img" aria-label="${esc(t(T.right, { k: rightIn(ids), total: ids.length }))}">${ids.map((id) => (answers()[id] ? '★' : '☆')).join('')}</p>`;
+/** The same as a number, at the end of every round (user, 2026-12-30). The stars already say it to screen readers. */
+const score = (ids) => `<p class="total-score" aria-hidden="true">${rightIn(ids)}/${ids.length}</p>`;
 /** Every question answered so far, in the order of the game; placeholders included. */
 const met = () => Object.keys(answers());
 
@@ -469,7 +470,7 @@ function showChapterEnd(id) {
     <article class="end-card">
       <div class="end-stamp">${stamp(chapter, { perfect: k === ids.length })}</div>
       <h1 data-autofocus>${esc(chapter.title)}</h1>
-      ${stars(ids)}
+      ${stars(ids)}${score(ids)}
       ${again.length ? `<div class="second-offer"><p>${esc(again.length === 1 ? offer[0] : t(offer[1], { n: again.length }))}</p>${button('again', T.second)}</div>` : ''}
       ${news.length ? `<div class="second-offer"><p>${esc(T.sideNews)}</p>${button('side', T.sidePlay)}</div>` : ''}
       ${offered ? `<div class="second-offer"><p>${esc(t(T.challengeOffer, { need: GATE.need, total: CORE_SIZE }))}</p>${button('challenge', T.challengeOn)}</div>` : ''}
@@ -536,7 +537,7 @@ function showResult(title, text, ids, left = [], then = showRoad) {
       <div class="end-rosette">${rosette()}</div>
       <h1 data-autofocus>${esc(title)}</h1>
       ${text ? `<p class="summary">${esc(text)}</p>` : ''}
-      ${stars(ids)}
+      ${stars(ids)}${score(ids)}
       <div class="end-map"></div>
       <div class="end-actions stack">
         ${left.length ? button('again', T.secondAgain, true) : ''}
