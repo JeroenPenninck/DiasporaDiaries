@@ -314,3 +314,15 @@ test('mosaic: a place for every story of the game, and a tile never moves', asyn
   assert.deepEqual(ids({ c: true, e: false, a: false }), ['c', 'a', null, 'e', null]);
   assert.deepEqual(mosaicTiles(plan, { c: true, a: false }).map((x) => x.right), [true, false, false, false, false]);
 });
+
+test('front page: only a developer ever gets the switch or the new version', async () => {
+  const { devMode } = await import('../shared/quiz/dev-mode.js');
+  assert.equal(devMode(null, null), null, 'an ordinary visitor');
+  assert.equal(devMode('', null), 'old', '?dev shows the switch, with the game as it is');
+  assert.equal(devMode('', 'new'), 'new', '?dev keeps the version that was on');
+  assert.equal(devMode('new', null), 'new');
+  assert.equal(devMode('old', 'new'), 'old');
+  assert.equal(devMode(null, 'new'), 'new', 'remembered');
+  assert.equal(devMode('off', 'new'), null);
+  assert.equal(devMode(null, 'nonsense'), null);
+});

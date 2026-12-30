@@ -1,4 +1,4 @@
-// Prototype of the game's road (road.html): the real questions and screens in a new order, with the
+// Prototype of the game's road (index.html?dev=new, see start.js): the real questions and screens in a new order, with the
 // undecided choices as switches. Not linked from the game; progress is kept under its own key.
 // Flow: Who Knew? round 1 → slides → Who Knew? round 2 → the road → chapters of five, or a short
 // trip → an ending with a souvenir, after any number of chapters. Side stops open by a challenge.
@@ -801,7 +801,7 @@ function drawPanel() {
   }));
   proto.querySelectorAll(Object.keys(OPTIONS).map((k) => `select[name="${k}"]`).join()).forEach((s) => s.addEventListener('change', () => {
     options = { ...options, [s.name]: s.value };
-    history.replaceState(null, '', optionsQuery(options) + (params.has('open') ? `&open=${encodeURIComponent(params.get('open'))}` : ''));
+    history.replaceState(null, '', `${optionsQuery(options)}&dev=new` + (params.has('open') ? `&open=${encodeURIComponent(params.get('open'))}` : ''));
     redraw?.();
     s.focus({ preventScroll: true });
     drawNudge();
@@ -881,7 +881,7 @@ const jumps = {
     showEnding();
   },
   async link() {
-    const url = location.origin + location.pathname + optionsQuery(options);
+    const url = location.origin + location.pathname + optionsQuery(options) + '&dev=new';
     const note = proto.querySelector('.proto-note');
     try { await navigator.clipboard.writeText(url); note.textContent = 'Link copied.'; } catch { note.textContent = url; }
   },

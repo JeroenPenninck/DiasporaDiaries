@@ -24,8 +24,10 @@ All 42 questions (6 of them for chapters that are not yet playable) and 6 "Did y
 - **Images:** give the image an entry in `shared/quiz/data/images.js` (caption, credit, license, Commons page, and a `note` if the likeness is uncertain), link it to a question in `QUESTION_IMAGES`, and save the file as `assets/quiz/<key>.jpg` (JPEG, at most 900 px on its longest side). Until the file is there, list the key in `PENDING` so the game shows the line emblem instead.
 - **Interface text:** all wording is in `shared/strings.js` (the `quiz` section), ready for translation.
 
-## The road (prototype, not linked)
-`road.html` tries out one coherent route through the game: both "Who Knew?" rounds, then a road of ten chapters with five core questions each, side stops that open by a challenge, a short trip, a Challenge mode with gates, and an ending with a souvenir after any number of chapters. The undecided choices are switches in the "Prototype options" panel and in the address, e.g. `road.html?souvenir=map&time=ask`. The panel can also jump ahead and reset. Progress is kept under its own key (`dd.road-demo.v1`), apart from the real game. Missing questions are labelled placeholders.
+## The new version with the road (prototype)
+`index.html?dev` shows a developer switch, "New version", at the bottom left and remembers it in that browser; `?dev=off` hides it again. Other visitors only ever get the game. `shared/quiz/start.js` starts the right version; `road.html` redirects to the new one.
+
+The new version tries out one coherent route through the game: both "Who Knew?" rounds, then a road of ten chapters with five core questions each, side stops that open by a challenge, a short trip, a Challenge mode with gates, and an ending with a souvenir after any number of chapters. The undecided choices are switches in the "Prototype options" panel and in the address, e.g. `index.html?dev=new&souvenir=map&time=ask`. The panel can also jump ahead and reset. Progress is kept under its own key (`dd.road-demo.v1`), apart from the real game. Missing questions are labelled placeholders.
 
 - `shared/quiz/road-demo.js`: the flow; `road-logic.js`: options, gates, challenges, missed questions, the place of "Did you know?"
 - `shared/quiz/road-nudge.js`: the quiet nudge, with all its weights at the top
