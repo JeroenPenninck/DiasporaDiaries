@@ -404,7 +404,7 @@ async function playChapter(id) {
   let { current } = road();
   if (current?.id !== id) {
     const list = CORE_IDS[id];
-    current = { id, list, n: 0, fact: factsFor(id).length ? factAfter(list.length) : null };
+    current = { id, list, n: 0, fact: factsFor(id, getProgress()).length ? factAfter(list.length) : null };
     change((r) => { r.current = current; r.nudge = startChapter(r.nudge); });
   }
   await ask(current.list, chapterOf(id), { from: current.n, fact: current.fact, onStep: (n) => change((r) => { r.current = { ...current, n }; }) });
@@ -509,7 +509,7 @@ function litMap(slot, questions) {
 async function playDeeper(id) {
   const ids = deeperOf(id).map((q) => q.id);
   // One more card, if the chapter still has one the player has not seen.
-  const fact = factsFor(id, getProgress().facts, false).length ? factAfter(ids.length) : null;
+  const fact = factsFor(id, getProgress(), false).length ? factAfter(ids.length) : null;
   const chapter = chapterOf(id);
   await ask(ids, { ...chapter, title: `${chapter.title} · ${T.deeper.split(' (')[0]}` }, { fact });
   change((r) => { r.deeper = add(r.deeper, id); });

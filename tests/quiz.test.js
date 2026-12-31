@@ -334,9 +334,13 @@ test('the script puzzle spells the newspaper\'s real title', () => {
 
 test('cards the player has not seen yet come first', () => {
   const [a, b] = DID_YOU_KNOW.filter((d) => d.chapter === 'ottoman').map((d) => d.id);
-  assert.deepEqual(factsFor('ottoman', [a]).map((d) => d.id), [b]);
-  assert.equal(factsFor('ottoman', [a, b]).length, 2, 'all seen: they may come again');
-  assert.equal(factsFor('ottoman', [a, b], false).length, 0, 'Dig deeper shows only a new one');
+  assert.deepEqual(factsFor('ottoman', { facts: [a] }).map((d) => d.id), [b]);
+  assert.equal(factsFor('ottoman', { facts: [a, b] }).length, 2, 'all seen: they may come again');
+  assert.equal(factsFor('ottoman', { facts: [a, b] }, false).length, 0, 'Dig deeper shows only a new one');
+  // Mansa Musa's card names the mapmaker, which is the answer of the atlas question.
+  assert.ok(!factsFor('sepharad').some((d) => d.id === 'dyk-musa'));
+  assert.ok(factsFor('sepharad', { answers: { 'se-atlas': false } }).some((d) => d.id === 'dyk-musa'));
+  DID_YOU_KNOW.filter((d) => d.needs).forEach((d) => assert.equal(questionById(d.needs)?.chapter, d.chapter, d.id));
   assert.ok(factsFor('shoah').every((d) => d.calm));
   assert.equal(new Set(DID_YOU_KNOW.map((d) => d.id)).size, DID_YOU_KNOW.length);
 });

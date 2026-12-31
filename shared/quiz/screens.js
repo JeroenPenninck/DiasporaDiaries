@@ -412,7 +412,7 @@ function openMenu() {
 /** `row` ({ title, after, total }) puts the progress row above the card. */
 export function showDidYouKnow(chapterId, row) {
   return new Promise((resolve) => {
-    const pool = factsFor(chapterId, getProgress().facts);
+    const pool = factsFor(chapterId, getProgress());
     if (!pool.length) { resolve(); return; }
     const card = pick(pool);
     update((p) => { if (!p.facts.includes(card.id)) p.facts = [...p.facts, card.id]; });

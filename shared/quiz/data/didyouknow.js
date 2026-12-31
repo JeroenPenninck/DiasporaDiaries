@@ -1,5 +1,7 @@
-// "Did you know?" cards, at most one per round. Drafts with sources. For a good fact whose point is not
-// Sephardi history itself (user, 2026-12-31). `image`: a key of images.js; `calm`: no automatic Next.
+// "Did you know?" cards, at most one per round. Drafts with sources. For a good fact that has another
+// point than Sephardi history itself, but the text must still say what the Sephardi link is (user,
+// 2026-12-31). `image`: a key of images.js; `calm`: no automatic Next; `needs`: the id of a question
+// the card would give away, so it comes only after that question.
 // Highlights has none: its factoids live in their own chapters (user, 2026-12-21).
 
 export const DID_YOU_KNOW = [
@@ -24,35 +26,36 @@ export const DID_YOU_KNOW = [
   {
     id: 'dyk-lenses',
     chapter: 'dutch',
-    text: 'Spinoza earned part of his living by grinding lenses for microscopes and telescopes.',
+    text: 'Spinoza, born into Amsterdam\'s Portuguese-Jewish community, earned part of his living by grinding lenses for microscopes and telescopes.',
     source: [{ label: 'Stanford Encyclopedia of Philosophy, "Baruch Spinoza"', url: 'https://plato.stanford.edu/entries/spinoza/' }],
   },
   {
     id: 'dyk-colossus',
     chapter: 'newworld',
-    text: 'Emma Lazarus wrote "The New Colossus" in 1883 to help raise money for the Statue of Liberty\'s pedestal. It was set on a plaque inside the pedestal in 1903.',
+    text: 'Emma Lazarus, from an old Sephardi family of New York, wrote "The New Colossus" in 1883 to help raise money for the Statue of Liberty\'s pedestal. It was set on a plaque inside the pedestal in 1903.',
     source: [{ label: 'National Park Service, Statue of Liberty: "The New Colossus"' }],
   },
   {
     id: 'dyk-sand',
     chapter: 'newworld',
-    text: 'Only a handful of synagogues in the world still keep a floor of sand. One of them is in Curaçao, another in Kingston, Jamaica.',
+    text: 'Only a handful of synagogues in the world still keep a floor of sand, a tradition of Dutch and Portuguese Jews. One of them is in Curaçao, another in Kingston, Jamaica.',
     source: [{ label: 'Smithsonian Magazine, "Why Sand Covers the Floor of One of the Western Hemisphere\'s Oldest Synagogues"', url: 'https://www.smithsonianmag.com/travel/Caribbean-synagogue-sand-floor-180963581/' }],
   },
   {
     id: 'dyk-musa',
     chapter: 'sepharad',
-    text: 'The Catalan Atlas of about 1375 shows Mansa Musa, king of Mali, with a piece of gold in his hand. The National Library of France calls him the first Black ruler to be shown on a map.',
+    text: 'This famous portrait of an African king, Mansa Musa of Mali, is on the Catalan Atlas of about 1375. The atlas is attributed to a Jew of medieval Spain: Cresques Abraham of Majorca.',
+    needs: 'se-atlas',
     image: 'catalan-atlas-musa',
     source: [
       { label: 'Laure Rioust, on the Catalan Atlas, Bibliothèque nationale de France, Gallica blog', url: 'https://gallica.bnf.fr/accueil/fr/html/entre-mythes-et-geopolitique-latlas-catalan-du-roi-charles-v' },
-      { label: 'Mireille Pastoureau, on North Africa in the Catalan Atlas, BnF Essentiels', url: 'https://essentiels.bnf.fr/fr/focus/5041a87a-3d77-4428-8cd2-ec66e952c818-afrique-nord-dans-atlas-catalan' },
+      { label: 'Encyclopaedia Judaica, 2nd ed., "Cresques, Abraham", via Encyclopedia.com', url: 'https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/cresques-abraham' },
     ],
   },
   {
     id: 'dyk-carvajal',
     chapter: 'expulsion',
-    text: 'Luis de Carvajal, a secret Jew burned by the Inquisition in Mexico in 1596, wrote his life story in a book smaller than a hand. Stolen from an archive in 1932, it turned up at auctions in London and New York more than 80 years later. In 2017 it went home to Mexico.',
+    text: 'Luis de Carvajal, from a converso family, was burned by the Inquisition in Mexico in 1596 because he lived as a Jew in secret. He left his life story in a book smaller than a hand. Stolen in 1932, it turned up at auctions in London and New York more than 80 years later, and in 2017 it went home to Mexico.',
     source: [
       { label: 'Princeton Alumni Weekly, on Leonard Milberg and the Carvajal manuscripts (2018)', url: 'https://paw.princeton.edu/article/leonard-milberg-53-helps-return-16th-century-texts-rightful-home' },
       { label: 'The Guardian, "Missing 400-year-old Jewish manuscript to return to Mexico" (4 March 2017)', url: 'https://www.theguardian.com/world/2017/mar/04/missing-400-year-old-jewish-manuscript-to-return-to-mexico' },
@@ -70,7 +73,7 @@ export const DID_YOU_KNOW = [
   {
     id: 'dyk-ghetto',
     chapter: 'italy',
-    text: 'Venice\'s Ghetto had its name before Jews were ordered to live there in 1516: a copper foundry had stood there. The word probably comes from the Italian "gettare", to cast metal.',
+    text: 'The word "ghetto" probably comes from a copper foundry that once stood in that part of Venice. From 1589 merchants of Spanish and Portuguese converso families could live there openly as Jews. The rules of their synagogue became a model for the Sephardi community of Amsterdam, and later for London and New York.',
     source: [
       { label: 'Encyclopaedia Judaica, 2nd ed., "Venice", via Jewish Virtual Library', url: 'https://jewishvirtuallibrary.org/jsource/judaica/ejud_0002_0020_0_20364.html' },
       { label: 'Benjamin Ravid, "From Geographical Realia to Historiographical Symbol: The Odyssey of the Word Ghetto"', url: 'https://faculty.history.umd.edu/BCooperman/NewCity/Geographical.html' },
@@ -79,10 +82,10 @@ export const DID_YOU_KNOW = [
   {
     id: 'dyk-kira',
     chapter: 'ottoman',
-    text: 'Kiras, usually Jewish women, bought goods and carried letters for the women of the sultan\'s harem. In 1599 one of them, Esperanza Malchi, asked Queen Elizabeth I for face lotions and cloth, on behalf of the sultan\'s mother.',
+    text: 'Kiras, usually Jewish women, bought goods and carried letters for the women of the sultan\'s harem. The best known, Esther Handali, was of Sephardi origin: in 1582, ninety years after the expulsion, she wrote to Venice in Spanish.',
     source: [
       { label: 'Encyclopaedia Judaica, 2nd ed., "Kiera", via Encyclopedia.com', url: 'https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/kiera' },
-      { label: 'Encyclopaedia Judaica, 2nd ed., "Malchi, Esperanza", via Jewish Virtual Library', url: 'https://jewishvirtuallibrary.org/malchi-esperanza' },
+      { label: 'Encyclopaedia Judaica, 2nd ed., "Handali, Esther", via Jewish Virtual Library', url: 'https://jewishvirtuallibrary.org/esther-handali' },
     ],
   },
   {
@@ -106,20 +109,22 @@ export const DID_YOU_KNOW = [
   {
     id: 'dyk-geniza',
     chapter: 'east',
-    text: 'For centuries the Ben Ezra Synagogue in Old Cairo kept its worn-out Hebrew writings, because they might contain God\'s name. Among the hundreds of thousands of pages was also a shopping list, with green beans and a fat chicken.',
+    text: 'For centuries the Ben Ezra Synagogue in Old Cairo kept its worn-out Hebrew writings, because they might contain God\'s name. Among the hundreds of thousands of pages are about 60 in the handwriting of Maimonides, the great scholar from Córdoba, and also a shopping list with a fat chicken.',
     source: [
       { label: 'Cambridge Digital Library, "Cairo Genizah"', url: 'https://cudl.lib.cam.ac.uk/collections/genizah/' },
       { label: 'University of Cambridge, "Discarded History: Treasures of the Cairo Genizah"', url: 'https://www.cam.ac.uk/stories/discarded-history-treasures-of-the-cairo-genizah' },
+      { label: 'University of Cambridge, "New, handwritten Maimonides texts discovered at Cambridge University Library" (2023)', url: 'https://www.cam.ac.uk/stories/maimonides-fragments-discovered' },
     ],
   },
   {
     id: 'dyk-montalcini',
     chapter: 'shoah',
-    text: 'Italy\'s racial laws of 1938 drove Rita Levi-Montalcini out of the University of Turin because she was Jewish. She went on with her research in her bedroom, with instruments made from sewing needles. In 1986 she shared the Nobel Prize in Medicine.',
+    text: 'Rita Levi-Montalcini came from a family that Italy\'s national biographical dictionary calls Sephardi. When the racial laws of 1938 drove her out of the University of Turin, she went on with her research in her bedroom, with instruments made from sewing needles. In 1986 she shared the Nobel Prize in Medicine.',
     calm: true,
     source: [
       { label: 'NobelPrize.org, "Rita Levi-Montalcini: Biographical"', url: 'https://www.nobelprize.org/prizes/medicine/1986/levi-montalcini/biographical/' },
       { label: 'NobelPrize.org, "Women who changed science: Rita Levi-Montalcini"', url: 'https://www.nobelprize.org/stories/women-who-changed-science/rita-levi-montalcini/' },
+      { label: 'Treccani, Dizionario Biografico degli Italiani, "Levi-Montalcini, Rita" (in Italian)', url: 'https://www.treccani.it/enciclopedia/rita-levi-montalcini_(Dizionario-Biografico)/' },
     ],
   },
   {
@@ -144,10 +149,11 @@ export const DID_YOU_KNOW = [
 
 /**
  * The cards a round of a chapter can draw from: those the player has not seen yet, and when all are
- * seen, all of them again (`again`: false gives none instead).
+ * seen, all of them again (`again`: false gives none instead). `facts` and `answers` come from the
+ * player's progress. A card that `needs` a question waits until that question has been answered.
  */
-export function factsFor(chapter, seen = [], again = true) {
-  const all = DID_YOU_KNOW.filter((d) => d.chapter === chapter);
-  const fresh = all.filter((d) => !seen.includes(d.id));
+export function factsFor(chapter, { facts = [], answers = {} } = {}, again = true) {
+  const all = DID_YOU_KNOW.filter((d) => d.chapter === chapter && (!d.needs || d.needs in answers));
+  const fresh = all.filter((d) => !facts.includes(d.id));
   return fresh.length || !again ? fresh : all;
 }
