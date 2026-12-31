@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { QUESTIONS, EASY_OPENER, OPENERS, OPENINGS, FIRST_ROUND, questionById, questionsFor } from '../shared/quiz/data/questions.js';
 import { CHAPTERS } from '../shared/quiz/data/chapters.js';
-import { DID_YOU_KNOW } from '../shared/quiz/data/didyouknow.js';
+import { DID_YOU_KNOW, factsFor } from '../shared/quiz/data/didyouknow.js';
 import { EMBLEM_NAMES } from '../shared/quiz/emblems.js';
 import { SCENE_ART } from '../shared/quiz/scene-art.js';
 import { PLACES } from '../shared/data/places.js';
@@ -330,4 +330,20 @@ test('the script puzzle spells the newspaper\'s real title', () => {
   const read = (part) => q.script.map((w) => w.map((id) => q.key.find((k) => k.id === id)[part]).join('')).join(' ');
   assert.equal(read('he'), 'איל טיימפו');
   assert.equal(read('la'), 'el tiempo');
+});
+
+test('cards the player has not seen yet come first', () => {
+  const [a, b] = DID_YOU_KNOW.filter((d) => d.chapter === 'ottoman').map((d) => d.id);
+  assert.deepEqual(factsFor('ottoman', [a]).map((d) => d.id), [b]);
+  assert.equal(factsFor('ottoman', [a, b]).length, 2, 'all seen: they may come again');
+  assert.equal(factsFor('ottoman', [a, b], false).length, 0, 'Dig deeper shows only a new one');
+  assert.ok(factsFor('shoah').every((d) => d.calm));
+  assert.equal(new Set(DID_YOU_KNOW.map((d) => d.id)).size, DID_YOU_KNOW.length);
+});
+
+test('card pictures exist, and labels that give the answer away wait for the answer', async () => {
+  const { IMAGES } = await import('../shared/quiz/data/images.js');
+  DID_YOU_KNOW.forEach((d) => assert.ok(!d.image || IMAGES[d.image], d.id));
+  const { QUESTION_CLASSIFICATION } = await import('../shared/quiz/data/classifications.js');
+  ['se-atlas', 'e-music', 'ex-teresa', 'sh-sarajevo'].forEach((id) => assert.equal(QUESTION_CLASSIFICATION[id].after, true, id));
 });

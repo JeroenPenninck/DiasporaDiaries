@@ -9,10 +9,10 @@ export const CORE_SIZE = 5;
 export const CORE = {
   dutch: ['d-amsterdam', 'd-rembrandt', 'd-cherem', 'd-london', 'd-bevis'],
   sepharad: ['se-synagogue', 'se-nagid', 'se-intruder', 'h-maimonides', 'se-atlas'],
-  expulsion: ['h-1492', 'h-columbus', 'ex-teresa', 'ex-suspicion', 'ex-carvajal'],
-  italy: ['it-ghetto', 'it-ferrara', 'it-ancona', 'it-livorno', 'it-coral'],
+  expulsion: ['h-1492', 'h-columbus', 'ex-teresa', 'ex-suspicion', 'ex-belmonte'],
+  italy: ['it-ferrara', 'it-ancona', 'it-livorno', 'it-coral', 'it-gracia'],
   ottoman: ['h-ottoman', 'ot-cloth', 'ot-sevi', 'ot-script', 'h-salonica'],
-  east: ['e-geniza', 'e-fez', 'e-pallache', 'e-music', 'e-aleppo'],
+  east: ['e-fez', 'e-pallache', 'e-amazon', 'e-music', 'e-aleppo'],
   shoah: ['sh-america', 'sh-sarajevo', 'sh-haggadah', 'sh-farhud', 'sh-rhodes'],
   after1948: ['af-ezra', 'af-suitcase', 'af-algeria', 'af-miami', 'af-panthers'],
   today: ['to-king', 'to-castrillo', 'h-citizenship', 'to-dna', 'to-bourla'],

@@ -1,4 +1,5 @@
-// "Did you know?" cards, shown once per round after the third question. Drafts with sources.
+// "Did you know?" cards, at most one per round. Drafts with sources. For a good fact whose point is not
+// Sephardi history itself (user, 2026-12-31). `image`: a key of images.js; `calm`: no automatic Next.
 // Highlights has none: its factoids live in their own chapters (user, 2026-12-21).
 
 export const DID_YOU_KNOW = [
@@ -38,4 +39,115 @@ export const DID_YOU_KNOW = [
     text: 'Only a handful of synagogues in the world still keep a floor of sand. One of them is in Curaçao, another in Kingston, Jamaica.',
     source: [{ label: 'Smithsonian Magazine, "Why Sand Covers the Floor of One of the Western Hemisphere\'s Oldest Synagogues"', url: 'https://www.smithsonianmag.com/travel/Caribbean-synagogue-sand-floor-180963581/' }],
   },
+  {
+    id: 'dyk-musa',
+    chapter: 'sepharad',
+    text: 'The Catalan Atlas of about 1375 shows Mansa Musa, king of Mali, with a piece of gold in his hand. The National Library of France calls him the first Black ruler to be shown on a map.',
+    image: 'catalan-atlas-musa',
+    source: [
+      { label: 'Laure Rioust, on the Catalan Atlas, Bibliothèque nationale de France, Gallica blog', url: 'https://gallica.bnf.fr/accueil/fr/html/entre-mythes-et-geopolitique-latlas-catalan-du-roi-charles-v' },
+      { label: 'Mireille Pastoureau, on North Africa in the Catalan Atlas, BnF Essentiels', url: 'https://essentiels.bnf.fr/fr/focus/5041a87a-3d77-4428-8cd2-ec66e952c818-afrique-nord-dans-atlas-catalan' },
+    ],
+  },
+  {
+    id: 'dyk-carvajal',
+    chapter: 'expulsion',
+    text: 'Luis de Carvajal, a secret Jew burned by the Inquisition in Mexico in 1596, wrote his life story in a book smaller than a hand. Stolen from an archive in 1932, it turned up at auctions in London and New York more than 80 years later. In 2017 it went home to Mexico.',
+    source: [
+      { label: 'Princeton Alumni Weekly, on Leonard Milberg and the Carvajal manuscripts (2018)', url: 'https://paw.princeton.edu/article/leonard-milberg-53-helps-return-16th-century-texts-rightful-home' },
+      { label: 'The Guardian, "Missing 400-year-old Jewish manuscript to return to Mexico" (4 March 2017)', url: 'https://www.theguardian.com/world/2017/mar/04/missing-400-year-old-jewish-manuscript-to-return-to-mexico' },
+    ],
+  },
+  {
+    id: 'dyk-pereira',
+    chapter: 'dutch',
+    text: 'In 1750 Jacob Rodrigues Pereira, a Portuguese Jew from Bordeaux, was presented to King Louis XV with a deaf pupil he had taught to speak. He also spoke for the "Portuguese nation" of Bordeaux, and wrote on its behalf to the communities of Amsterdam and London.',
+    source: [
+      { label: 'Evelyne Oliel-Grausz, article in Archives Juives 37/1 (2004)', url: 'https://shs.cairn.info/revue-archives-juives1-2004-1-page-28?lang=fr' },
+      { label: 'Susan Plann, A Silent Minority, University of California Press, ch. 3', url: 'https://publishing.cdlib.org/ucpressebooks/view?docId=ft338nb1x6&chunk.id=d0e1559' },
+    ],
+  },
+  {
+    id: 'dyk-ghetto',
+    chapter: 'italy',
+    text: 'Venice\'s Ghetto had its name before Jews were ordered to live there in 1516: a copper foundry had stood there. The word probably comes from the Italian "gettare", to cast metal.',
+    source: [
+      { label: 'Encyclopaedia Judaica, 2nd ed., "Venice", via Jewish Virtual Library', url: 'https://jewishvirtuallibrary.org/jsource/judaica/ejud_0002_0020_0_20364.html' },
+      { label: 'Benjamin Ravid, "From Geographical Realia to Historiographical Symbol: The Odyssey of the Word Ghetto"', url: 'https://faculty.history.umd.edu/BCooperman/NewCity/Geographical.html' },
+    ],
+  },
+  {
+    id: 'dyk-kira',
+    chapter: 'ottoman',
+    text: 'Kiras, usually Jewish women, bought goods and carried letters for the women of the sultan\'s harem. In 1599 one of them, Esperanza Malchi, asked Queen Elizabeth I for face lotions and cloth, on behalf of the sultan\'s mother.',
+    source: [
+      { label: 'Encyclopaedia Judaica, 2nd ed., "Kiera", via Encyclopedia.com', url: 'https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/kiera' },
+      { label: 'Encyclopaedia Judaica, 2nd ed., "Malchi, Esperanza", via Jewish Virtual Library', url: 'https://jewishvirtuallibrary.org/malchi-esperanza' },
+    ],
+  },
+  {
+    id: 'dyk-eskenazi',
+    chapter: 'ottoman',
+    text: 'Roza Eskenazi, born into a Sephardi family in Constantinople, became the queen of rebetiko, the music of the Greek cities and ports. Her real age she kept a secret all her life.',
+    source: [
+      { label: 'Jewish Women\'s Archive, "Roza Eskenazi"', url: 'https://jwa.org/encyclopedia/article/eskenazi-roza' },
+      { label: 'The Guardian, "Roza Eskenazi: My Sweet Canary" (4 November 2014)', url: 'https://www.theguardian.com/music/2014/nov/04/roza-eskenazi-my-sweet-canary' },
+    ],
+  },
+  {
+    id: 'dyk-carvalho',
+    chapter: 'newworld',
+    text: 'In the winter of 1853–54 Solomon Nunes Carvalho, from a Sephardi family in Charleston, crossed the Rocky Mountains as a photographer with the explorer John C. Frémont. In his book he also tells how hard it was to keep kosher on the way.',
+    source: [
+      { label: 'Library of Congress, Picture This blog, on Solomon Nunes Carvalho (2017)', url: 'https://blogs.loc.gov/picturethis/2017/11/camera-and-locomotive-two-tracks-across-the-continent-solomon-nunes-carvalho-expedition-photographer/' },
+      { label: 'Jewish Museum of the American West, "Solomon Nunes Carvalho"', url: 'https://www.jmaw.org/solomon-nunes-carvalho-early-jewish-community-pioneer-artist-photographer' },
+    ],
+  },
+  {
+    id: 'dyk-geniza',
+    chapter: 'east',
+    text: 'For centuries the Ben Ezra Synagogue in Old Cairo kept its worn-out Hebrew writings, because they might contain God\'s name. Among the hundreds of thousands of pages was also a shopping list, with green beans and a fat chicken.',
+    source: [
+      { label: 'Cambridge Digital Library, "Cairo Genizah"', url: 'https://cudl.lib.cam.ac.uk/collections/genizah/' },
+      { label: 'University of Cambridge, "Discarded History: Treasures of the Cairo Genizah"', url: 'https://www.cam.ac.uk/stories/discarded-history-treasures-of-the-cairo-genizah' },
+    ],
+  },
+  {
+    id: 'dyk-montalcini',
+    chapter: 'shoah',
+    text: 'Italy\'s racial laws of 1938 drove Rita Levi-Montalcini out of the University of Turin because she was Jewish. She went on with her research in her bedroom, with instruments made from sewing needles. In 1986 she shared the Nobel Prize in Medicine.',
+    calm: true,
+    source: [
+      { label: 'NobelPrize.org, "Rita Levi-Montalcini: Biographical"', url: 'https://www.nobelprize.org/prizes/medicine/1986/levi-montalcini/biographical/' },
+      { label: 'NobelPrize.org, "Women who changed science: Rita Levi-Montalcini"', url: 'https://www.nobelprize.org/stories/women-who-changed-science/rita-levi-montalcini/' },
+    ],
+  },
+  {
+    id: 'dyk-canetti',
+    chapter: 'after1948',
+    text: 'The writer Elias Canetti grew up with Ladino in Ruse, Bulgaria, but wrote in German, his third language. In 1981 he won the Nobel Prize in Literature.',
+    source: [
+      { label: 'NobelPrize.org, "Elias Canetti: Biographical"', url: 'https://www.nobelprize.org/prizes/literature/1981/canetti/biographical/' },
+      { label: 'Encyclopaedia Britannica, "Elias Canetti"', url: 'https://www.britannica.com/biography/Elias-Canetti' },
+    ],
+  },
+  {
+    id: 'dyk-cassin',
+    chapter: 'after1948',
+    text: 'René Cassin, born in Bayonne and partly from a family of Spanish Jews, helped draft the Universal Declaration of Human Rights in 1948. Twenty years later he received the Nobel Peace Prize.',
+    source: [
+      { label: 'Jay Winter and Antoine Prost, René Cassin and Human Rights, Cambridge University Press, 2013 (chapter summary)', url: 'https://www.cambridge.org/core/books/abs/rene-cassin-and-human-rights/family-and-education-18871914/9A9FA3C17336C0833FE36FC4F54189E7' },
+      { label: 'NobelPrize.org, "René Cassin: Biographical"', url: 'https://www.nobelprize.org/prizes/peace/1968/cassin/biographical/' },
+    ],
+  },
 ].map((d) => ({ status: 'draft', ...d }));
+
+/**
+ * The cards a round of a chapter can draw from: those the player has not seen yet, and when all are
+ * seen, all of them again (`again`: false gives none instead).
+ */
+export function factsFor(chapter, seen = [], again = true) {
+  const all = DID_YOU_KNOW.filter((d) => d.chapter === chapter);
+  const fresh = all.filter((d) => !seen.includes(d.id));
+  return fresh.length || !again ? fresh : all;
+}

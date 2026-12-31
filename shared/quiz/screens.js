@@ -8,7 +8,7 @@ import { createMap } from '../map.js';
 import { emblem, rosette } from './emblems.js';
 import { CHAPTERS, HIGHLIGHTS, EXPLORE_LINKS } from './data/chapters.js';
 import { questionById } from './data/questions.js';
-import { DID_YOU_KNOW } from './data/didyouknow.js';
+import { factsFor } from './data/didyouknow.js';
 import { imageFor, cardImageFor, imageByKey } from './data/images.js';
 import { classificationFor } from './data/classifications.js';
 import { getProgress, update, addDiscovery, markOpened } from './progress.js';
@@ -158,7 +158,7 @@ export function figure(img, cls, withLinks) {
 function classLabel(q) {
   const c = classificationFor(q);
   if (!c) return '';
-  return `<p class="q-class" ${getProgress().scholar ? 'hidden' : ''}><span class="visually-hidden">${esc(Q.classificationLabel)} </span>${esc(c.label)}</p>`;
+  return `<p class="q-class" ${getProgress().scholar || c.after ? 'hidden' : ''}><span class="visually-hidden">${esc(Q.classificationLabel)} </span>${esc(c.label)}</p>`;
 }
 
 /** A drawn tick or cross: the answer's verdict at a glance. The words around it say the same for screen readers. */
@@ -320,7 +320,7 @@ export function askQuestion(q, n, total, chapter, opts = {}) {
       root.querySelector('.timer').textContent = '';
       root.querySelector('.kicker').hidden = on;
       const label = root.querySelector('.q-class');
-      if (label) label.hidden = on;
+      if (label) label.hidden = on || Boolean(classificationFor(q).after);
       const picture = root.querySelector(on ? '.q-portrait' : '.q-emblem');
       if (cardPhoto && picture) picture.outerHTML = on ? drawing : cardPhoto;
       handle.setScholar?.(on);
@@ -410,12 +410,13 @@ function openMenu() {
 }
 
 /** `row` ({ title, after, total }) puts the progress row above the card. */
-export function showDidYouKnow(chapterId, shown, row) {
+export function showDidYouKnow(chapterId, row) {
   return new Promise((resolve) => {
-    const pool = DID_YOU_KNOW.filter((d) => d.chapter === chapterId && !shown.has(d.id));
+    const pool = factsFor(chapterId, getProgress().facts);
     if (!pool.length) { resolve(); return; }
     const card = pick(pool);
-    shown.add(card.id);
+    update((p) => { if (!p.facts.includes(card.id)) p.facts = [...p.facts, card.id]; });
+    const img = imageByKey(card.image);
     const hud = row ? `<div class="hud"><span class="hud-chapter">${esc(row.title)}</span>
         <span class="progress" aria-hidden="true">${progressDots(row.after, row.total, { factAfter: row.after, factNow: true })}</span>
         <span class="hud-right">${counters()}${menuButton()}</span></div>` : '';
@@ -423,15 +424,17 @@ export function showDidYouKnow(chapterId, shown, row) {
       <article class="dyk-card">
         <div class="dyk-rosette">${rosette()}</div>
         <p class="dyk-label" data-autofocus>${esc(Q.dykLabel)}</p>
+        ${img ? `<img class="dyk-image" src="${esc(img.src)}" alt="${esc(img.alt)}">` : ''}
         <p class="dyk-text">${esc(card.text)}</p>
-        <p class="dyk-source">${card.source.map((s) => esc(s.label)).join(' · ')}</p>
+        <p class="dyk-source">${img ? `${esc(img.credit)} ` : ''}${card.source.map((s) => esc(s.label)).join(' · ')}</p>
         <button type="button" class="btn primary">${esc(row ? Q.next : Q.continue)}</button>
       </article>`, 'dyk');
     wireMenu(root);
     const b = root.querySelector('.dyk-card button');
     b.focus({ preventScroll: true });
     b.addEventListener('click', resolve, { once: true });
-    autoAdvance(b);
+    // A longer card gets the time to read it: about 230 words a minute, and a moment to start.
+    if (!card.calm) autoAdvance(b, Math.max(AUTO_NEXT_SECONDS, Math.ceil(card.text.split(' ').length / 3.8) + 3));
   });
 }
 

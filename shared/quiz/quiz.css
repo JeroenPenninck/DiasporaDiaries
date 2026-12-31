@@ -226,6 +226,7 @@ body.quiz .q-card .btn.view-toggle[aria-pressed="true"] { background: var(--parc
 .dyk-rosette .rosette { width: 2.6rem; height: 2.6rem; color: var(--terracotta); --indigo: var(--parchment); margin-top: -1.8rem; }
 .dyk-label { font-variant: small-caps; letter-spacing: .1em; color: var(--terracotta-text); font-size: 1.2rem; margin: .2rem 0; }
 .dyk-text { font-size: clamp(1.2rem, 4.2vw, 1.5rem); line-height: 1.4; margin: .4rem auto 1rem; max-width: 32rem; }
+.dyk-image { display: block; height: min(15rem, 19vh); width: auto; margin: .3rem auto .6rem; border: 2px solid var(--gold); border-radius: .5rem; }
 .dyk-source { font-size: .8rem; color: var(--ink-soft); }
 
 /* ---------- round end */
