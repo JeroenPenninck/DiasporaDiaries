@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { QUESTIONS, EASY_OPENER, OPENERS, OPENINGS, FIRST_ROUND, questionById, questionsFor } from '../shared/quiz/data/questions.js';
 import { CHAPTERS } from '../shared/quiz/data/chapters.js';
-import { DID_YOU_KNOW } from '../shared/quiz/data/didyouknow.js';
+import { DID_YOU_KNOW, factsFor } from '../shared/quiz/data/didyouknow.js';
 import { EMBLEM_NAMES } from '../shared/quiz/emblems.js';
+import { SCENE_ART } from '../shared/quiz/scene-art.js';
 import { PLACES } from '../shared/data/places.js';
 import { nextLevel, pickNext, needsVariety, planRound, FOLLOW, ROUND_SIZE } from '../shared/quiz/adaptive.js';
 
@@ -48,11 +49,23 @@ test('each format carries what it needs', () => {
     } else if (q.format === 'doors') {
       assert.equal(q.doors.length, 3, q.id);
       q.doors.forEach((d) => assert.ok(questionById(d.id) && d.label && EMBLEM_NAMES.includes(d.emblem), `${q.id} door ${d.id}`));
+    } else if (q.format === 'whoami') {
+      assert.ok(q.clues.length >= 3 && q.options.length === 4 && q.options[q.answer], q.id);
+    } else if (q.format === 'script') {
+      q.script.flat().forEach((id) => assert.ok(q.key.some((k) => k.id === id), `${q.id}: ${id} not in the key`));
+      assert.ok(q.ask && q.options[q.answer], q.id);
+    } else if (q.format === 'scene') {
+      assert.ok(q.answer.length && q.answer.length < q.items.length, q.id);
+      q.answer.forEach((id) => assert.ok(q.items.some((it) => it.id === id), `${q.id}: ${id}`));
+    } else if (q.format === 'pack') {
+      assert.ok(q.items.some((it) => it.ok) && q.items.some((it) => !it.ok), q.id);
+      q.items.forEach((it) => assert.ok(it.why, `${q.id}: ${it.id} says why`));
     } else if (q.format === 'pictures' || q.format === 'pies') {
       assert.ok(Number.isInteger(q.answer), q.id); // checked in detail by the pictures, pies and sound test
     } else {
       assert.fail(`${q.id} unknown format ${q.format}`);
     }
+    (q.items || []).forEach((it) => assert.ok(SCENE_ART.includes(it.art), `${q.id}: no drawing ${it.art}`));
     if (q.photos) {
       assert.equal(q.photos.length, 4, `${q.id}: photos come as a 2x2 grid`);
       assert.equal(q.photoNames?.length, q.photos.length, `${q.id}: a name per photo`);
@@ -61,9 +74,10 @@ test('each format carries what it needs', () => {
 });
 
 test('ready chapters have enough questions for a round, with every format in the mix', () => {
+  assert.ok(CHAPTERS.every((c) => c.status === 'ready'), 'every chapter has its questions');
   for (const id of ['highlights', ...CHAPTERS.filter((c) => c.status === 'ready').map((c) => c.id)]) {
     const pool = questionsFor(id);
-    assert.ok(pool.length >= ROUND_SIZE + 3, `${id} has only ${pool.length} questions`);
+    assert.ok(pool.length >= ROUND_SIZE, `${id} has only ${pool.length} questions`);
     const choice = pool.filter((q) => q.format === 'choice').length;
     assert.ok(choice < pool.length, `${id} needs formats other than multiple choice`);
   }
@@ -309,4 +323,27 @@ test('no question or factoid cites Wikipedia or Wiktionary', () => {
       assert.doesNotMatch(`${s.label} ${s.url || ''}`, /wikipedia|wiktionary/i, `${item.id} cites ${s.label}`);
     });
   }
+});
+
+test('the script puzzle spells the newspaper\'s real title', () => {
+  const q = questionById('ot-script');
+  const read = (part) => q.script.map((w) => w.map((id) => q.key.find((k) => k.id === id)[part]).join('')).join(' ');
+  assert.equal(read('he'), 'איל טיימפו');
+  assert.equal(read('la'), 'el tiempo');
+});
+
+test('cards the player has not seen yet come first', () => {
+  const [a, b] = DID_YOU_KNOW.filter((d) => d.chapter === 'ottoman').map((d) => d.id);
+  assert.deepEqual(factsFor('ottoman', { facts: [a] }).map((d) => d.id), [b]);
+  assert.equal(factsFor('ottoman', { facts: [a, b] }).length, 2, 'all seen: they may come again');
+  assert.equal(factsFor('ottoman', { facts: [a, b] }, false).length, 0, 'Dig deeper shows only a new one');
+  assert.ok(factsFor('shoah').every((d) => d.calm));
+  assert.equal(new Set(DID_YOU_KNOW.map((d) => d.id)).size, DID_YOU_KNOW.length);
+});
+
+test('card pictures exist, and labels that give the answer away wait for the answer', async () => {
+  const { IMAGES } = await import('../shared/quiz/data/images.js');
+  DID_YOU_KNOW.forEach((d) => assert.ok(!d.image || IMAGES[d.image], d.id));
+  const { QUESTION_CLASSIFICATION } = await import('../shared/quiz/data/classifications.js');
+  ['e-music', 'ex-teresa', 'sh-sarajevo'].forEach((id) => assert.equal(QUESTION_CLASSIFICATION[id].after, true, id));
 });

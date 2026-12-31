@@ -6,6 +6,7 @@
 // `archive`: the id of the person's Archive profile (https://sepharad.miami.edu/character/<id>/),
 // whose classification is used. Without it, the person or community is not in the Archive and the
 // label is the game's own choice of the closest classification, to be confirmed by Dr. Cohen.
+// `after: true`: the label would give the answer away, so it shows only once the player has answered.
 
 export const CLASSIFICATIONS = [
   'Western Sephardi',
@@ -23,16 +24,16 @@ export const QUESTION_CLASSIFICATION = {
   'h-lazarus': { label: 'Western Sephardi', archive: 133 },
   'h-spinoza': { label: 'Western Sephardi' }, // Amsterdam's Portuguese-Jewish community
   'h-ottoman': { label: 'Eastern Sephardi' }, // the exiles in the Ottoman Empire
-  'h-pissarro': { label: 'Western Sephardi' }, // Portuguese-Jewish family via Bordeaux and St Thomas
+  'h-pissarro': { label: 'Western Sephardi', archive: 616 }, // Portuguese-Jewish family via Bordeaux and St Thomas
   'h-cardozo': { label: 'Western Sephardi', archive: 64 },
-  'h-maimonides': { label: 'Iberian Sephardi' }, // before 1492, like Benjamin of Tudela (Archive 6)
+  'h-maimonides': { label: 'Iberian Sephardi', archive: 375 },
   'h-fish': { label: 'Western Sephardi' }, // the Portuguese Jews of London
   'h-ladino': { label: 'Eastern Sephardi' }, // Ladino of the Ottoman Sephardim
   'h-disraeli': { label: 'Western Sephardi', archive: 403 },
-  'h-torres': { label: 'Crypto-Sephardi (Converso Legacy)' }, // a converso
+  'h-torres': { label: 'Iberian Sephardi', archive: 618 }, // a converso; the Archive's own label
   'h-eisenkot': { label: 'North African Sephardi', archive: 320 },
   'h-salonica': { label: 'Eastern Sephardi' }, // the Sephardim of Ottoman Salonica
-  'h-seinfeld': { label: 'Mizrahi Sephardi' }, // mother's family from Aleppo; the user's decision (2026-12-13)
+  'h-seinfeld': { label: 'Mizrahi Sephardi', archive: 617 }, // mother's family from Aleppo; the user's decision (2026-12-13)
   // The Dutch Jerusalem
   'd-amsterdam': { label: 'Western Sephardi' },
   'd-antwerp': { label: 'Crypto-Sephardi (Converso Legacy)' }, // New Christian merchants
@@ -55,12 +56,52 @@ export const QUESTION_CLASSIFICATION = {
   'n-seixas': { label: 'Western Sephardi', archive: 52 },
   'n-yulee': { label: 'North African Sephardi', archive: 59 },
   'n-charleston': { label: 'Western Sephardi', archive: 145 }, // Isaac Harby
+  // Sepharad before 1492
+  'se-nagid': { label: 'Iberian Sephardi' },
+  'se-synagogue': { label: 'Iberian Sephardi' },
+  'se-dunash': { label: 'Iberian Sephardi', archive: 398 },
+  'se-benjamin': { label: 'Iberian Sephardi', archive: 6 },
+  // Convert or leave
+  'ex-teresa': { label: 'Crypto-Sephardi (Converso Legacy)', after: true },
+  'ex-belmonte': { label: 'Crypto-Sephardi (Converso Legacy)' },
+  'ex-zacuto': { label: 'Iberian Sephardi', archive: 495 },
+  'ex-teixeira': { label: 'Crypto-Sephardi (Converso Legacy)', archive: 15 },
+  'ex-suspicion': { label: 'Crypto-Sephardi (Converso Legacy)' },
+  // The Ottoman refuge
+  'ot-script': { label: 'Eastern Sephardi' }, // Istanbul's Ladino press
   // Italy: ghettos and free ports
   'it-ancona': { label: 'Crypto-Sephardi (Converso Legacy)' }, // Portuguese conversos of Ancona
   'it-ferrara': { label: 'Crypto-Sephardi (Converso Legacy)' }, // printed for returning conversos
   // Emigration and the Shoah
-  'sh-sarajevo': { label: 'Eastern Sephardi' }, // Sephardi community in Ottoman lands since the 1500s
+  'sh-sarajevo': { label: 'Eastern Sephardi', after: true }, // Sephardi community in Ottoman lands since the 1500s
   'sh-farhud': { label: 'Mizrahi Sephardi' }, // the Jews of Baghdad
+  'it-coral': { label: 'Western Sephardi' }, // Livorno
+  'it-livorno': { label: 'Western Sephardi' },
+  'it-gracia': { label: 'Iberian Sephardi', archive: 12 },
+  'it-montefiore': { label: 'Western Sephardi', archive: 30 },
+  'ot-cloth': { label: 'Eastern Sephardi' },
+  'ot-sevi': { label: 'Eastern Sephardi', archive: 521 },
+  'ot-karo': { label: 'Eastern Sephardi' }, // Safed
+  'ot-nasi': { label: 'Iberian Sephardi', archive: 245 },
+  'd-mendoza': { label: 'Western Sephardi', archive: 174 },
+  'e-fez': { label: 'North African Sephardi' },
+  'e-pallache': { label: 'North African Sephardi', archive: 14 },
+  'e-music': { label: 'Mizrahi Sephardi', after: true }, // the Jews of Baghdad
+  'e-amazon': { label: 'North African Sephardi', archive: 622 }, // Bento Aflalo, one of these traders
+  'e-sassoon': { label: 'Mizrahi Sephardi', archive: 175 },
+  'sh-america': { label: 'Eastern Sephardi', archive: 26 }, // Moise Gadol's newspaper
+  'sh-rhodes': { label: 'Eastern Sephardi' },
+  // 1948 and after
+  'af-ezra': { label: 'Mizrahi Sephardi' }, // the Jews of Iraq
+  'af-algeria': { label: 'North African Sephardi' },
+  'af-miami': { label: 'Eastern Sephardi' }, // Cuban families from Ottoman cities
+  'af-montreal': { label: 'North African Sephardi' },
+  'af-navon': { label: 'Eastern Sephardi', archive: 249 },
+  // Sephardim today
+  'to-bourla': { label: 'Eastern Sephardi' },
+  'to-academy': { label: 'Eastern Sephardi' }, // Ladino
+  'to-mimouna': { label: 'North African Sephardi' },
+  'to-haroche': { label: 'North African Sephardi', archive: 458 },
   // North Africa & the Middle East
   'e-tripoli': { label: 'North African Sephardi' }, // the Jews of Libya
   'e-aleppo': { label: 'Mizrahi Sephardi' }, // both Sephardi and Mizrahi roots; see the question

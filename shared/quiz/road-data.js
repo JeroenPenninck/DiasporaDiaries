@@ -8,6 +8,14 @@ export const CORE_SIZE = 5;
 /** The core questions of the chapters with more than five, in story order. A provisional choice. */
 export const CORE = {
   dutch: ['d-amsterdam', 'd-rembrandt', 'd-cherem', 'd-london', 'd-bevis'],
+  sepharad: ['se-synagogue', 'se-nagid', 'se-intruder', 'se-benjamin', 'h-maimonides'],
+  expulsion: ['h-1492', 'h-columbus', 'ex-teresa', 'ex-suspicion', 'ex-belmonte'],
+  italy: ['it-ferrara', 'it-ancona', 'it-livorno', 'it-coral', 'it-gracia'],
+  ottoman: ['h-ottoman', 'ot-cloth', 'ot-sevi', 'ot-script', 'h-salonica'],
+  east: ['e-fez', 'e-pallache', 'e-amazon', 'e-music', 'e-aleppo'],
+  shoah: ['sh-america', 'sh-sarajevo', 'sh-haggadah', 'sh-farhud', 'sh-rhodes'],
+  after1948: ['af-ezra', 'af-suitcase', 'af-algeria', 'af-miami', 'af-panthers'],
+  today: ['to-king', 'to-castrillo', 'h-citizenship', 'to-dna', 'to-bourla'],
   newworld: ['n-1654', 'n-stuyvesant', 'n-curacao', 'n-newport', 'n-washington'],
 };
 
@@ -20,10 +28,8 @@ export const SIDE_STOPS = { 3: 3, 6: 3, 9: 2 };
  */
 export const TRIP = {
   sepharad: 'h-maimonides', expulsion: 'h-1492', dutch: 'd-amsterdam', italy: 'it-ferrara', ottoman: 'h-ladino',
-  newworld: 'n-washington', east: 'e-aleppo', shoah: 'sh-sarajevo', today: 'h-citizenship',
+  newworld: 'n-washington', east: 'e-aleppo', shoah: 'sh-sarajevo', after1948: 'af-suitcase', today: 'h-citizenship',
 };
-/** Asked without sounds, cheers or an automatic Next (user, 2026-12-28). */
-export const CALM = ['sh-sarajevo'];
 /** The trip's own page in the diary. */
 export const TRIP_STOP = { id: 'trip', title: 'A short trip', era: 'One story from each chapter' };
 
@@ -81,7 +87,6 @@ export const T = {
   sideNews: 'You opened a Who Knew? stop.',
   sidePlay: 'Play it now',
   sideResult: 'Who Knew?',
-  calm: { right: 'That is right.', wrong: 'That is not right.' },
   // Challenge mode
   challengeOffer: 'Want it harder? In Challenge mode a chapter only opens with at least 4 in 5 right in the one before, and the Who Knew? stops ask for more.',
   challengeOn: 'Turn on Challenge mode',

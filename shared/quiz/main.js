@@ -85,7 +85,6 @@ function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHalf = f
   const before = carry ? carry.asked.map(questionById).filter(Boolean) : [];
   const asked = [];
   const results = [];
-  const dykShown = new Set(carry ? carry.dyk : []);
   const total = Math.min(ROUND_SIZE, pool.length - before.length);
   // Question numbers run on across the two opening rounds: the first shows 5 stops, and the
   // tracker grows to 10 when the second begins (1–5 done, then 6–10).
@@ -125,12 +124,12 @@ function playRound(chapterId, { firstId, kicker, mustInclude = [], firstHalf = f
   };
   // No "Did you know?" card in the opening round (user, 2026-12-21).
   const card = async (n) => {
-    if (!firstHalf && n + 1 === DYK_AFTER && n + 1 < total) await showDidYouKnow(chapterId, dykShown);
+    if (!firstHalf && n + 1 === DYK_AFTER && n + 1 < total) await showDidYouKnow(chapterId);
   };
   const finish = () => {
     resume = null;
     if (firstHalf) {
-      update((p) => { p.firstRound = { asked: asked.map((q) => q.id), results, level, streak, dyk: [...dykShown] }; });
+      update((p) => { p.firstRound = { asked: asked.map((q) => q.id), results, level, streak }; });
       showIntro();
       return;
     }

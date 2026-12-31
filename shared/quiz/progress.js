@@ -16,11 +16,12 @@ export function adoptProgress(from) {
 const EMPTY = {
   discoveries: [], // question ids whose reveal the player has seen, in order
   opened: [], // question ids whose "Tell me more" was opened
+  facts: [], // ids of the "Did you know?" cards the player has seen
   answers: {}, // question id -> was the latest answer right?
   stars: 0, // questions whose latest answer was right (kept in step with answers)
   chapters: {}, // id -> { rounds, bestStars }
   introSeen: false,
-  firstRound: null, // the first Highlights round, played but not scored yet: { asked, results, level, streak, dyk }
+  firstRound: null, // the first Highlights round, played but not scored yet: { asked, results, level, streak }
   level: 1,
   scholar: false,
   sfx: true, // sound effects on button presses and answers

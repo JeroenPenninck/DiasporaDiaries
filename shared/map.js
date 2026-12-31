@@ -1,11 +1,16 @@
 // An ink-on-paper map of the Atlantic world, as inline SVG.
 // Coastlines: Natural Earth 1:50m land (public domain), pre-built into data/land.js. No borders.
-import { PLACES, MAP_SIZE, project } from './data/places.js';
+import { PLACES, MAP_SIZE, LAND_BOUNDS, project } from './data/places.js';
 import { LAND_PATH } from './data/land.js';
 import { S } from './strings.js';
 import { esc } from './ui.js';
 
 let mapCount = 0;
+
+// The usual window, and the wider one for places outside it: [x0, y0, x1, y1].
+const HOME = [0, 0, MAP_SIZE.w, MAP_SIZE.h];
+const WIDE = [...project(LAND_BOUNDS.north, LAND_BOUNDS.west), ...project(LAND_BOUNDS.south, LAND_BOUNDS.east)];
+const isHome = ([x, y]) => x >= HOME[0] - 1e-6 && x <= HOME[2] + 1e-6 && y >= HOME[1] - 1e-6 && y <= HOME[3] + 1e-6;
 
 // The view box that frames a set of places, at the map's aspect ratio (or the one asked for).
 // Without an explicit pad the margin follows the size of the area, so small areas are zoomed
@@ -19,6 +24,7 @@ function frame(placeIds, pad, aspect) {
     return [(MAP_SIZE.w - h * ratio) / 2, (MAP_SIZE.h - h) / 2, h * ratio, h];
   }
   const pts = placeIds.map((id) => project(PLACES[id].lat, PLACES[id].lon));
+  const [lx0, ly0, lx1, ly1] = pts.every(isHome) ? HOME : WIDE;
   const bx0 = Math.min(...pts.map((p) => p[0]));
   const bx1 = Math.max(...pts.map((p) => p[0]));
   const by0 = Math.min(...pts.map((p) => p[1]));
@@ -34,14 +40,14 @@ function frame(placeIds, pad, aspect) {
   const MIN_W = 100;
   if (w < MIN_W) { x0 -= (MIN_W - w) / 2; y0 -= (MIN_W / ratio - h) / 2; w = MIN_W; h = MIN_W / ratio; }
   // Too large for the map: shrink to the largest box of this shape, centred on the places.
-  if (w > MAP_SIZE.w || h > MAP_SIZE.h) {
-    const k = Math.min(MAP_SIZE.w / w, MAP_SIZE.h / h);
+  if (w > lx1 - lx0 || h > ly1 - ly0) {
+    const k = Math.min((lx1 - lx0) / w, (ly1 - ly0) / h);
     const cx = x0 + w / 2;
     const cy = y0 + h / 2;
     w *= k; h *= k; x0 = cx - w / 2; y0 = cy - h / 2;
   }
-  x0 = Math.min(Math.max(x0, 0), MAP_SIZE.w - w);
-  y0 = Math.min(Math.max(y0, 0), MAP_SIZE.h - h);
+  x0 = Math.min(Math.max(x0, lx0), lx1 - w);
+  y0 = Math.min(Math.max(y0, ly0), ly1 - h);
   return [x0, y0, w, h];
 }
 
@@ -152,17 +158,18 @@ export function createMap({ places = [], backdrop = [], focus, labels = true, ti
   const id = `map${++mapCount}`;
   const all = [...places, ...backdrop.filter((b) => !places.includes(b))];
   const [vx, vy, vw, vh] = frame(focus || all, pad, aspect);
+  const isUsual = [[vx, vy], [vx + vw, vy + vh]].every(isHome);
   const unit = (vw / 1000) * scale;
   const r = 9 * unit;
   const fs = 19 * unit;
   const grat = [];
-  for (let lon = -90; lon <= 40; lon += 10) {
+  for (let lon = -120; lon <= 80; lon += 10) {
     const [x] = project(0, lon);
-    grat.push(`<line x1="${x}" y1="0" x2="${x}" y2="${MAP_SIZE.h}"/>`);
+    grat.push(`<line x1="${x}" y1="${WIDE[1]}" x2="${x}" y2="${WIDE[3]}"/>`);
   }
-  for (let lat = 10; lat <= 60; lat += 10) {
+  for (let lat = -10; lat <= 60; lat += 10) {
     const [, y] = project(lat, 0);
-    grat.push(`<line x1="0" y1="${y}" x2="${MAP_SIZE.w}" y2="${y}"/>`);
+    grat.push(`<line x1="${WIDE[0]}" y1="${y}" x2="${WIDE[2]}" y2="${y}"/>`);
   }
 
   const xy = Object.fromEntries(all.map((c) => [c, project(PLACES[c].lat, PLACES[c].lon)]));
@@ -247,7 +254,9 @@ export function createMap({ places = [], backdrop = [], focus, labels = true, ti
         <stop offset="100%" stop-color="#c9d1c8"/>
       </radialGradient>
     </defs>
-    <rect class="sea" x="0" y="0" width="${MAP_SIZE.w}" height="${MAP_SIZE.h}" fill="url(#${id}-sea)"/>
+    ${isUsual
+    ? `<rect class="sea" x="0" y="0" width="${MAP_SIZE.w}" height="${MAP_SIZE.h}" fill="url(#${id}-sea)"/>`
+    : `<rect class="sea" x="${WIDE[0]}" y="${WIDE[1]}" width="${WIDE[2] - WIDE[0]}" height="${WIDE[3] - WIDE[1]}" fill="url(#${id}-sea)"/>`}
     <g class="grat">${grat.join('')}</g>
     <path class="land-shadow" d="${LAND_PATH}" transform="translate(${shadow} ${shadow})"/>
     <path class="land" d="${LAND_PATH}"/>

@@ -15,13 +15,13 @@ import {
   counters, menuButton, wireMenu, quiet, paths,
 } from './screens.js';
 import { devMode } from './dev-mode.js';
-import { CORE_SIZE, OPEN_CHAPTERS, SIDE_STOPS, MILESTONES, TRIP, TRIP_STOP, CALM, T, coreOf, deeperOf } from './road-data.js';
+import { CORE_SIZE, OPEN_CHAPTERS, SIDE_STOPS, MILESTONES, TRIP, TRIP_STOP, T, coreOf, deeperOf } from './road-data.js';
 import { OPTIONS, readOptions, optionsQuery, gateFor, challengeAt, needOf, STRONG, chapterChances, offersEnding, wrongQuestions, openingAnswer, factAfter } from './road-logic.js';
 import { EMPTY_NUDGE, NUDGE, SIGNAL_NAMES, addSignal, anyInterest, deeperPlace, endChapter, finishPlace, isCurious, moreSignal, nextSignal, slideSignal, startChapter, suggestsEnding, tripPlace } from './road-nudge.js';
 import { souvenir, stamp, mosaicArt } from './road-souvenirs.js';
 import './road-bar.js';
 import { mosaicTiles } from './road-rings.js';
-import { DID_YOU_KNOW } from './data/didyouknow.js';
+import { factsFor } from './data/didyouknow.js';
 
 useProgressKey('dd.road-demo.v1');
 adoptProgress('dd.quiz.v1');
@@ -165,10 +165,10 @@ async function ask(ids, chapter, { from = 0, last = true, sub, onStep, fact } = 
   whenAnswered = null;
   for (let n = from; n < ids.length; n++) {
     setHighlights(chapter.id === HIGHLIGHTS.id);
-    const { correct } = await askQuestion(questionById(ids[n]), n, ids.length, chapter, { sub, moreToCome: !last, factAfter: fact, calm: chapter.id === TRIP_STOP.id && CALM.includes(ids[n]) ? T.calm : null });
+    const { correct } = await askQuestion(questionById(ids[n]), n, ids.length, chapter, { sub, moreToCome: !last, factAfter: fact });
     if (correct) right += 1;
     onStep?.(n + 1);
-    if (fact && n + 1 === fact) await showDidYouKnow(chapter.id, new Set(), { title: chapter.title, after: fact, total: ids.length });
+    if (fact && n + 1 === fact) await showDidYouKnow(chapter.id, { title: chapter.title, after: fact, total: ids.length });
   }
   return right;
 }
@@ -404,7 +404,7 @@ async function playChapter(id) {
   let { current } = road();
   if (current?.id !== id) {
     const list = CORE_IDS[id];
-    current = { id, list, n: 0, fact: DID_YOU_KNOW.some((d) => d.chapter === id) ? factAfter(list.length) : null };
+    current = { id, list, n: 0, fact: factsFor(id, getProgress()).length ? factAfter(list.length) : null };
     change((r) => { r.current = current; r.nudge = startChapter(r.nudge); });
   }
   await ask(current.list, chapterOf(id), { from: current.n, fact: current.fact, onStep: (n) => change((r) => { r.current = { ...current, n }; }) });
@@ -508,8 +508,10 @@ function litMap(slot, questions) {
 
 async function playDeeper(id) {
   const ids = deeperOf(id).map((q) => q.id);
+  // One more card, if the chapter still has one the player has not seen.
+  const fact = factsFor(id, getProgress(), false).length ? factAfter(ids.length) : null;
   const chapter = chapterOf(id);
-  await ask(ids, { ...chapter, title: `${chapter.title} · ${T.deeper.split(' (')[0]}` });
+  await ask(ids, { ...chapter, title: `${chapter.title} · ${T.deeper.split(' (')[0]}` }, { fact });
   change((r) => { r.deeper = add(r.deeper, id); });
   signal('deeper');
   showResult(T.deeperEnd, t(T.deeperEndText, { title: chapter.title }), ids);

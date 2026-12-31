@@ -7,6 +7,13 @@
 const COMMONS = 'https://commons.wikimedia.org/wiki/';
 
 export const IMAGES = {
+  'catalan-atlas-musa': {
+    alt: 'A painted king with a crown and a sceptre on a throne, holding up a round piece of gold',
+    caption: 'Mansa Musa of Mali on the Catalan Atlas, around 1375, attributed to Cresques Abraham.',
+    credit: 'Bibliothèque nationale de France. Public domain.',
+    license: 'Public domain',
+    page: `${COMMONS}File:Catalan_Atlas_BNF_Sheet_6_Mansa_Musa_(cropped).jpg`,
+  },
   'sarajevo-haggadah': {
     alt: 'An illuminated page of the Sarajevo Haggadah',
     caption: 'The Sarajevo Haggadah, an illuminated Passover book made in Catalonia around 1350.',
@@ -241,6 +248,7 @@ export const IMAGES = {
 
 // Which image goes with which question.
 export const QUESTION_IMAGES = {
+  'sh-haggadah': 'sarajevo-haggadah',
   'h-sepharad': 'sarajevo-haggadah',
   'h-lazarus': 'lazarus',
   'h-spinoza': 'spinoza',
