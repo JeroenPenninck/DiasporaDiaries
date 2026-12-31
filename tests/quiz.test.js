@@ -337,10 +337,6 @@ test('cards the player has not seen yet come first', () => {
   assert.deepEqual(factsFor('ottoman', { facts: [a] }).map((d) => d.id), [b]);
   assert.equal(factsFor('ottoman', { facts: [a, b] }).length, 2, 'all seen: they may come again');
   assert.equal(factsFor('ottoman', { facts: [a, b] }, false).length, 0, 'Dig deeper shows only a new one');
-  // Mansa Musa's card names the mapmaker, which is the answer of the atlas question.
-  assert.ok(!factsFor('sepharad').some((d) => d.id === 'dyk-musa'));
-  assert.ok(factsFor('sepharad', { answers: { 'se-atlas': false } }).some((d) => d.id === 'dyk-musa'));
-  DID_YOU_KNOW.filter((d) => d.needs).forEach((d) => assert.equal(questionById(d.needs)?.chapter, d.chapter, d.id));
   assert.ok(factsFor('shoah').every((d) => d.calm));
   assert.equal(new Set(DID_YOU_KNOW.map((d) => d.id)).size, DID_YOU_KNOW.length);
 });
@@ -349,5 +345,5 @@ test('card pictures exist, and labels that give the answer away wait for the ans
   const { IMAGES } = await import('../shared/quiz/data/images.js');
   DID_YOU_KNOW.forEach((d) => assert.ok(!d.image || IMAGES[d.image], d.id));
   const { QUESTION_CLASSIFICATION } = await import('../shared/quiz/data/classifications.js');
-  ['se-atlas', 'e-music', 'ex-teresa', 'sh-sarajevo'].forEach((id) => assert.equal(QUESTION_CLASSIFICATION[id].after, true, id));
+  ['e-music', 'ex-teresa', 'sh-sarajevo'].forEach((id) => assert.equal(QUESTION_CLASSIFICATION[id].after, true, id));
 });

@@ -59,7 +59,6 @@ export const QUESTION_CLASSIFICATION = {
   // Sepharad before 1492
   'se-nagid': { label: 'Iberian Sephardi' },
   'se-synagogue': { label: 'Iberian Sephardi' },
-  'se-atlas': { label: 'Iberian Sephardi', after: true },
   'se-dunash': { label: 'Iberian Sephardi', archive: 398 },
   'se-benjamin': { label: 'Iberian Sephardi', archive: 6 },
   // Convert or leave

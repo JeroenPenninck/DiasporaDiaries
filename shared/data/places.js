@@ -15,7 +15,6 @@ export const PLACES = {
   algiers: { name: 'Algiers', lat: 36.75, lon: 3.06, country: 'DZ', dy: 1 },
   montreal: { name: 'Montreal', lat: 45.50, lon: -73.57, country: 'CA', dy: -1 },
   cairocity: { name: 'Cairo', lat: 30.04, lon: 31.24, country: 'EG', dx: -1, dy: 1 }, // the modern city; `cairo` is medieval Fustat
-  majorca: { name: 'Majorca', lat: 39.57, lon: 2.65, country: 'ES', dx: 1 },
   tudela: { name: 'Tudela', lat: 42.06, lon: -1.61, country: 'ES', dy: -1 },
   avila: { name: 'Ávila', lat: 40.66, lon: -4.70, country: 'ES', dx: -1, dy: -1 },
   salamanca: { name: 'Salamanca', lat: 40.97, lon: -5.66, country: 'ES', dx: 1, dy: -1 },

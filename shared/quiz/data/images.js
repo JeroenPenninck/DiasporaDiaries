@@ -248,7 +248,6 @@ export const IMAGES = {
 
 // Which image goes with which question.
 export const QUESTION_IMAGES = {
-  'se-atlas': 'catalan-atlas-musa',
   'sh-haggadah': 'sarajevo-haggadah',
   'h-sepharad': 'sarajevo-haggadah',
   'h-lazarus': 'lazarus',

@@ -1,7 +1,6 @@
 // "Did you know?" cards, at most one per round. Drafts with sources. For a good fact that has another
 // point than Sephardi history itself, but the text must still say what the Sephardi link is (user,
-// 2026-12-31). `image`: a key of images.js; `calm`: no automatic Next; `needs`: the id of a question
-// the card would give away, so it comes only after that question.
+// 2026-12-31). `image`: a key of images.js; `calm`: no automatic Next.
 // Highlights has none: its factoids live in their own chapters (user, 2026-12-21).
 
 export const DID_YOU_KNOW = [
@@ -45,7 +44,6 @@ export const DID_YOU_KNOW = [
     id: 'dyk-musa',
     chapter: 'sepharad',
     text: 'This famous portrait of an African king, Mansa Musa of Mali, is on the Catalan Atlas of about 1375. The atlas is attributed to a Jew of medieval Spain: Cresques Abraham of Majorca.',
-    needs: 'se-atlas',
     image: 'catalan-atlas-musa',
     source: [
       { label: 'Laure Rioust, on the Catalan Atlas, Bibliothèque nationale de France, Gallica blog', url: 'https://gallica.bnf.fr/accueil/fr/html/entre-mythes-et-geopolitique-latlas-catalan-du-roi-charles-v' },
@@ -149,11 +147,11 @@ export const DID_YOU_KNOW = [
 
 /**
  * The cards a round of a chapter can draw from: those the player has not seen yet, and when all are
- * seen, all of them again (`again`: false gives none instead). `facts` and `answers` come from the
- * player's progress. A card that `needs` a question waits until that question has been answered.
+ * seen, all of them again (`again`: false gives none instead). `facts` comes from the
+ * player's progress.
  */
-export function factsFor(chapter, { facts = [], answers = {} } = {}, again = true) {
-  const all = DID_YOU_KNOW.filter((d) => d.chapter === chapter && (!d.needs || d.needs in answers));
+export function factsFor(chapter, { facts = [] } = {}, again = true) {
+  const all = DID_YOU_KNOW.filter((d) => d.chapter === chapter);
   const fresh = all.filter((d) => !facts.includes(d.id));
   return fresh.length || !again ? fresh : all;
 }
